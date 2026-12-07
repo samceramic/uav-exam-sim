@@ -2,7 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="術科練習場">
+<meta name="theme-color" content="#3f75ab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>專業基本級術科練習場</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -43,13 +50,29 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .maxin button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#141a16d9;color:#fff;font:600 14px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
 .maxin button:disabled{opacity:.4;cursor:default}
 .view.full .maxin{display:none}
-.view.full{position:fixed;inset:0;height:100dvh!important;z-index:50;border-radius:0}
+.view.full{position:fixed;inset:0;height:100vh!important;height:100dvh!important;width:100vw;z-index:50;border-radius:0}
+.view.full #hTask{left:max(12px,env(safe-area-inset-left))}.view.full #hTele{right:max(12px,env(safe-area-inset-right))}
+.view.full .fsbar{top:max(8px,env(safe-area-inset-top))}
+/* phones held sideways: the simulator fills the screen, controls scroll below */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  .hd{display:none}
+  .view{height:100vh!important;height:100dvh!important;border-radius:0}
+  section.wrap:has(> #view){padding-inline:0}
+  .view #hTask{left:max(12px,env(safe-area-inset-left))}.view #hTele{right:max(12px,env(safe-area-inset-right))}
+  .maxin{right:max(12px,env(safe-area-inset-right))}
+  #hTele{font-size:12px;padding:6px 10px}}
+@media (display-mode:standalone),(display-mode:fullscreen){.hd{display:none}}
 body.lock{overflow:hidden}
-.fsbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:3}
+.fsbar{position:absolute;top:8px;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:none;gap:6px;z-index:3;overflow-x:auto;scrollbar-width:none;align-items:center}
+.fsbar::-webkit-scrollbar{display:none}
+.fsub{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.fsub::-webkit-scrollbar{display:none}
+.fsub button{flex:none;background:#ffffffe6!important;color:#141a16!important;font-weight:600}
+.fsub button[aria-pressed=true]{background:#f26a1b!important;color:#fff!important}
+.fsbar>button{flex:none}
 .view.full .fsbar{display:flex}
 .fsbar button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#141a16d9;color:#fff;cursor:pointer;font-size:14px}
 .fsbar button.go{background:#f26a1b}
-.view.full #hTask{top:60px}.view.full #hTele{top:60px;bottom:auto}
+.view.full #hTask{top:58px}.view.full #hTele{top:58px;bottom:auto}
 .view.full #hBar{bottom:auto;top:calc(38% + 40px)}
 .view .sticks{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-left));margin:0;pointer-events:none;z-index:2}
 .view .sticks .kb{display:none}
@@ -98,7 +121,7 @@ body.nosticks .sticks{display:none}
       <button id="qrClose" style="margin-top:10px;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#141a16;color:#fff;cursor:pointer">先關閉</button>
     </div>
     <div class="hud card" id="hRc" style="display:none;left:12px;bottom:12px"></div>
-    <div class="fsbar"><button id="fArm" class="go">解鎖／上鎖</button><button id="fCam">切換視角</button><button id="fSt">顯示搖桿</button><button id="fExit">離開全螢幕</button></div>
+    <div class="fsbar"><span class="fsub" role="group" aria-label="自己飛的科目"><button data-run="prac-hover">四面停懸</button><button data-run="prac-rect">矩形航線</button><button data-run="prac-eight">8 字水平圓</button><button data-run="prac-side">側面停懸</button><button data-run="prac-five">五邊飛行</button><button data-run="prac-emerg">緊急處置</button><button data-run="free">自由飛行</button></span><button id="fArm" class="go">解鎖／上鎖</button><button id="fCam">切換視角</button><button id="fSt">顯示搖桿</button><button id="fExit">離開全螢幕</button></div>
     <div id="rot"><div><div style="font-size:54px;line-height:1">⟳</div>請把手機轉成橫向<br><small style="opacity:.75">螢幕搖桿會在畫面兩側</small></div></div>
     <div class="maxin"><button id="bSmall" title="縮小畫面">－ 縮小</button><button id="bBig" title="放大畫面">＋ 放大</button><button id="bMaxIn" title="全螢幕（F 鍵）">⛶ 全螢幕</button></div>
   </div>
@@ -161,7 +184,8 @@ body.nosticks .sticks{display:none}
     <button id="bFold" aria-pressed="false">折疊機臂</button>
     <button id="bNose" aria-pressed="true">機頭指示箭頭</button>
     <button id="bPip" aria-pressed="true">俯視小地圖</button>
-    <button id="bSnd" aria-pressed="true">讀秒：語音</button>
+    <button id="bSnd" aria-pressed="true">讀秒：嗶聲＋語音</button>
+    <button id="bSndT">測試聲音</button>
   </div>
   <div class="row"><span>風</span>
     <select id="wDir" aria-label="風向"><option value="none" selected>無風</option><option value="L">左方吹來</option><option value="R">右方吹來</option><option value="F">外側（前方）吹來</option><option value="B">內側（操作手後方）吹來</option></select>
@@ -253,6 +277,15 @@ for(let i=0;i<1400;i++){gx.fillStyle=`rgba(${40+Math.random()*40},${80+Math.rand
 const gt=new THREE.CanvasTexture(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(16,16);gt.encoding=THREE.sRGBEncoding;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({map:gt,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// concrete apron over the whole test area: darker grey so the light-grey drone stands out
+{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ g.fillStyle='#44494d';g.fillRect(0,0,512,512);
+ for(let i=0;i<9000;i++){const v=55+Math.random()*45|0;g.fillStyle=`rgba(${v},${v+3},${v+6},${0.18+Math.random()*0.25})`;g.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2,1+Math.random()*2);}
+ for(let i=0;i<6;i++){const x=Math.random()*512,y=Math.random()*512,r=40+Math.random()*90,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(40,44,48,.18)');gr.addColorStop(1,'rgba(40,44,48,0)');g.fillStyle=gr;g.fillRect(0,0,512,512);}
+ g.fillStyle='#2b2f32';g.fillRect(0,0,512,3);g.fillRect(0,0,3,512);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(26,12);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+ const apron=new THREE.Mesh(new THREE.PlaneGeometry(104,48),new THREE.MeshStandardMaterial({map:t,roughness:0.95,metalness:0}));
+ apron.rotation.x=-Math.PI/2;apron.position.set(0,0.003,-8);apron.receiveShadow=true;scene.add(apron);}
 
 const PR={H:[0,0],P1:[-6,0],P2:[-6,-5],P3:[6,-5],P4:[6,0]};
 const P8={H:[0,0],P4:[0,-6],P1:[-6,-12],P2:[-12,-6],P3:[-6,0],P5:[6,-12],P6:[12,-6],P7:[6,0]};
@@ -601,9 +634,9 @@ function checkRot(){view.classList.toggle('portrait',innerHeight>innerWidth);}
 addEventListener('resize',checkRot);checkRot();
 function setFull(on,sticks=true){view.classList.toggle('full',on);document.body.classList.toggle('lock',on);
   const touchSide=on&&sticks&&ctlMode==='touch';view.classList.toggle('touch',touchSide);
-  if(on){showSticks(sticks);if(sticks&&(!run||run.demo))start('free');try{const p=view.requestFullscreen&&view.requestFullscreen();
+  if(on){showSticks(sticks);if(sticks&&(!run||run.demo))start('free');try{const rf=view.requestFullscreen||view.webkitRequestFullscreen;const p=rf&&rf.call(view);
       if(p&&p.then)p.then(()=>{if(touchSide)lockLand();},()=>{});else if(touchSide)lockLand();}catch(e){}}
-  else{showSticks(false);try{const o=screen.orientation;if(o&&o.unlock)o.unlock();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+  else{showSticks(false);try{const o=screen.orientation;if(o&&o.unlock)o.unlock();}catch(e){}try{const fe=document.fullscreenElement||document.webkitFullscreenElement,xf=document.exitFullscreen||document.webkitExitFullscreen;if(fe&&xf)xf.call(document);}catch(e){}}
   requestAnimationFrame(resize);}
 el('bFull').onclick=()=>setFull(true);
 el('bCal').onclick=()=>startCal();
@@ -689,7 +722,9 @@ function renderRemote(){if(!rcRoom)return;const scr=rcRoom.peers().find(x=>!x.is
   if(!scr){stEl.textContent='已加入，等待螢幕端（配對碼正確嗎？）';stEl.className='st bad';return;}
   stEl.textContent='已連線到螢幕';stEl.className='st';const t=scr.presence.tele;if(!t)return;
   el('rTele').textContent=`高度 ${t.a} m｜航向 ${String(t.h).padStart(3,'0')}°\n機頭${t.n}｜${t.arm?'已解鎖':'已上鎖'}`;el('rTele').style.whiteSpace='pre-line';
-  el('rStep').textContent=(t.task?t.task+'：':'')+(t.step||'');el('rSay').textContent=t.say||'';}
+  el('rStep').textContent=(t.task?t.task+'：':'')+(t.step||'');el('rSay').textContent=t.say||'';
+  const sy=(t.say||'').replace(/[「」]/g,'');if(sy!==rLastSay){rLastSay=sy;const n=+sy;if(n>=1&&n<=5)tick(n);else if(sy)announce(sy);}}
+let rLastSay='';
 function fromHash(){const m=/^#rc-(\d{4})$/.exec(location.hash||'');if(!m||rcRoom)return;
   el('rcJoin').hidden=false;el('rcCode').value=m[1];rcS.textContent='正在以 QR Code 連線…';el('bRcGo').click();}
 fromHash();addEventListener('hashchange',fromHash);
@@ -698,24 +733,39 @@ el('rExit').onclick=async()=>{clearInterval(rTimer);if(rUnsub)rUnsub();rState.s=
 
 el('bEmerg').onclick=()=>{if(run&&(run.task==='five'||run.task==='emerg'))trigger();else setTask(run?NAMES[run.kind]:'提示','請先開始「五邊飛行」或「緊急處置」再下達。');};el('fExit').onclick=()=>setFull(false);
 el('fArm').onclick=toggleArm;el('fCam').onclick=cycleCam;
-let fsReal=false;document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){fsReal=true;return;}if(fsReal){fsReal=false;if(view.classList.contains('full'))setFull(false);}});
+let fsReal=false;const onFs=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){fsReal=true;return;}if(fsReal){fsReal=false;if(view.classList.contains('full'))setFull(false);}};
+document.addEventListener('fullscreenchange',onFs);document.addEventListener('webkitfullscreenchange',onFs);
+// keep the canvas matched to the real visible area on phones (address bar, rotation)
+const fit=()=>requestAnimationFrame(()=>{try{resize();}catch(e){}});
+addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 addEventListener('keydown',e=>{if(e.code==='Escape'&&view.classList.contains('full'))setFull(false);});
 sync();
 
 /* ---------- sound ---------- */
-let AC=null,snd=2,lastN=null;const SNDN=['讀秒：關閉','讀秒：嗶聲','讀秒：語音'];
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});}catch(e){AC=null;}return AC;}
-document.addEventListener('pointerdown',ac);document.addEventListener('keydown',ac);
-function beep(f=880,d=0.12){const a=AC;if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
-  g.gain.setValueAtTime(0.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.35,a.currentTime+0.01);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d);
+let AC=null,snd=2,lastN=null,unlocked=false;const SNDN=['讀秒：關閉','讀秒：嗶聲','讀秒：嗶聲＋語音'];
+try{const v=localStorage.getItem('uavsim.snd');if(v==='0'||v==='1'||v==='2')snd=+v;}catch(e){}
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});}catch(e){AC=null;}return AC;}
+// browsers only allow sound after a tap/key: wake audio + speech on the first one (iPhone needs speech started inside the gesture)
+function unlock(){ac();if(unlocked)return;unlocked=true;
+  try{const a=AC,b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0);}catch(e){}
+  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);speechSynthesis.getVoices();}}catch(e){}
+  sndLabel();}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);document.addEventListener('touchend',unlock,true);
+function beep(f=880,d=0.12,vol=0.45){const a=ac();if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+0.01);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d);
   o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d+0.02);}
-function speak(t){try{if(!window.speechSynthesis)return false;const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.15;
-  const v=speechSynthesis.getVoices().find(x=>/zh[-_](TW|HK|CN)/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);return true;}catch(e){return false;}}
+let zhVoice=null;const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();zhVoice=vs.find(x=>/zh[-_]TW/i.test(x.lang))||vs.find(x=>/zh/i.test(x.lang))||null;}catch(e){}};
+try{if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}}catch(e){}
+function speak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.1;u.volume=1;if(zhVoice)u.voice=zhVoice;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 const CN=['','一','二','三','四','五'];
-function tick(n){if(!snd)return;if(snd===2&&speak(CN[n]))return;beep(880,0.12);}
-function done(){if(snd)beep(1320,0.22);}
-function announce(t){if(!snd)return;const w={'3、2、1、Go':'三、二、一、Go'}[t]||t;if(snd===2&&speak(w))return;beep(660,0.15);}
-el('bSnd').onclick=()=>{snd=(snd+1)%3;el('bSnd').textContent=SNDN[snd];el('bSnd').setAttribute('aria-pressed',snd>0);if(snd)ac();};
+function tick(n){if(!snd)return;beep(n===1?990:880,0.12);if(snd===2)speak(CN[n]||String(n));}
+function done(){if(snd)beep(1320,0.25);}
+function announce(t){if(!snd)return;beep(660,0.15);if(snd===2)speak({'3、2、1、Go':'三、二、一、Go','緊急返航':'緊急返航'}[t]||t);}
+function sndLabel(){const b=el('bSnd');if(!b)return;b.textContent=SNDN[snd]+(snd&&(!AC||AC.state!=='running')?'（點一下畫面啟用）':'');b.setAttribute('aria-pressed',snd>0);}
+el('bSnd').onclick=()=>{snd=(snd+1)%3;try{localStorage.setItem('uavsim.snd',snd);}catch(e){}unlock();sndLabel();};
+el('bSndT').onclick=()=>{unlock();ac();const old=snd;if(!snd)snd=2;[3,2,1].forEach((n,k)=>setTimeout(()=>tick(n),k*900));setTimeout(()=>{done();snd=old;sndLabel();},2800);};
+setTimeout(sndLabel,0);
 
 /* ---------- step logic ---------- */
 function stepDemo(s,dt){ // returns desired world velocity & yaw rate

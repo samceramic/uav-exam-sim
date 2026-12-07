@@ -14,7 +14,7 @@
 ## 部署到 GitHub Pages
 
 1. 在 GitHub 建立一個新的公開儲存庫，例如 `uav-exam-sim`。
-2. 把這個資料夾裡的 `index.html`、`README.md`、`.nojekyll` 上傳到儲存庫根目錄（網頁上按 **Add file → Upload files** 即可）。
+2. 把這個資料夾裡的所有檔案（`index.html`、`manifest.webmanifest`、`icon-192.png`、`icon-512.png`、`README.md`、`.nojekyll`）上傳到儲存庫根目錄（網頁上按 **Add file → Upload files** 即可）。
 3. 到儲存庫的 **Settings → Pages**，Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾選 `/ (root)`，按 Save。
 4. 等一兩分鐘，網址會是 `https://你的帳號.github.io/uav-exam-sim/`。
 
@@ -22,12 +22,18 @@
 
 ```bash
 git init
-git add index.html README.md .nojekyll
+git add .
 git commit -m "專業基本級術科練習場"
 git branch -M main
 git remote add origin https://github.com/你的帳號/uav-exam-sim.git
 git push -u origin main
 ```
+
+## 手機全螢幕（建議加入主畫面）
+
+- 手機橫放時，模擬畫面會自動撐滿螢幕，標題自動隱藏。
+- iPhone 的 Safari 不允許網頁進入真正的全螢幕。用 Safari 打開網址後按「分享 → 加入主畫面」，之後從主畫面圖示打開，就沒有網址列、固定橫向，等於真正的全螢幕。
+- Android 的 Chrome 可按右上角選單 →「加到主畫面」或「安裝應用程式」，效果相同。
 
 ## 手機遙控怎麼連線
 

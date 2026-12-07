@@ -1,0 +1,14 @@
+{
+  "name": "專業基本級術科練習場",
+  "short_name": "術科練習場",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f1612",
+  "theme_color": "#3f75ab",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
