@@ -54,13 +54,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .view.full #hTask{left:max(12px,env(safe-area-inset-left))}.view.full #hTele{right:max(12px,env(safe-area-inset-right))}
 .view.full .fsbar{top:max(8px,env(safe-area-inset-top))}
 /* phones held sideways: the simulator fills the screen, controls scroll below */
-@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
-  .hd{display:none}
-  .view{height:100vh!important;height:100dvh!important;border-radius:0}
-  section.wrap:has(> #view){padding-inline:0}
-  .view #hTask{left:max(12px,env(safe-area-inset-left))}.view #hTele{right:max(12px,env(safe-area-inset-right))}
-  .maxin{right:max(12px,env(safe-area-inset-right))}
-  #hTele{font-size:12px;padding:6px 10px}}
+body.phoneland .hd{display:none}
+body.phoneland .view{height:100vh!important;height:100dvh!important;border-radius:0}
+body.phoneland section.wrap:has(> #view){padding-inline:0}
+body.phoneland .view #hTask{left:max(12px,env(safe-area-inset-left))}body.phoneland .view #hTele{right:max(12px,env(safe-area-inset-right))}
+body.phoneland .maxin{right:max(12px,env(safe-area-inset-right))}
+body.phoneland #hTele{font-size:12px;padding:6px 10px}
 @media (display-mode:standalone),(display-mode:fullscreen){.hd{display:none}}
 body.lock{overflow:hidden}
 .fsbar{position:absolute;top:8px;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:none;gap:6px;z-index:3;overflow-x:auto;scrollbar-width:none;align-items:center}
@@ -479,7 +478,7 @@ function eightSeq(){const s=[{say:'3、2、1、Go',wait:2,label:'口誦後開始
   circle([-6,-6],0,-1,['P1','P2','P3','P4'],'左圓逆時針');
   circle([6,-6],Math.PI,1,['P5','P6','P7','P4'],'右圓順時針');
   s.push({p:'H',y:1.5,h:0,hold:2,quiet:true,label:'機頭朝外退回 H 上方停懸'},{say:'結束',wait:2,label:'在 H 上方停懸，口誦「結束」'});return s;}
-function sideSeq(){const s=[{say:'3、2、1、Go',wait:2,label:'口誦後開始'},{p:'H',y:1.5,h:0,hold:5,label:'機頭朝外，起飛到 1～2 m 停懸'}];
+function sideSeq(){const s=[{say:'3、2、1、Go',wait:2,label:'口誦後開始'},{p:'H',y:1.5,h:0,hold:1.5,quiet:true,label:'機頭朝外，起飛到 1～2 m，穩定高度'}];
   const part=(h,nm,a,b)=>{s.push({p:'H',y:1.5,h,turn:true,label:`旋轉機頭${nm}`},{p:'H',y:1.5,h,hold:5,side:true,label:`機頭${nm}，側面定點停懸 5 秒`},
     {p:a,y:1.5,h,hold:5,side:true,label:`側面前進 6 m 到 ${a} 停懸 5 秒`},{p:b,y:1.5,h,hold:5,side:true,label:`側面後退 12 m 到 ${b} 停懸 5 秒`},
     {p:'H',y:1.5,h,hold:5,side:true,label:'側面前進 6 m 回 H 停懸 5 秒'});};
@@ -630,8 +629,16 @@ el('bMode').onclick=()=>{mode1=!mode1;el('bMode').setAttribute('aria-pressed',mo
 const sticksEl=document.querySelector('.sticks'),sticksHome=sticksEl.parentNode;
 function showSticks(on){if(on)view.appendChild(sticksEl);else sticksHome.appendChild(sticksEl);el('fSt').textContent=on?'隱藏搖桿':'顯示搖桿';}
 function lockLand(){try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(e){}}
-function checkRot(){view.classList.toggle('portrait',innerHeight>innerWidth);}
-addEventListener('resize',checkRot);checkRot();
+// phone orientation from the device itself, not the visible area (an on-screen keyboard makes a portrait phone look "landscape")
+function orientLand(){try{if(screen.orientation&&screen.orientation.type)return screen.orientation.type.startsWith('landscape');}catch(e){}
+  if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;return screen.width>screen.height;}
+const coarse=matchMedia('(pointer:coarse)').matches;
+const typing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));};
+function checkRot(){const land=orientLand();view.classList.toggle('portrait',!land);
+  if(typing())return;document.body.classList.toggle('phoneland',coarse&&land&&Math.min(screen.width,screen.height)<=560);}
+addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,200));
+try{screen.orientation&&screen.orientation.addEventListener('change',checkRot);}catch(e){}
+document.addEventListener('focusout',()=>setTimeout(checkRot,300));checkRot();
 function setFull(on,sticks=true){view.classList.toggle('full',on);document.body.classList.toggle('lock',on);
   const touchSide=on&&sticks&&ctlMode==='touch';view.classList.toggle('touch',touchSide);
   if(on){showSticks(sticks);if(sticks&&(!run||run.demo))start('free');try{const rf=view.requestFullscreen||view.webkitRequestFullscreen;const p=rf&&rf.call(view);
