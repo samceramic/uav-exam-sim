@@ -34,12 +34,16 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </header>
 
 <style>
-.view{position:relative;height:clamp(420px,66vh,680px);border-radius:18px;overflow:hidden;background:linear-gradient(#3f75ab,#7fa9d2 50%,#b5cfe6)}
+.view{position:relative;height:clamp(440px,82vh,900px);border-radius:18px;overflow:hidden;background:linear-gradient(#3f75ab,#7fa9d2 50%,#b5cfe6)}
 .view #pip{position:absolute;border:2px solid #fff;border-radius:10px;box-shadow:0 2px 10px #0004;pointer-events:none;display:none}
 .view #pip span{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
 .nose{display:inline-flex;align-items:center;gap:6px;margin-top:4px}
 .nose svg{width:34px;height:34px;flex:none}
-.view.full{position:fixed;inset:0;height:100dvh;z-index:50;border-radius:0}
+.maxin{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:6px}
+.maxin button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#141a16d9;color:#fff;font:600 14px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.maxin button:disabled{opacity:.4;cursor:default}
+.view.full .maxin{display:none}
+.view.full{position:fixed;inset:0;height:100dvh!important;z-index:50;border-radius:0}
 body.lock{overflow:hidden}
 .fsbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:3}
 .view.full .fsbar{display:flex}
@@ -49,6 +53,13 @@ body.lock{overflow:hidden}
 .view.full #hBar{bottom:auto;top:calc(38% + 40px)}
 .view .sticks{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-left));margin:0;pointer-events:none;z-index:2}
 .view .sticks .kb{display:none}
+.view.touch .sticks{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));align-items:flex-end;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
+.view.touch .sticks .pad{width:clamp(120px,36vmin,200px);height:clamp(120px,36vmin,200px)}
+.view.touch .sticks .pad b{display:none}
+.view.touch #hTele{font-size:12px;padding:6px 10px}.view.touch #hTask{max-width:min(46%,380px)}
+#rot{position:absolute;inset:0;z-index:5;display:none;place-items:center;text-align:center;background:#0f1612e6;color:#fff;font-size:18px;padding:24px}
+.view.touch.portrait #rot{display:grid}
+body.nosticks .sticks{display:none}
 .view .sticks .pad{pointer-events:auto;background-color:#ffffff38;border-color:#ffffffaa;backdrop-filter:blur(3px);width:clamp(120px,32vmin,170px);height:clamp(120px,32vmin,170px)}
 .view .sticks .pad i{background:#fff;box-shadow:0 2px 10px #0006}
 .view .sticks .pad b{color:#fff;text-shadow:0 1px 4px #000;bottom:auto;top:-22px}
@@ -87,7 +98,9 @@ body.lock{overflow:hidden}
       <button id="qrClose" style="margin-top:10px;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#141a16;color:#fff;cursor:pointer">先關閉</button>
     </div>
     <div class="hud card" id="hRc" style="display:none;left:12px;bottom:12px"></div>
-    <div class="fsbar"><button id="fArm" class="go">解鎖／上鎖</button><button id="fCam">切換視角</button><button id="fExit">離開全螢幕</button></div>
+    <div class="fsbar"><button id="fArm" class="go">解鎖／上鎖</button><button id="fCam">切換視角</button><button id="fSt">顯示搖桿</button><button id="fExit">離開全螢幕</button></div>
+    <div id="rot"><div><div style="font-size:54px;line-height:1">⟳</div>請把手機轉成橫向<br><small style="opacity:.75">螢幕搖桿會在畫面兩側</small></div></div>
+    <div class="maxin"><button id="bSmall" title="縮小畫面">－ 縮小</button><button id="bBig" title="放大畫面">＋ 放大</button><button id="bMaxIn" title="全螢幕（F 鍵）">⛶ 全螢幕</button></div>
   </div>
 </section>
 
@@ -151,12 +164,16 @@ body.lock{overflow:hidden}
     <button id="bSnd" aria-pressed="true">讀秒：語音</button>
   </div>
   <div class="row"><span>風</span>
-    <select id="wDir" aria-label="風向"><option value="none">無風</option><option value="L" selected>左方吹來</option><option value="R">右方吹來</option><option value="F">外側（前方）吹來</option><option value="B">內側（操作手後方）吹來</option></select>
+    <select id="wDir" aria-label="風向"><option value="none" selected>無風</option><option value="L">左方吹來</option><option value="R">右方吹來</option><option value="F">外側（前方）吹來</option><option value="B">內側（操作手後方）吹來</option></select>
     <label class="wsp">風速 <input type="range" id="wSpd" min="0" max="8" step="0.5" value="3"> <b id="wTxt">3.0 m/s</b></label>
   </div>
   <div class="row"><span>操控</span>
+    <button id="bMax">畫面放到最大</button>
     <button id="bFull" class="go">手機全螢幕操控</button>
     <button id="bMode" aria-pressed="false">搖桿：美國手 Mode 2</button>
+    <select id="ctlMode" aria-label="操控方式"><option value="all">操控：自動（全部）</option><option value="pad">操控：電腦手把</option><option value="kb">操控：鍵盤</option><option value="touch">操控：螢幕搖桿</option></select>
+    <button id="bCal">手把校正</button>
+    <svg id="gpViz" viewBox="0 0 92 40" width="92" height="40" aria-label="手把搖桿即時位置" style="display:none;flex:none"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="72" cy="20" r="17" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle id="gvL" cx="20" cy="20" r="4" fill="#f26a1b"/><circle id="gvR" cx="72" cy="20" r="4" fill="#f26a1b"/></svg>
     <span id="gpS" style="width:auto;font-size:14px">手把：未偵測到，接上後按任一鍵</span>
   </div>
   <div class="row"><span>手機遙控</span>
@@ -309,7 +326,7 @@ cone(gAgLine,'L1',...PAL.L1);tape(gAgLine,0,0,0,-20,2,band,0.006);tape(gAgLine,0
  cone(gAgPlot,'起點',...PAS.S0);}
 // pilot spot
 const ps=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({color:0x3b4a42}));ps.rotation.x=-Math.PI/2;ps.position.set(0,0.012,7);scene.add(ps);
-label(scene,'操作手',0,0.5,6.2,0.9);
+
 // dimension marks
 label(gRect,'12 m',0,0.16,1.45,0.42);label(gRect,'5 m',7.2,0.16,-2.5,0.42);
 // trees
@@ -506,24 +523,51 @@ function pad(id,set){const p=el(id),k=p.querySelector('i');let pid=null;
   p.addEventListener('pointerup',up);p.addEventListener('pointercancel',up);}
 const raw={lx:0,ly:0,rx:0,ry:0},gp={lx:0,ly:0,rx:0,ry:0};let mode1=false;
 pad('padL',(x,y)=>{raw.lx=x;raw.ly=y;});pad('padR',(x,y)=>{raw.rx=x;raw.ry=y;});
-const rcIn={lx:0,ly:0,rx:0,ry:0};
-function mapSticks(){const lx=clamp(raw.lx+gp.lx+rcIn.lx,-1,1),ly=clamp(raw.ly+gp.ly+rcIn.ly,-1,1),rx=clamp(raw.rx+gp.rx+rcIn.rx,-1,1),ry=clamp(raw.ry+gp.ry+rcIn.ry,-1,1);
+const rcIn={lx:0,ly:0,rx:0,ry:0},Z0={lx:0,ly:0,rx:0,ry:0};let ctlMode='all';
+try{ctlMode=localStorage.getItem('uavsim.ctl')||'all';}catch(e){}
+const useSrc=m=>ctlMode==='all'||ctlMode===m;
+function mapSticks(){const T=useSrc('touch')?raw:Z0,G=useSrc('pad')?gp:Z0;const lx=clamp(T.lx+G.lx+rcIn.lx,-1,1),ly=clamp(T.ly+G.ly+rcIn.ly,-1,1),rx=clamp(T.rx+G.rx+rcIn.rx,-1,1),ry=clamp(T.ry+G.ry+rcIn.ry,-1,1);
   stick.yaw=lx;stick.rol=rx;if(mode1){stick.pit=ly;stick.thr=ry;}else{stick.thr=ly;stick.pit=ry;}}
 // gamepad
-let gpPrev=[],gpName='';const dz=v=>Math.abs(v)<0.08?0:(v-Math.sign(v)*0.08)/0.92;
-addEventListener('gamepadconnected',e=>{gpName=e.gamepad.id;el('gpS').textContent='手把：已連線 '+gpName.slice(0,40);});
-addEventListener('gamepaddisconnected',()=>{gpName='';gp.lx=gp.ly=gp.rx=gp.ry=0;el('gpS').textContent='手把：已中斷';});
+const gpViz=el('gpViz'),gvL=el('gvL'),gvR=el('gvR');
+let gpPrev=[],gpName='',gpRest=null,gpRestT=0,gpMap=null,cal=null;
+try{gpMap=JSON.parse(localStorage.getItem('uavsim.gpmap')||'null');}catch(e){gpMap=null;}
+const DZ=0.15,dz=v=>Math.abs(v)<DZ?0:(v-Math.sign(v)*DZ)/(1-DZ);
+const STD={lx:[0,1],ly:[1,-1],rx:[2,1],ry:[3,-1]};
+const gpStatus=t=>{el('gpS').textContent=t;};
+const gpZero=()=>{gp.lx=gp.ly=gp.rx=gp.ry=0;};
+addEventListener('gamepadconnected',e=>{gpName=e.gamepad.id;gpRest=null;gpRestT=0;gpStatus('手把：已連線，請先放開搖桿…');});
+addEventListener('gamepaddisconnected',()=>{gpName='';gpRest=null;gpZero();cal=null;gpStatus('手把：已中斷');});
+const CAL=[{k:null,t:'放開所有搖桿不要碰（油門不回中的遙控器，請把油門桿放在正中間）'},{k:'ly',t:'把「左搖桿」往上推到底'},{k:'lx',t:'把「左搖桿」往右推到底'},{k:'ry',t:'把「右搖桿」往上推到底'},{k:'rx',t:'把「右搖桿」往右推到底'}];
+function startCal(){let g=null;try{for(const x of navigator.getGamepads())if(x){g=x;break;}}catch(e){}
+  if(!g){gpStatus('手把：未偵測到，請接上後按任一鍵再校正');return;}cal={i:0,t0:performance.now(),found:{},wait:false};}
+function calStep(g,ax){const s=CAL[cal.i];gpStatus(`手把校正 ${cal.i+1}/${CAL.length}：${s.t}`);hSay.textContent='';
+  if(!s.k){if(performance.now()-cal.t0>1800){gpRest=ax.slice();cal.i++;}return;}
+  const used=Object.values(cal.found).map(v=>v[0]);
+  if(cal.wait){if(ax.every((v,j)=>Math.abs(v-(gpRest[j]||0))<0.25)){cal.wait=false;cal.i++;
+      if(cal.i>=CAL.length){gpMap={id:g.id,m:cal.found};try{localStorage.setItem('uavsim.gpmap',JSON.stringify(gpMap));}catch(e){}cal=null;gpStatus('手把：校正完成，已記住這支手把');}}
+    return;}
+  let best=-1,bd=0;ax.forEach((v,j)=>{const d=v-(gpRest[j]||0);if(!used.includes(j)&&Math.abs(d)>bd){bd=Math.abs(d);best=j;}});
+  if(best>=0&&bd>0.6){cal.found[s.k]=[best,Math.sign(ax[best]-(gpRest[best]||0))];cal.wait=true;gpStatus(`手把校正：已記下（第 ${best} 軸），請放開搖桿`);}}
 function pollPad(){let g=null;try{const list=navigator.getGamepads?navigator.getGamepads():[];for(const x of list)if(x){g=x;break;}}catch(e){return;}
-  if(!g){gp.lx=gp.ly=gp.rx=gp.ry=0;return;}
-  if(!gpName){gpName=g.id;el('gpS').textContent='手把：已連線 '+gpName.slice(0,40);}
-  const ax=g.axes;gp.lx=dz(ax[0]||0);gp.ly=-dz(ax[1]||0);gp.rx=dz(ax[2]||0);gp.ry=-dz(ax[3]||0);
+  if(!g){gpZero();gpViz.style.display='none';return;}
+  gpViz.style.display='';
+  if(!gpName){gpName=g.id;gpRest=null;gpRestT=0;}
+  const ax=Array.from(g.axes);
+  if(!gpRest&&!cal){gpZero();if(!gpRestT)gpRestT=performance.now();
+    if(performance.now()-gpRestT>400){gpRest=ax.slice();gpStatus('手把：已連線 '+gpName.slice(0,32)+(gpMap&&gpMap.id===g.id?'（已校正）':''));}return;}
+  if(cal){gpZero();calStep(g,ax);gpPrev=g.buttons.map(x=>x.pressed);return;}
+  const m=gpMap&&gpMap.id===g.id?gpMap.m:STD;
+  const val=k=>{const a=m[k];if(!a||a[0]>=ax.length)return 0;return clamp(dz(ax[a[0]]-(gpRest[a[0]]||0))*a[1],-1,1);};
+  gp.lx=val('lx');gp.ly=val('ly');gp.rx=val('rx');gp.ry=val('ry');
   const b=g.buttons.map(x=>x.pressed),hit=i=>b[i]&&!gpPrev[i];
-  if(hit(0))toggleArm();if(hit(3))cycleCam();if(hit(9)&&run)start(run.kind);gpPrev=b;}
+  if(useSrc('pad')){if(hit(0))toggleArm();if(hit(3))cycleCam();if(hit(9)&&run)start(run.kind);}gpPrev=b;
+  gvL.setAttribute('cx',20+gp.lx*13);gvL.setAttribute('cy',20-gp.ly*13);gvR.setAttribute('cx',72+gp.rx*13);gvR.setAttribute('cy',20-gp.ry*13);}
 const KM={KeyW:1,KeyS:1,KeyA:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1};
 addEventListener('keydown',e=>{if(!KM[e.code]||!run||run.demo)return;if(e.target.closest&&e.target.closest('input,details'))return;e.preventDefault();
   if(e.code==='Space'&&!e.repeat)toggleArm();keys[e.code]=true;});
 addEventListener('keyup',e=>{keys[e.code]=false;});
-const kv=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);
+const kv=(a,b)=>useSrc('kb')?(keys[a]?1:0)-(keys[b]?1:0):0;
 function toggleArm(){if(!run||run.demo){start('free');}
   if(fold){setTask(NAMES[run.kind],'請先展開機臂再解鎖。');return;}
   if(st.armed&&st.p.y>0.05)return; st.armed=!st.armed;}
@@ -551,11 +595,30 @@ el('bMode').onclick=()=>{mode1=!mode1;el('bMode').setAttribute('aria-pressed',mo
   el('modeTxt').textContent=mode1?'日本手（Mode 1）':'美國手（Mode 2）';
   el('padL').querySelector('b').textContent=mode1?'左：前後／旋轉':'左：油門／旋轉';el('padR').querySelector('b').textContent=mode1?'右：油門／左右':'右：前後／左右';};
 const sticksEl=document.querySelector('.sticks'),sticksHome=sticksEl.parentNode;
-function setFull(on){view.classList.toggle('full',on);document.body.classList.toggle('lock',on);
-  if(on){view.appendChild(sticksEl);if(!run||run.demo)start('free');try{const p=view.requestFullscreen&&view.requestFullscreen();p&&p.catch&&p.catch(()=>{});}catch(e){}}
-  else{sticksHome.appendChild(sticksEl);try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+function showSticks(on){if(on)view.appendChild(sticksEl);else sticksHome.appendChild(sticksEl);el('fSt').textContent=on?'隱藏搖桿':'顯示搖桿';}
+function lockLand(){try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(e){}}
+function checkRot(){view.classList.toggle('portrait',innerHeight>innerWidth);}
+addEventListener('resize',checkRot);checkRot();
+function setFull(on,sticks=true){view.classList.toggle('full',on);document.body.classList.toggle('lock',on);
+  const touchSide=on&&sticks&&ctlMode==='touch';view.classList.toggle('touch',touchSide);
+  if(on){showSticks(sticks);if(sticks&&(!run||run.demo))start('free');try{const p=view.requestFullscreen&&view.requestFullscreen();
+      if(p&&p.then)p.then(()=>{if(touchSide)lockLand();},()=>{});else if(touchSide)lockLand();}catch(e){}}
+  else{showSticks(false);try{const o=screen.orientation;if(o&&o.unlock)o.unlock();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
   requestAnimationFrame(resize);}
 el('bFull').onclick=()=>setFull(true);
+el('bCal').onclick=()=>startCal();
+const syncSticksVis=()=>document.body.classList.toggle('nosticks',ctlMode==='pad'||ctlMode==='kb');
+el('ctlMode').value=ctlMode;syncSticksVis();el('ctlMode').onchange=e=>{ctlMode=e.target.value;try{localStorage.setItem('uavsim.ctl',ctlMode);}catch(x){}
+  syncSticksVis();if(view.classList.contains('full'))setFull(false);
+  if(ctlMode==='touch')setFull(true,true);
+  if(ctlMode==='pad')gpStatus(gpName?'手把：已連線，只用手把操控':'手把：請接上手把並按任一鍵');};
+el('bMax').onclick=el('bMaxIn').onclick=()=>setFull(true,false);
+const SIZES=[40,55,70,82];let sz=3;try{const r=localStorage.getItem('uavsim.size'),v=r===null?NaN:+r;if(v>=0&&v<4)sz=v;}catch(e){}
+function applySize(){view.style.height=`clamp(300px,${SIZES[sz]}vh,${sz===3?900:760}px)`;el('bSmall').disabled=sz===0;el('bBig').disabled=sz===3;
+  try{localStorage.setItem('uavsim.size',sz);}catch(e){}requestAnimationFrame(()=>{try{resize();}catch(e){}});}
+el('bSmall').onclick=()=>{if(sz>0){sz--;applySize();}};el('bBig').onclick=()=>{if(sz<3){sz++;applySize();}};applySize();
+el('fSt').onclick=()=>showSticks(sticksEl.parentNode!==view);
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!(e.target.closest&&e.target.closest('input,select')))setFull(!view.classList.contains('full'),false);});
 /* ---------- phone remote (room capability) ---------- */
 let roomP=null,host=null,rcRoom=null,remoteOn=false,rcSeen=null,teleAt=0,rcLive=false;
 // outside claude.ai (e.g. GitHub Pages) the same calls run over PeerJS (WebRTC)
@@ -635,7 +698,7 @@ el('rExit').onclick=async()=>{clearInterval(rTimer);if(rUnsub)rUnsub();rState.s=
 
 el('bEmerg').onclick=()=>{if(run&&(run.task==='five'||run.task==='emerg'))trigger();else setTask(run?NAMES[run.kind]:'提示','請先開始「五邊飛行」或「緊急處置」再下達。');};el('fExit').onclick=()=>setFull(false);
 el('fArm').onclick=toggleArm;el('fCam').onclick=cycleCam;
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&view.classList.contains('full'))setFull(false);});
+let fsReal=false;document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){fsReal=true;return;}if(fsReal){fsReal=false;if(view.classList.contains('full'))setFull(false);}});
 addEventListener('keydown',e=>{if(e.code==='Escape'&&view.classList.contains('full'))setFull(false);});
 sync();
 
@@ -776,7 +839,7 @@ function loop(now){
   else{orbit.target.lerp(tgt,Math.min(1,dt*3));orbit.update();}
   const W=view.clientWidth,H=view.clientHeight;
   R.setScissorTest(false);R.setViewport(0,0,W,H);R.render(scene,cam);
-  if(showPip&&camMode!=='top'){const big=LAY[layout].ext>10,size=Math.round(Math.min(W<600?130:190,W*0.32));
+  if(showPip&&camMode!=='top'&&!(view.classList.contains('touch')&&H<560)){const big=LAY[layout].ext>10,size=Math.round(Math.min(W<600?130:190,W*0.32));
     const ref=W<600?hTask:hTele,topPx=ref.offsetTop+ref.offsetHeight+10,left=W-size-12;
     const ext=LAY[layout].ext,cz=LAY[layout].cz;Object.assign(pcam,{left:-ext,right:ext,top:ext,bottom:-ext});pcam.position.set(0,40,cz);pcam.lookAt(0,0,cz);pcam.updateProjectionMatrix();
     const bigArrow=gArrow.scale.x;gArrow.scale.setScalar(big?2.4:1.6);const nv=gArrow.visible;gArrow.visible=true;noseUp.visible=false;
