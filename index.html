@@ -61,7 +61,10 @@ body.phoneland .view #hTask{left:max(12px,env(safe-area-inset-left))}body.phonel
 body.phoneland .maxin{right:max(12px,env(safe-area-inset-right))}
 body.phoneland #hTele{font-size:12px;padding:6px 10px}
 @media (display-mode:standalone),(display-mode:fullscreen){.hd{display:none}}
-body.lock{overflow:hidden}
+body.lock{overflow:hidden;background:#0f1612}
+/* full screen without the browser's help (iPhone): hide everything but the simulator */
+body.lock>*:not(.simwrap):not(#remote):not(script):not(style){display:none!important}
+body.lock .simwrap{padding:0!important;margin:0!important}
 .fsbar{position:absolute;top:8px;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:none;gap:6px;z-index:3;overflow-x:auto;scrollbar-width:none;align-items:center}
 .fsbar::-webkit-scrollbar{display:none}
 .fsub{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.fsub::-webkit-scrollbar{display:none}
@@ -76,7 +79,7 @@ body.lock{overflow:hidden}
 .view .sticks{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-left));margin:0;pointer-events:none;z-index:2}
 .view .sticks .kb{display:none}
 .view.touch .sticks{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));align-items:flex-end;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
-.view.touch .sticks .pad{width:clamp(120px,36vmin,200px);height:clamp(120px,36vmin,200px)}
+.view.touch .sticks .pad{width:clamp(110px,min(36vmin,38dvh),200px);height:clamp(110px,min(36vmin,38dvh),200px)}
 .view.touch .sticks .pad b{display:none}
 .view.touch #hTele{font-size:12px;padding:6px 10px}.view.touch #hTask{max-width:min(46%,380px)}
 #rot{position:absolute;inset:0;z-index:5;display:none;place-items:center;text-align:center;background:#0f1612e6;color:#fff;font-size:18px;padding:24px}
@@ -104,7 +107,7 @@ body.nosticks .sticks{display:none}
 #hRes button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#141a16;color:#fff;cursor:pointer}
 @media(max-width:600px){#hTask{max-width:calc(100% - 24px)}#hTele{top:auto;bottom:12px;right:12px;font-size:13px}#hBar{bottom:62px}}
 </style>
-<section class="wrap">
+<section class="wrap simwrap">
   <div class="view" id="view">
     <div class="load" id="load">正在載入 3D 考場…</div>
     <div class="hud card" id="hTask"><b>自由檢視</b><span>選一個示範或練習開始。</span></div>
@@ -634,16 +637,24 @@ function orientLand(){try{if(screen.orientation&&screen.orientation.type)return 
   if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;return screen.width>screen.height;}
 const coarse=matchMedia('(pointer:coarse)').matches;
 const typing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));};
+let sideAuto=false;
 function checkRot(){const land=orientLand();view.classList.toggle('portrait',!land);
-  if(typing())return;document.body.classList.toggle('phoneland',coarse&&land&&Math.min(screen.width,screen.height)<=560);}
+  if(typing())return;const pl=coarse&&land&&Math.min(screen.width,screen.height)<=560,was=document.body.classList.contains('phoneland');
+  document.body.classList.toggle('phoneland',pl);
+  // phone held sideways: put the on-screen sticks on the two sides of the picture instead of below it
+  try{const want=pl&&(ctlMode==='all'||ctlMode==='touch')&&!view.classList.contains('full');
+    if(want&&!sideAuto){sideAuto=true;view.classList.add('touch');showSticks(true);}
+    else if(!want&&sideAuto){sideAuto=false;if(!view.classList.contains('full')){view.classList.remove('touch');showSticks(false);}}
+    if(pl&&!was)setTimeout(()=>{try{window.scrollTo(0,view.getBoundingClientRect().top+scrollY);}catch(e){}},60);}catch(e){}}
 addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,200));
 try{screen.orientation&&screen.orientation.addEventListener('change',checkRot);}catch(e){}
-document.addEventListener('focusout',()=>setTimeout(checkRot,300));checkRot();
-function setFull(on,sticks=true){view.classList.toggle('full',on);document.body.classList.toggle('lock',on);
-  const touchSide=on&&sticks&&ctlMode==='touch';view.classList.toggle('touch',touchSide);
+document.addEventListener('focusout',()=>setTimeout(checkRot,300));checkRot();setTimeout(checkRot,0);
+function setFull(on,sticks=true){view.classList.toggle('full',on);document.body.classList.toggle('lock',on);if(on){sideAuto=false;try{window.scrollTo(0,0);}catch(e){}}
+  const touchSide=on&&sticks&&(ctlMode==='touch'||coarse);view.classList.toggle('touch',touchSide);
   if(on){showSticks(sticks);if(sticks&&(!run||run.demo))start('free');try{const rf=view.requestFullscreen||view.webkitRequestFullscreen;const p=rf&&rf.call(view);
       if(p&&p.then)p.then(()=>{if(touchSide)lockLand();},()=>{});else if(touchSide)lockLand();}catch(e){}}
   else{showSticks(false);try{const o=screen.orientation;if(o&&o.unlock)o.unlock();}catch(e){}try{const fe=document.fullscreenElement||document.webkitFullscreenElement,xf=document.exitFullscreen||document.webkitExitFullscreen;if(fe&&xf)xf.call(document);}catch(e){}}
+  if(!on)setTimeout(checkRot,50);
   requestAnimationFrame(resize);}
 el('bFull').onclick=()=>setFull(true);
 el('bCal').onclick=()=>startCal();
@@ -652,7 +663,7 @@ el('ctlMode').value=ctlMode;syncSticksVis();el('ctlMode').onchange=e=>{ctlMode=e
   syncSticksVis();if(view.classList.contains('full'))setFull(false);
   if(ctlMode==='touch')setFull(true,true);
   if(ctlMode==='pad')gpStatus(gpName?'手把：已連線，只用手把操控':'手把：請接上手把並按任一鍵');};
-el('bMax').onclick=el('bMaxIn').onclick=()=>setFull(true,false);
+el('bMax').onclick=el('bMaxIn').onclick=()=>setFull(true,coarse&&(ctlMode==='all'||ctlMode==='touch'));
 const SIZES=[40,55,70,82];let sz=3;try{const r=localStorage.getItem('uavsim.size'),v=r===null?NaN:+r;if(v>=0&&v<4)sz=v;}catch(e){}
 function applySize(){view.style.height=`clamp(300px,${SIZES[sz]}vh,${sz===3?900:760}px)`;el('bSmall').disabled=sz===0;el('bBig').disabled=sz===3;
   try{localStorage.setItem('uavsim.size',sz);}catch(e){}requestAnimationFrame(()=>{try{resize();}catch(e){}});}
