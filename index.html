@@ -123,7 +123,7 @@ body.nosticks .sticks{display:none}
       <button id="qrClose" style="margin-top:10px;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#141a16;color:#fff;cursor:pointer">先關閉</button>
     </div>
     <div class="hud card" id="hRc" style="display:none;left:12px;bottom:12px"></div>
-    <div class="fsbar"><span class="fsub" role="group" aria-label="自己飛的科目"><button data-run="prac-hover">四面停懸</button><button data-run="prac-rect">矩形航線</button><button data-run="prac-eight">8 字水平圓</button><button data-run="prac-side">側面停懸</button><button data-run="prac-five">五邊飛行</button><button data-run="prac-emerg">緊急處置</button><button data-run="free">自由飛行</button></span><button id="fArm" class="go">解鎖／上鎖</button><button id="fCam">切換視角</button><button id="fSt">顯示搖桿</button><button id="fExit">離開全螢幕</button></div>
+    <div class="fsbar"><span class="fsub" role="group" aria-label="自己飛的科目"><button data-run="prac-hover">四面停懸</button><button data-run="prac-rect">矩形航線</button><button data-run="prac-eight">8 字水平圓</button><button data-run="prac-side">側面停懸</button><button data-run="prac-five">五邊飛行</button><button data-run="prac-emerg">緊急處置</button><button data-run="free">自由飛行</button></span><button id="fCam">切換視角</button><button id="fSt">顯示搖桿</button><button id="fExit">離開全螢幕</button></div>
     <div id="rot"><div><div style="font-size:54px;line-height:1">⟳</div>請把手機轉成橫向<br><small style="opacity:.75">螢幕搖桿會在畫面兩側</small></div></div>
     <div class="maxin"><button id="bSmall" title="縮小畫面">－ 縮小</button><button id="bBig" title="放大畫面">＋ 放大</button><button id="bMaxIn" title="全螢幕（F 鍵）">⛶ 全螢幕</button></div>
   </div>
@@ -169,7 +169,6 @@ body.nosticks .sticks{display:none}
   </div>
   <div class="row"><span>飛行</span>
     <button data-run="free">自由飛行</button>
-    <button id="bArm" class="go">解鎖起飛</button>
   </div>
   <div class="row"><span>視角</span>
     <button data-cam="pilot" aria-pressed="true">操作手視角</button>
@@ -215,7 +214,7 @@ body.nosticks .sticks{display:none}
     <div class="kb"><span id="modeTxt">美國手（Mode 2）</span><br>
       油門 <kbd>W</kbd><kbd>S</kbd>　旋轉 <kbd>A</kbd><kbd>D</kbd><br>
       前後 <kbd>↑</kbd><kbd>↓</kbd>　左右 <kbd>←</kbd><kbd>→</kbd><br>
-      解鎖／上鎖 <kbd>空白鍵</kbd><br>手把：A 解鎖／上鎖、Y 切視角、Start 重來</div>
+      推油門就起飛，落地後收油門馬達自動停止<br>手把：Y 切視角、Start 重來</div>
     <div class="pad" id="padR"><i></i><b>右：前後／左右</b></div>
   </div>
 </section>
@@ -228,7 +227,7 @@ body.nosticks .sticks{display:none}
 #remote .tele{font-size:15px;line-height:1.5;text-align:right;font-variant-numeric:tabular-nums}
 #remote .step{font-size:15px;background:#1c2a22;border-radius:12px;padding:8px 12px;min-height:44px}
 #remote .say{font-size:34px;font-weight:700;text-align:center;min-height:42px;color:#ffb066}
-#remote .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#remote .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #remote .btns button{min-height:48px;border-radius:12px;border:0;background:#25372d;color:#fff;font:600 15px "Noto Sans TC",system-ui,sans-serif}
 #remote .btns .arm{background:#f26a1b}#remote .btns .em{background:#b42318}
 #remote .pads{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:0}
@@ -236,13 +235,13 @@ body.nosticks .sticks{display:none}
 #remote .pad i{width:64px;height:64px;margin:-32px;background:#eef3ef}
 #remote .pad b{color:#9fb0a4;bottom:auto;top:-24px}
 #remote .mid{font-size:13px;color:#9fb0a4;text-align:center}
-@media(orientation:landscape){#remote .btns{grid-template-columns:repeat(4,auto);justify-content:center}}
+@media(orientation:landscape){#remote .btns{grid-template-columns:repeat(3,auto);justify-content:center}}
 </style>
 <div id="remote" aria-label="手機遙控器">
   <div class="top"><div><b style="font-size:17px">遙控器</b><div class="st" id="rSt">連線中…</div></div><div class="tele" id="rTele">—</div></div>
   <div class="step" id="rStep">等待螢幕端…</div>
   <div class="say" id="rSay"></div>
-  <div class="btns"><button class="arm" id="rArm">解鎖/上鎖</button><button id="rCam">切換視角</button><button id="rRst">重來</button><button class="em" id="rEm">緊急返航</button></div>
+  <div class="btns"><button id="rCam">切換視角</button><button id="rRst">重來</button><button class="em" id="rEm">緊急返航</button></div>
   <div class="pads"><div class="pad" id="rpL"><i></i><b>左搖桿</b></div><div class="mid">放開搖桿<br>即停懸<br><br><button id="rExit" style="min-height:40px;border-radius:10px;border:1px solid #3b5446;background:none;color:#eef3ef;padding:0 12px">結束遙控</button></div><div class="pad" id="rpR"><i></i><b>右搖桿</b></div></div>
 </div>
 
@@ -531,7 +530,7 @@ function start(kind){
   run={kind,demo,task,seq,i:0,t:0,hold:0,time:0,tol:task==='rect'||(task&&task.startsWith('ag'))?1:task==='five'||task==='emerg'?3:2,trig:false,trigAt:20+Math.random()*25,stats:{dev:0,offs:0,outH:0,hard:0,head:0,alt:0,inH:true},off:false,hoff:false,outH:false,done:false};
   document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.run===kind));
   if(demo&&st.atti){st.atti=false;sync();}
-  setTask(NAMES[kind],demo?'示範會照考試流程自動飛完。':seq?'按「解鎖起飛」或空白鍵，再推油門起飛。':'不計分，隨意練習手感。');
+  setTask(NAMES[kind],demo?'示範會照考試流程自動飛完。':seq?'直接推油門就能起飛。':'不計分，推油門就能起飛。');
   if(!demo)R.domElement.focus?.();
 }
 function next(){const cs=run.seq[run.i];if(run.hold>0&&!(cs&&cs.quiet))done();lastN=null;run.i++;run.t=0;run.hold=0;if(run.i>=run.seq.length)finish();}
@@ -596,17 +595,18 @@ function pollPad(){let g=null;try{const list=navigator.getGamepads?navigator.get
   const val=k=>{const a=m[k];if(!a||a[0]>=ax.length)return 0;return clamp(dz(ax[a[0]]-(gpRest[a[0]]||0))*a[1],-1,1);};
   gp.lx=val('lx');gp.ly=val('ly');gp.rx=val('rx');gp.ry=val('ry');
   const b=g.buttons.map(x=>x.pressed),hit=i=>b[i]&&!gpPrev[i];
-  if(useSrc('pad')){if(hit(0))toggleArm();if(hit(3))cycleCam();if(hit(9)&&run)start(run.kind);}gpPrev=b;
+  if(useSrc('pad')){if(hit(3))cycleCam();if(hit(9)&&run)start(run.kind);}gpPrev=b;
   gvL.setAttribute('cx',20+gp.lx*13);gvL.setAttribute('cy',20-gp.ly*13);gvR.setAttribute('cx',72+gp.rx*13);gvR.setAttribute('cy',20-gp.ry*13);}
 const KM={KeyW:1,KeyS:1,KeyA:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1};
 addEventListener('keydown',e=>{if(!KM[e.code]||!run||run.demo)return;if(e.target.closest&&e.target.closest('input,details'))return;e.preventDefault();
-  if(e.code==='Space'&&!e.repeat)toggleArm();keys[e.code]=true;});
+  keys[e.code]=true;});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 const kv=(a,b)=>useSrc('kb')?(keys[a]?1:0)-(keys[b]?1:0):0;
-function toggleArm(){if(!run||run.demo){start('free');}
-  if(fold){setTask(NAMES[run.kind],'請先展開機臂再解鎖。');return;}
-  if(st.armed&&st.p.y>0.05)return; st.armed=!st.armed;}
-el('bArm').onclick=toggleArm;
+// no arming step: pushing the throttle up starts the motors, holding it down on the ground stops them
+let downT=0;
+function autoArm(thr,dt){if(run&&run.demo)return;
+  if(!st.armed){if(thr>0.2){if(fold){fold=false;setFoldUI();}if(!run||run.done&&!run.seq){start('free');}if(run&&run.done)return;st.armed=true;}downT=0;return;}
+  if(st.p.y<=0.001&&thr<-0.3){downT+=dt;if(downT>0.8){st.armed=false;downT=0;}}else downT=0;}
 
 /* ---------- buttons ---------- */
 document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>start(b.dataset.run));
@@ -717,7 +717,7 @@ function pollRc(now){rcIn.lx=rcIn.ly=rcIn.rx=rcIn.ry=0;if(!host)return;
   if(live){const a=Array.isArray(p.presence.s)?p.presence.s:[];const n=i=>clamp(+a[i]||0,-1,1);rcIn.lx=n(0);rcIn.ly=n(1);rcIn.rx=n(2);rcIn.ry=n(3);
     const c=p.presence.c||{};const k=JSON.stringify(c);
     if(rcSeen&&rcSeen.peer===p.peer){const o=rcSeen.c;
-      if((c.arm|0)!==(o.arm|0))toggleArm();if((c.cam|0)!==(o.cam|0))cycleCam();
+      if((c.cam|0)!==(o.cam|0))cycleCam();
       if((c.rst|0)!==(o.rst|0)&&run)start(run.kind);if((c.em|0)!==(o.em|0))el('bEmerg').click();}
     rcSeen={peer:p.peer,c:JSON.parse(k)};}
   if(live&&el('qrBox').style.display!=='none')el('qrBox').style.display='none';
@@ -729,7 +729,7 @@ function pollRc(now){rcIn.lx=rcIn.ly=rcIn.rx=rcIn.ry=0;if(!host)return;
 const rState={s:[0,0,0,0],c:{arm:0,cam:0,rst:0,em:0}};
 function rSend(){if(rcRoom)rcRoom.presence({role:'rc',s:rState.s.map(v=>Math.round(v*100)/100),c:rState.c,t:Date.now()}).catch(()=>{});}
 pad('rpL',(x,y)=>{rState.s[0]=x;rState.s[1]=y;rSend();});pad('rpR',(x,y)=>{rState.s[2]=x;rState.s[3]=y;rSend();});
-for(const[id,k]of[['rArm','arm'],['rCam','cam'],['rRst','rst'],['rEm','em']])el(id).onclick=()=>{rState.c[k]++;rSend();if(navigator.vibrate)try{navigator.vibrate(20);}catch(e){}};
+for(const[id,k]of[['rCam','cam'],['rRst','rst'],['rEm','em']])el(id).onclick=()=>{rState.c[k]++;rSend();if(navigator.vibrate)try{navigator.vibrate(20);}catch(e){}};
 let rTimer=null,rUnsub=null;
 function startRemote(code){remoteOn=true;el('remote').classList.add('on');document.body.classList.add('lock');
   el('rpL').querySelector('b').textContent=mode1?'左：前後／旋轉':'左：油門／旋轉';el('rpR').querySelector('b').textContent=mode1?'右：油門／左右':'右：前後／左右';
@@ -739,7 +739,7 @@ function renderRemote(){if(!rcRoom)return;const scr=rcRoom.peers().find(x=>!x.is
   const stEl=el('rSt');if(!rcRoom.connected()){stEl.textContent='網路中斷，重新連線中…';stEl.className='st bad';return;}
   if(!scr){stEl.textContent='已加入，等待螢幕端（配對碼正確嗎？）';stEl.className='st bad';return;}
   stEl.textContent='已連線到螢幕';stEl.className='st';const t=scr.presence.tele;if(!t)return;
-  el('rTele').textContent=`高度 ${t.a} m｜航向 ${String(t.h).padStart(3,'0')}°\n機頭${t.n}｜${t.arm?'已解鎖':'已上鎖'}`;el('rTele').style.whiteSpace='pre-line';
+  el('rTele').textContent=`高度 ${t.a} m｜航向 ${String(t.h).padStart(3,'0')}°\n機頭${t.n}｜${t.arm?'馬達運轉':'馬達停止'}`;el('rTele').style.whiteSpace='pre-line';
   el('rStep').textContent=(t.task?t.task+'：':'')+(t.step||'');el('rSay').textContent=t.say||'';
   const sy=(t.say||'').replace(/[「」]/g,'');if(sy!==rLastSay){rLastSay=sy;const n=+sy;if(n>=1&&n<=5)tick(n);else if(sy)announce(sy);}}
 let rLastSay='';
@@ -750,7 +750,7 @@ el('rExit').onclick=async()=>{clearInterval(rTimer);if(rUnsub)rUnsub();rState.s=
   remoteOn=false;el('remote').classList.remove('on');document.body.classList.remove('lock');rcS.textContent='已結束遙控。';try{if(/^#rc-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}catch(e){}};
 
 el('bEmerg').onclick=()=>{if(run&&(run.task==='five'||run.task==='emerg'))trigger();else setTask(run?NAMES[run.kind]:'提示','請先開始「五邊飛行」或「緊急處置」再下達。');};el('fExit').onclick=()=>setFull(false);
-el('fArm').onclick=toggleArm;el('fCam').onclick=cycleCam;
+el('fCam').onclick=cycleCam;
 let fsReal=false;const onFs=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){fsReal=true;return;}if(fsReal){fsReal=false;if(view.classList.contains('full'))setFull(false);}};
 document.addEventListener('fullscreenchange',onFs);document.addEventListener('webkitfullscreenchange',onFs);
 // keep the canvas matched to the real visible area on phones (address bar, rotation)
@@ -841,6 +841,7 @@ function loop(now){
   pollPad();pollRc(now);mapSticks();
   const thr=clamp(stick.thr+kv('KeyW','KeyS'),-1,1),yaw=clamp(stick.yaw+kv('KeyD','KeyA'),-1,1),
         pit=clamp(stick.pit+kv('ArrowUp','ArrowDown'),-1,1),rol=clamp(stick.rol+kv('ArrowRight','ArrowLeft'),-1,1);
+  autoArm(thr,dt);
   let vd={vx:0,vz:0,vy:0,yr:0};
   const hr=rad(st.h),fx=Math.sin(hr),fz=-Math.cos(hr),rx=Math.cos(hr),rz=Math.sin(hr);
   const gust=st.p.y>0.05?1+0.25*Math.sin(now/1400)+0.15*Math.sin(now/430):1,wx=WIND.x*gust,wz=WIND.z*gust;
@@ -871,7 +872,7 @@ function loop(now){
       else if(!s.say){hBar.style.display='none';hSay.textContent='';}}}
   const hd=((st.h%360)+360)%360;
   const wl=WIND.length();let rel='';if(wl>0){const c=-(WIND.x*fx+WIND.z*fz)/wl;rel=c>0.7?'<b style="color:#b42318">逆風</b>':c<-0.7?'順風':'側風';}
-  hTele.innerHTML=`風 ${wl?`${WN[wDir.value]} ${wl.toFixed(1)} m/s｜${rel}`:'無風'}<br>高度 ${st.p.y.toFixed(1)} m${spraying?'｜<b style="color:#1f6fb4">噴灑中</b>':''}<br>航向 ${String(Math.round(hd)%360).padStart(3,'0')}°<br>速度 ${Math.hypot(st.v.x,st.v.z).toFixed(1)} m/s<br>${st.armed?'<b style="color:#b42318">已解鎖</b>':'已上鎖'}${st.atti&&!(run&&run.demo)?'｜姿態':'｜定位'}<br>
+  hTele.innerHTML=`風 ${wl?`${WN[wDir.value]} ${wl.toFixed(1)} m/s｜${rel}`:'無風'}<br>高度 ${st.p.y.toFixed(1)} m${spraying?'｜<b style="color:#1f6fb4">噴灑中</b>':''}<br>航向 ${String(Math.round(hd)%360).padStart(3,'0')}°<br>速度 ${Math.hypot(st.v.x,st.v.z).toFixed(1)} m/s<br>${st.armed?'<b style="color:#b42318">馬達運轉</b>':'馬達停止'}${st.atti&&!(run&&run.demo)?'｜姿態':'｜定位'}<br>
    <span class="nose"><svg viewBox="-20 -20 40 40"><circle r="18" fill="#fff" stroke="#9aa59f" stroke-width="2"/><text y="-8.5" text-anchor="middle" font-size="7" fill="#4d5a52">外</text><text y="14" text-anchor="middle" font-size="7" fill="#4d5a52">內</text>
    <g transform="rotate(${hd.toFixed(0)})"><path d="M0-14 7-2H2.5V10h-5V-2H-7Z" fill="#ff3b1f"/></g></svg><span>機頭<b>${NOSE[Math.round(hd/90)%4]}</b>${Math.round(hd/90)%4===2?'<br><small style="color:#b42318">左右操作會相反</small>':''}</span></span>`;
   // model
