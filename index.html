@@ -481,7 +481,7 @@ function eightSeq(){const s=[{say:'3、2、1、Go',wait:2,label:'口誦後開始
   circle([-6,-6],0,-1,['P1','P2','P3','P4'],'左圓逆時針');
   circle([6,-6],Math.PI,1,['P5','P6','P7','P4'],'右圓順時針');
   s.push({p:'H',y:1.5,h:0,hold:2,quiet:true,label:'機頭朝外退回 H 上方停懸'},{say:'結束',wait:2,label:'在 H 上方停懸，口誦「結束」'});return s;}
-function sideSeq(){const s=[{say:'3、2、1、Go',wait:2,label:'口誦後開始'},{p:'H',y:1.5,h:0,hold:1.5,quiet:true,label:'機頭朝外，起飛到 1～2 m，穩定高度'}];
+function sideSeq(){const s=[{say:'3、2、1、Go',wait:2,label:'口誦後開始'},{p:'H',y:1.5,h:0,hold:1,quiet:true,anyH:true,label:'起飛到 1～2 m，穩定後把機頭轉向左'}];
   const part=(h,nm,a,b)=>{s.push({p:'H',y:1.5,h,turn:true,label:`旋轉機頭${nm}`},{p:'H',y:1.5,h,hold:5,side:true,label:`機頭${nm}，側面定點停懸 5 秒`},
     {p:a,y:1.5,h,hold:5,side:true,label:`側面前進 6 m 到 ${a} 停懸 5 秒`},{p:b,y:1.5,h,hold:5,side:true,label:`側面後退 12 m 到 ${b} 停懸 5 秒`},
     {p:'H',y:1.5,h,hold:5,side:true,label:'側面前進 6 m 回 H 停懸 5 秒'});};
@@ -821,9 +821,9 @@ function stepPractice(s,dt){
   const yok=s.five&&s.y>5?Math.abs(st.p.y-s.y)<=3:s.five&&s.hold?st.p.y>=1&&st.p.y<=3:s.y>2?Math.abs(st.p.y-s.y)<=0.8:st.p.y>=0.8&&st.p.y<=2.5;
   if(s.pass){if(d<=(s.tolP||2)&&yok)next();else{hBar.style.display='none';hSay.textContent='';}return;}
   if(s.land){if(st.p.y<=0.001&&st.v.length()<0.05&&run.flew){run.stats.inH=d<=(s.emerg?1.5:1);st.armed=false;next();}return;}
-  const ok=d<=1&&yok&&Math.abs(dh)<=20&&st.v.length()<0.6;
+  const ok=d<=1&&yok&&(s.anyH||Math.abs(dh)<=20)&&st.v.length()<0.6;
   if(ok)run.hold+=dt;else run.hold=0;
-  if(!ok){const why=d>1?`往 ${s.p} 靠近（還差 ${(d-1).toFixed(1)} m）`:!yok?(s.y>2?`保持高度約 ${s.y} m`:st.p.y<0.8?'高度太低，升到 1～2 m':'高度太高'):Math.abs(dh)>20?(s.h%360===0&&s.p==='H'&&run.task==='hover'?'把機頭轉到要求方向':`機頭轉向 ${String(Math.round(((s.h%360)+360)%360)).padStart(3,'0')}°`):'穩住，減速';
+  if(!ok){const why=d>1?`往 ${s.p} 靠近（還差 ${(d-1).toFixed(1)} m）`:!yok?(s.y>2?`保持高度約 ${s.y} m`:st.p.y<0.8?'高度太低，升到 1～2 m':'高度太高'):(!s.anyH&&Math.abs(dh)>20)?(s.h%360===0&&s.p==='H'&&run.task==='hover'?'把機頭轉到要求方向':`機頭轉向 ${String(Math.round(((s.h%360)+360)%360)).padStart(3,'0')}°`):'穩住，減速';
     hBar.querySelector('small').textContent=why;}
   if(run.hold>=s.hold)next();}
 
