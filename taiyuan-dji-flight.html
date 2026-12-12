@@ -445,7 +445,7 @@ body.pseudo-full .navbar{z-index:70}
   .fhud .ft{font-size:12px;gap:5px}
   .fmode2{font-size:10px;padding:1px 6px}
   .fhud .fstate{font-size:11px}
-  .fstats{grid-template-columns:repeat(8,auto);margin-top:3px;gap:0 10px}
+  .fstats{grid-template-columns:repeat(7,auto);margin-top:3px;gap:0 10px}
   .fstats b{font-size:12px}
   .fstats span{font-size:9px}
   .fbtns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:5px}
@@ -482,7 +482,7 @@ body.pseudo-full .navbar{z-index:70}
 .fstats{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px;gap:1px 6px}
 .fstats b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fstats span{font-size:9px;white-space:nowrap}
-.fstats>div:nth-child(3),.fstats>div:nth-child(5),.fstats>div:nth-child(6),.fstats>div:nth-child(7){display:none}
+.fstats>div:nth-child(3),.fstats>div:nth-child(5),.fstats>div:nth-child(6){display:none}
 .fhud.open .fstats>div{display:block}
 .fbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
 .fbtns button{min-height:38px;padding:0 2px;font-size:11.5px;white-space:nowrap;border-radius:9px;overflow:hidden}
@@ -539,6 +539,39 @@ body.flymode .sug{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(
   #modeHelp{bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:calc(100dvh - 150px)}
 }
 
+/* ===== 棟別資料顯示在畫面上方＋清除點選：只動資訊卡位置（警告膠囊換到下方避免重疊），其它不動 ===== */
+/* 資訊卡改上方中央，排在左上 HUD 按鈕列下方，不蓋「切換步行／全螢幕」 */
+.finfo{top:118px;bottom:auto;max-height:34dvh;z-index:9}
+/* 「更多」展開時 HUD 變高，資訊卡跟著下移，不蓋展開的按鈕 */
+.fhud.open~.fside .finfo{top:242px;max-height:calc(100dvh - 372px)}
+/* 警告膠囊改到搜尋列上方（原資訊卡位置），不蓋上方資訊卡 */
+.fwarn{top:auto;bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-height:500px){
+  .finfo{top:114px;bottom:auto;max-height:calc(100dvh - 232px)}
+  .fhud.open~.fside .finfo{top:242px;max-height:calc(100dvh - 360px)}
+  .fwarn{top:auto;bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* ===== 無人機速度快／中／慢：底部中央小膠囊，夾在雙搖桿之間、搜尋列上方，步行時隱藏 ===== */
+.fspeed{position:fixed;left:50%;transform:translateX(-50%);z-index:9;
+  bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;align-items:center;gap:3px;padding:3px;border-radius:999px;
+  background:rgba(10,16,22,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.fspeed span{color:#b9c9d4;font-size:11px;padding:0 2px 0 7px;white-space:nowrap}
+.fspeed button{min-width:40px;min-height:34px;padding:0 8px;border:0;border-radius:999px;
+  background:transparent;color:#eef4f8;font-size:13px;font-weight:700;cursor:pointer}
+.fspeed button.on{background:#ff7a00;color:#fff}
+.fspeed[hidden]{display:none}
+@media(max-height:500px){
+  .fspeed{bottom:calc(60px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .fspeed button{min-height:30px}
+}
+/* 窄手機：收起「速度」字樣，只留慢／中／快，不擠到左右搖桿 */
+@media(max-width:430px){
+  .fspeed span{display:none}
+  .fspeed button{min-width:38px}
+}
+
 </style>
 </head>
 <body class="flymode">
@@ -592,16 +625,15 @@ body.flymode .sug{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(
         <div><b id="fDist">0</b><span>距 H 點 m</span></div>
         <div><b id="fBatt">100%</b><span>電量</span></div>
         <div><b id="fHead">N</b><span>機頭方位</span></div>
-        <div><b id="fRing">0/7</b><span>穿越圈</span></div>
         <div><b id="fTime">0:00</b><span>飛行時間</span></div>
-        <div><b id="fModeLab">Normal</b><span>飛行模式</span></div>
+        <div><b id="fModeLab">中</b><span>速度</span></div>
       </div>
       <div class="fbtns">
         <button id="fTake" class="pri">降落</button>
         <button id="fRth" class="sec">返航 H</button>
         <button id="fCam" class="on sec" aria-label="鏡頭：追蹤跟隨">鏡頭：追蹤跟隨</button>
         <button id="fWalk" aria-label="切換步行／飛行畫面">切換步行</button>
-        <button id="fMode" class="sec">模式</button>
+        <button id="fMode" class="sec">速度</button>
         <button id="fReset" class="sec">重置</button>
         <button id="fFull">⛶ 全螢幕</button>
         <button id="fExit" class="sec" aria-expanded="false">操作說明</button>
@@ -610,18 +642,19 @@ body.flymode .sug{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(
     </div>
     <div class="fside"><canvas id="fMini" width="344" height="304" aria-label="園區小地圖：建物、目的地與無人機位置"></canvas><div class="finfo" id="fInfo" hidden></div></div>
     <div class="fwarn" id="fWarn" hidden></div>
+    <div class="fspeed" id="fSpeed" role="group" aria-label="無人機速度：慢、中、快"><span>速度</span><button data-spd="0" aria-label="速度慢">慢</button><button data-spd="1" class="on" aria-label="速度中">中</button><button data-spd="2" aria-label="速度快">快</button></div>
     <div class="stick" id="stickL" aria-label="左搖桿（美國手）：上下油門升降，左右偏航轉向"><span class="slab"><b>左桿</b> <span>↑↓升降 ←→轉向</span></span><span class="knob"></span></div>
     <div class="stick" id="stickR" aria-label="右搖桿（美國手）：上下俯仰前後，左右橫滾側移"><span class="slab"><b>右桿</b> <span>↑↓前後 ←→左右</span></span><span class="knob"></span></div>
-    <div class="fhelp">美國手 Mode 2 — 左桿（WASD）：W 上升、S 下降（只垂直）、A/D 轉向（只轉機頭）；右桿（方向鍵）：↑↓ 前進後退（只水平、高度不變）、←→ 左右側移 · 按鍵操作時虛擬搖桿同步動作 · 鏡頭追蹤跟隨隨機頭轉，拖曳畫面任意角度視角，滾輪／捏合調跟隨距離、雙擊回機尾 · T 降落／取消自動 · H 返航 · M 模式 · G 飛往目的地</div>
+    <div class="fhelp">美國手 Mode 2 — 左桿（WASD）：W 上升、S 下降（只垂直）、A/D 轉向（只轉機頭）；右桿（方向鍵）：↑↓ 前進後退（只水平、高度不變）、←→ 左右側移 · 按鍵操作時虛擬搖桿同步動作 · 鏡頭追蹤跟隨隨機頭轉，拖曳畫面任意角度視角，滾輪／捏合調跟隨距離、雙擊回機尾 · T 降落／取消自動 · H 返航 · M 速度慢／中／快 · G 飛往目的地</div>
   </div>
   <div id="modeHelp" hidden role="dialog" aria-label="美國手 Mode 2 操作說明">
       <h2>美國手 Mode 2 · 台元科技園區</h2>
-      <p>開場已在園區草地 H 點上空懸停，直接就能飛，在各棟之間飛行。搜尋公司、棟別或店家可設為目的地（紅色光柱），點選或飛靠近建物會顯示門牌、樓層與該層廠商；穿過橘色穿越圈共 7 個。</p>
+      <p>開場已在園區草地 H 點上空懸停，直接就能飛，在各棟之間飛行。搜尋公司、棟別或店家可設為目的地（紅色光柱），點選建物才會顯示門牌、樓層與該層廠商（飛經過不會跳出）。直接自由飛行，沒有關卡設定。</p>
       <div class="mhgrid">
         <div class="mhstick"><b>左桿 — 油門／偏航（WASD）</b><ul><li>上推上升、下拉下降</li><li>左右推：機頭轉向</li><li>鍵盤：W 上升、S 下降、A／D 轉向（R／F、Q／E 同）</li></ul></div>
         <div class="mhstick"><b>右桿 — 俯仰／橫滾（方向鍵）</b><ul><li>上推前進、下拉後退</li><li>左右推：側移</li><li>鍵盤：↑／↓ 前後、←／→ 左右</li></ul></div>
       </div>
-      <p>左桿上下只會垂直升降、不會前進；左桿左右只轉機頭、不會側移，側移在右桿左右。鍵盤 WASD 對應左桿：W 上升、S 下降、A／D 轉向；方向鍵對應右桿：↑ 前進、↓ 後退、←／→ 側移，按 ↑ 只會水平前進、高度保持不變。按鍵操作時虛擬搖桿同步動作（WASD 動左桿、方向鍵動右桿）。手機用左右雙虛擬搖桿，電腦手把左、右搖桿同樣照 Mode 2；T 降落／取消自動、H 返航、G 飛往目的地、M 換 Cine／Normal／Sport。建物有避障推離，高度上限 120 m，低電量自動返航。</p>
+      <p>左桿上下只會垂直升降、不會前進；左桿左右只轉機頭、不會側移，側移在右桿左右。鍵盤 WASD 對應左桿：W 上升、S 下降、A／D 轉向；方向鍵對應右桿：↑ 前進、↓ 後退、←／→ 側移，按 ↑ 只會水平前進、高度保持不變。按鍵操作時虛擬搖桿同步動作（WASD 動左桿、方向鍵動右桿）。手機用左右雙虛擬搖桿，電腦手把左、右搖桿同樣照 Mode 2；T 降落／取消自動、H 返航、G 飛往目的地、M 或畫面下方「速度」換慢／中／快。建物有避障推離，高度上限 120 m，低電量自動返航。</p>
       <p><b>追蹤跟隨＋任意角度視角：</b>鏡頭追蹤跟隨無人機、隨機頭一起轉；拖曳畫面可把鏡頭移到任意方位與俯仰角度（相對機頭，轉向時保持該角度跟著轉），滾輪或雙指捏合調跟隨距離，雙擊畫面或按「鏡頭」回到機尾後方。按鍵操作時，左右虛擬搖桿會同步動作。輕點建物仍可選取。</p>
       <p><b>各棟地址＋步行模式：</b>每棟上方標籤顯示棟別、樓層與地址。按「切換步行」（或 P）切換成人步行的畫面：人站在起點（預設 H 點，綠色標記），鏡頭追蹤跟隨；W／↑ 前進、S／↓ 後退、A／D 轉向、←／→ 側移，左桿上下前後、左右轉向，右桿上下前後、左右側移，拖曳畫面任意角度、雙擊回身後。點選任一棟按「設為起點」，或步行中按 H 把目前位置設為起點；T 回起點、M 換步速、G 步行前往終點。再按「切換飛行」回到無人機飛行，飛行狀態保留。</p>
       <p>本頁與原「台元科技園區互動地圖」共用同一份各棟位置、門牌、樓層與廠商資料；原地圖未更動，這裡是獨立的飛行頁。</p>
@@ -1244,7 +1277,7 @@ function sugPick(i){const x=sugL[i];if(!x||x.hd)return;const v=x.v,who=pf;$('toQ
   if(who==='to'){$('nTo').value=v;hasDest=true;$('nTo').dataset.prev=v;RECENT=[v,...RECENT.filter(r=>r!==v)].slice(0,4)}
   else $('nFrom').value=v;
   replan();gmSync();navUI();if(PLANR)showRoute();
-  if(who==='to'){const b=placeOf(v).b;if(b)focus=b;toast('目的地已標示紅色光柱，按 G 飛過去，或點資訊卡「飛往此棟」',4200)}}
+  if(who==='to'){const b=placeOf(v).b;if(b){focus=b;try{FL.infoHideId=null;FL.infoKey=''}catch(e){}}toast('目的地已標示紅色光柱，按 G 飛過去，或點資訊卡「飛往此棟」',4200)}}
 function destFloor(){if(!hasDest)return 0;const v=$('nTo').value,k=v[0],id=v.slice(2);if(k==='c'){const c=coBy(id);return c?flNum(c.floor)||0:0}if(k==='s')return flNum(ST[+id].addr)||0;if(k==='f')return flNum(FAC[+id].fl)||0;return 0}
 function navUI(){const editingFrom=pf==='from';$('qPin').textContent=editingFrom?'起':'終';$('qPin').className='pin '+(editingFrom?'a':'z');
   $('toQ').placeholder=editingFrom?'從哪裡出發？':'搜尋目的地';
@@ -1653,16 +1686,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
   const blob=new TH.Mesh(new TH.CircleGeometry(3.4,28).rotateX(-Math.PI/2),
     new TH.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.34,depthWrite:false}));
   blob.position.set(homeX,.24,homeZ);flyGrp.add(blob);
-  // ring course around the park
-  const RINGDEF=[[243,196,20],[332,138,28],[452,146,32],[508,262,26],[398,352,22],[262,368,18],[243,262,15]];
-  const rings=RINGDEF.map(([x,y,h],i)=>{const[wx,wz]=M(x,y);
-    const m=new TH.Mesh(new TH.TorusGeometry(7,.48,10,44),
-      new TH.MeshStandardMaterial({color:0x8fa3b8,roughness:.4,metalness:.2,transparent:true,opacity:.55,emissive:0x223344,emissiveIntensity:.4}));
-    m.position.set(wx,h,wz);
-    const[px,py]=i?RINGDEF[i-1]:HOME,[qx,qz]=M(px,py);m.rotation.y=Math.atan2(wx-qx,wz-qz);
-    m.castShadow=true;flyGrp.add(m);
-    const lb=label(String(i+1),'#ff7a00','#fff',.36);lb.position.set(wx,h+8.2,wz);flyGrp.add(lb);
-    return{m,lb,c:new TH.Vector3(wx,h,wz)}});
   // selection beacons: focus (yellow) + destination (red), shared with plan/search
   const mkBeacon=col=>{const g=new TH.Group();
     const cyl=new TH.Mesh(new TH.CylinderGeometry(3.2,3.2,170,20,1,true),
@@ -1684,10 +1707,10 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
       if(prevFocusId&&BLD[prevFocusId])BLD[prevFocusId].fl.forEach(m=>{if(m!==dstM)m.material.emissive.setHex(0)});
       prevFocusId=fid}
     if(fb&&BLD[fb.id])BLD[fb.id].fl.forEach(m=>{if(m!==dstM)m.material.emissive.setRGB(.28,.22,0)})}
-  const MODES=[{n:'Cine',sp:4.5,cl:2.2,yaw:50},{n:'Normal',sp:9,cl:3.6,yaw:75},{n:'Sport',sp:17,cl:6,yaw:115}];
+  const MODES=[{n:'慢',sp:4.5,cl:2.2,yaw:50},{n:'中',sp:9,cl:3.6,yaw:75},{n:'快',sp:17,cl:6,yaw:115}]; // 無人機速度：慢／中／快
   const START_Y=16; // already hovering above the H pad; there is no takeoff step
   const FL={on:false,state:'flying',pos:new TH.Vector3(homeX,START_Y,homeZ),vel:new TH.Vector3(),yaw:0,
-    mode:1,batt:100,time:0,ring:0,warn:'',warnUntil:0,pinB:null,infoKey:'',hudT:0,miniT:0,
+    mode:1,batt:100,time:0,warn:'',warnUntil:0,pinB:null,infoKey:'',infoHideId:null,hudT:0,miniT:0,
     goto:null,gotoB:null,rth:0,keys:{},sL:{x:0,y:0},sR:{x:0,y:0},padPrev:[],saved:null,look:new TH.Vector3(homeX,4,homeZ),
     snap:false,lowRth:false,tiltX:0,tiltZ:0,entered:false,camYaw:0,trackDist:48,
     freeYaw:0,freeEl:Math.atan2(20,48), // free-angle offset relative to the nose
@@ -1751,15 +1774,15 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
   function setWalk(on){if(on===FL.walk)return;FL.walk=on;FL.keys={};
     try{$('stickL')._reset();$('stickR')._reset()}catch(e){}
     DR.visible=!on;blob.visible=!on;PERSON.visible=on;startGrp.visible=on;
-    rings.forEach(r=>{r.m.visible=!on;r.lb.visible=!on});
     $('fWalk').textContent=on?'切換飛行':'切換步行';$('fWalk').classList.toggle('on',on);
+    $('fSpeed').hidden=on;
     document.querySelector('.fmode2').textContent=on?'步行模式':'美國手 Mode 2';
     document.querySelector('.fhelp').textContent=on?
       '步行模式 — 從起點出發：W／↑ 前進、S／↓ 後退、A／D 轉向、←／→ 側移；左桿上下前後、左右轉向，右桿上下前後、左右側移，按鍵時虛擬搖桿同步動作 · 鏡頭追蹤跟隨隨面向轉，拖曳畫面任意角度，滾輪／捏合調距離、雙擊回身後 · T 回起點 · H 把目前位置設為起點 · M 步速 · G 步行前往終點 · P 切換飛行':
       FHELP0;
     $('stickL').querySelector('.slab').innerHTML=on?'<b>左桿</b> <span>↑↓前後 ←→轉向</span>':SLAB0.L;
     $('stickR').querySelector('.slab').innerHTML=on?'<b>右桿</b> <span>↑↓前後 ←→側移</span>':SLAB0.R;
-    const labs=on?['距終點 m','步行速度 m/s','距起點 m','步數','面向方位','模式','步行時間','起點']:STAT0;
+    const labs=on?['距終點 m','步行速度 m/s','距起點 m','步數','面向方位','步行時間','起點']:STAT0;
     document.querySelectorAll('.fstats span').forEach((e,i)=>e.textContent=labs[i]);
     FL.snap=true;FL.infoKey='';
     $('toQ').placeholder=on?'搜尋終點':'搜尋目的地';
@@ -1823,29 +1846,30 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     walkCam(dt);
     if(now-FL.hudT>110){FL.hudT=now;updateHud(now);updateInfo(now)}
     if(now-FL.miniT>160){FL.miniT=now;drawMini()}}
-  function ringPaint(){rings.forEach((r,i)=>{
-    if(i<FL.ring){r.m.material.color.setHex(0x37d67a);r.m.material.opacity=.4;r.m.material.emissive.setHex(0x0d4d26)}
-    else if(i===FL.ring){r.m.material.color.setHex(0xff7a00);r.m.material.opacity=.95;r.m.material.emissive.setHex(0x7a3800)}
-    else{r.m.material.color.setHex(0x8fa3b8);r.m.material.opacity=.5;r.m.material.emissive.setHex(0x223344)}})}
-  ringPaint();
   function land(){if(FL.state==='landed')return;FL.state='landing';FL.goto=null;fWarn('自動降落中…',1800)}
   function rth(){if(FL.walk){setStart(FL.walkPos.x,FL.walkPos.z,'目前位置',false);
       fWarn('已把目前位置設為步行起點，按 T 可回到這裡',3400);return}
     if(FL.state==='landed')return;FL.state='rth';FL.rth=FL.pos.y<44?0:1;FL.goto=null;fWarn('返航中：先爬升至 45 m，再回 H 點',3600)}
-  function gotoBld(b){if(!b)return;const o=BLD[b.id];
+  function gotoBld(b){if(!b)return;FL.infoHideId=null;const o=BLD[b.id];
     if(FL.walk){FL.walkGoto=new TH.Vector3(o.cx,0,o.cz+(b.h*K)/2+12);FL.walkGotoB=b;FL.pinB=b;
       fWarn('步行前往 '+(b.hall?b.hall.name:bLabel(b))+'（'+bAddrFull(b)+'）',3600);return}
     if(FL.state==='landed'){fWarn('已降落，先推左桿上升／按 W 上升後再飛往目的地',3200);return}
     FL.goto=new TH.Vector3(o.cx,Math.max(FL.pos.y,o.top+14),o.cz+(b.h*K)/2+34);FL.gotoB=b;FL.pinB=b;
     FL.state='goto';
     fWarn('飛往 '+(b.hall?b.hall.name:bLabel(b))+'（'+bAddrFull(b)+'）',3600)}
-  function resetFlight(){if(FL.walk){backToStart();FL.walkTime=0;FL.walkDist=0;
+  function resetFlight(){FL.infoHideId=null;FL.infoKey='';if(FL.walk){backToStart();FL.walkTime=0;FL.walkDist=0;
       fWarn('已重置步行：回到起點「'+FL.startLab+'」，步數與時間重新計算',3400);return}
     FL.pos.set(homeX,START_Y,homeZ);FL.vel.set(0,0,0);FL.yaw=0;FL.camYaw=0;FL.state='flying';FL.trackDist=48;FL.freeYaw=0;FL.freeEl=Math.atan2(20,48);
-    FL.batt=100;FL.time=0;FL.ring=0;FL.pinB=null;FL.goto=null;FL.lowRth=false;ringPaint();FL.snap=true;fWarn('已重置：回到 H 點上空懸停，電量 100%，穿越圈重新開始',3200)}
+    FL.batt=100;FL.time=0;FL.pinB=null;FL.goto=null;FL.lowRth=false;FL.snap=true;fWarn('已重置：回到 H 點上空懸停，電量 100%，自由飛行',3200)}
+  function paintSpeed(){document.querySelectorAll('#fSpeed [data-spd]').forEach(b=>
+      b.classList.toggle('on',+b.dataset.spd===FL.mode))}
+  function setSpeed(i){if(FL.walk)return;FL.mode=i;paintSpeed();
+    fWarn('無人機速度：'+MODES[FL.mode].n+'（最高 '+MODES[FL.mode].sp+' m/s）',1600)}
   function cycleMode(){if(FL.walk){FL.walkSpd=FL.walkSpd>=1.6?.65:FL.walkSpd>=1?1.6:1;
       fWarn('步速：'+(FL.walkSpd>1?'快走':FL.walkSpd<1?'慢走':'正常'),1600);return}
-    FL.mode=(FL.mode+1)%MODES.length;fWarn('飛行模式：'+MODES[FL.mode].n,1600)}
+    setSpeed((FL.mode+1)%MODES.length)}
+  $('fSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-spd]');
+    if(b)setSpeed(+b.dataset.spd)});paintSpeed();
   function takeToggle(){if(FL.walk){backToStart();return}
     if(FL.state==='landed')return;
     if(FL.state==='rth'||FL.state==='goto'||FL.state==='landing'){FL.state='flying';FL.goto=null;fWarn('已取消自動動作，手動飛行',2200)}
@@ -1937,43 +1961,49 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
   function flyPick(e){const r=R.domElement.getBoundingClientRect();
     v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,C);
     const h=ray.intersectObjects(PICK3,false)[0];
-    if(h){const{b,f}=h.object.userData;focus=b;FL.pinB=b;
+    if(h){const{b,f}=h.object.userData;focus=b;FL.pinB=b;FL.infoHideId=null;
       if(selM)selM.material.color.setHex(selM.userData.base);selM=h.object;selM.material.color.setHex(0xffd400);
       showBld(b);FL.infoKey='';fWarn('已選取 '+(b.hall?b.hall.name:bLabel(b))+' '+f+'F，按 G 飛過去',2600)}
-    else FL.pinB=null}
-  function nearestBld(){let best=null,bd=1e9;const p=FL.walk?FL.walkPos:FL.pos;
-    for(const b of B){const o=BLD[b.id],dx=Math.max(Math.abs(p.x-o.cx)-b.w*K/2,0),
-      dz=Math.max(Math.abs(p.z-o.cz)-b.h*K/2,0),d=Math.hypot(dx,dz);
-      if(d<bd){bd=d;best=b}}
-    return{ b:best,d:bd}}
+    else clearPick(($('fInfo').hidden?null:$('fInfo')._b)||FL.pinB||focus)}
+  // 清除點選棟別：取消選取與黃色高亮／光柱，資訊卡收起，且同一棟不立刻以目的地跳回來
+  // （重新點選或搜尋同一棟時會再顯示；終點設定不動）
+  function clearPick(b){const id=b?b.id:(FL.pinB?FL.pinB.id:null);
+    if(id)FL.infoHideId=id;
+    FL.pinB=null;
+    if(focus&&(!id||focus.id===id))focus=null;
+    if(selM&&(!id||selM.userData.b.id===id)){selM.material.color.setHex(selM.userData.base);selM=null}
+    FL.infoKey='';$('fInfo').hidden=true;
+    if(id)fWarn('已清除點選棟別',1800)}
   function updateInfo(now){
-    const near=nearestBld(),db=destBld();
-    const b=FL.pinB||(near.d<112?near.b:null)||db||focus;
+    const db=destBld(),hide=FL.infoHideId;
+    // 棟別資訊板要點選才能出現：只顯示點選的棟（或搜尋選取／已設定的終點），
+    // 飛行或步行經過建物附近不自動跳出，其它行為不動
+    const b=FL.pinB||(db&&db.id!==hide?db:null)||(focus&&focus.id!==hide?focus:null);
     const elx=$('fInfo');if(!b){elx.hidden=true;FL.infoKey='';return}
     const altF=FL.walk?1:clamp(Math.round(FL.pos.y/FH),1,bFloors(b));
-    const key=b.id+'|'+altF+'|'+(db?db.id:'')+'|'+(focus?focus.id:'')+'|'+(FL.pinB?'p':'')+'|'+(FL.walk?'w':'f')+'|'+Math.round(near.d/8);
+    const key=b.id+'|'+altF+'|'+(db?db.id:'')+'|'+(focus?focus.id:'')+'|'+(FL.pinB?'p':'')+'|'+(hide||'')+'|'+(FL.walk?'w':'f');
     if(key===FL.infoKey)return;FL.infoKey=key;
     const dir=floorDir(b),items=dir.get(altF)||[];
     const tag=FL.pinB&&FL.pinB.id===b.id?'<span class="fk">已選取</span>':
       db&&db.id===b.id?'<span class="fd">目的地</span>':
-      focus&&focus.id===b.id?'<span class="fk">搜尋選取</span>':'<span class="fa">鄰近建物</span>';
+      focus&&focus.id===b.id?'<span class="fk">搜尋選取</span>':'<span class="fk">已選取</span>';
     elx.innerHTML=`<b>${esc(b.hall?b.hall.name:bLabel(b))}</b> ${tag}<br>
       <span class="fa">${esc(bAddrFull(b))}</span><br>
       共 ${bFloors(b)} 層 · 廠商 ${b.cos.length} · 店家 ${b.sts.length}${b.vns.length?' · 場地 '+b.vns.length:''}<br>
       ${FL.walk?'地面 1F':'目前高度約 '+altF+'F'}：${items.length?items.slice(0,4).map(o=>esc(o.x.name)).join('、')+(items.length>4?' 等 '+items.length+' 家':''):'名錄中沒有這層的資料'}
       ${db&&db.id===b.id?`<br><span class="fd">導航目的地：${esc(shortL($('nTo').value))}${destFloor()?'（'+destFloor()+'F）':''}</span>`:''}
-      <div class="fbtns"><button data-act="go">${FL.walk?'步行前往':'飛往此棟'}</button><button data-act="start">設為起點</button><button data-act="dest">設為終點</button>${FL.pinB?'<button data-act="close">關閉</button>':''}</div>`;
+      <div class="fbtns"><button data-act="go">${FL.walk?'步行前往':'飛往此棟'}</button><button data-act="start">設為起點</button><button data-act="dest">設為終點</button><button data-act="clear" aria-label="清除點選棟別">清除點選</button></div>`;
     elx.hidden=false;elx._b=b}
   $('fInfo').addEventListener('click',e=>{const btn=e.target.closest('[data-act]');if(!btn)return;
     const b=$('fInfo')._b;if(!b)return;
-    if(btn.dataset.act==='go')gotoBld(b);
-    else if(btn.dataset.act==='close'){FL.pinB=null;FL.infoKey=''}
-    else if(btn.dataset.act==='start'){const o=BLD[b.id];
+    if(btn.dataset.act==='clear')clearPick(b);
+    else if(btn.dataset.act==='go')gotoBld(b);
+    else if(btn.dataset.act==='start'){FL.infoHideId=null;const o=BLD[b.id];
       setStart(o.cx,o.cz+(b.h*K)/2+12,b.hall?b.hall.name:bLabel(b),FL.walk);
       if(FL.walk)FL.walkYaw=0;
       $('nFrom').value='b:'+b.id;replan();gmSync();navUI();if(PLANR)showRoute();refresh(true);FL.infoKey='';
       fWarn((FL.walk?'已設為起點並移到此處：':'已設為步行起點：')+(b.hall?b.hall.name:bLabel(b))+'（'+bAddrFull(b)+'）'+(FL.walk?'':'，按「切換步行」從這裡出發'),4200)}
-    else if(btn.dataset.act==='dest'){$('nTo').value='b:'+b.id;$('nTo').dataset.prev=$('nTo').value;hasDest=true;
+    else if(btn.dataset.act==='dest'){FL.infoHideId=null;$('nTo').value='b:'+b.id;$('nTo').dataset.prev=$('nTo').value;hasDest=true;
       focus=b;replan();gmSync();navUI();if(PLANR)showRoute();refresh(true);FL.infoKey='';
       fWarn('已設為終點：'+(b.hall?b.hall.name:bLabel(b))+'，按 G 飛過去',3200)}});
   function drawMini(){const cv=$('fMini'),c=cv.getContext('2d'),W2=cv.width,H2=cv.height,sx=W2/MW,sy=H2/MH;
@@ -1984,8 +2014,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
       PLANR.pts.forEach(([x,y],i)=>i?c.lineTo(x*sx,y*sy):c.moveTo(x*sx,y*sy));c.stroke()}
     B.forEach(b=>{c.fillStyle=db&&db.id===b.id?'#d7262e':focus&&focus.id===b.id?'#ffd400':b.k==='b'?'#5b8ff0':'#e07070';
       c.fillRect(b.x*sx,b.y*sy,Math.max(3,b.w*sx),Math.max(3,b.h*sy))});
-    if(!FL.walk)rings.forEach((r,i)=>{const[x,y]=RINGDEF[i];c.fillStyle=i<FL.ring?'#37d67a':i===FL.ring?'#ff7a00':'#8fa3b8';
-      c.beginPath();c.arc(x*sx,y*sy,i===FL.ring?6:4,0,7);c.fill()});
     if(FL.walk){c.fillStyle='#1e8e3e';c.strokeStyle='#fff';c.lineWidth=2;
       c.beginPath();c.arc((FL.startX/K+340)*sx,(FL.startZ/K+300)*sy,7,0,7);c.fill();c.stroke();
       c.fillStyle='#fff';c.font='700 11px "Noto Sans TC",sans-serif';c.textAlign='center';
@@ -2006,7 +2034,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
       $('fBatt').textContent=Math.round(FL.walkDist/.75);
       const deg=((FL.walkYaw*180/Math.PI)%360+360)%360;
       $('fHead').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]+' '+String(Math.round(deg)%360).padStart(3,'0')+'°';
-      $('fRing').textContent='步行';
       const t=Math.floor(FL.walkTime);$('fTime').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
       $('fModeLab').textContent=FL.startLab;
       $('fState').textContent='步行中 · 起點 '+FL.startLab+(db?' · 終點 '+(db.hall?db.hall.name:bLabel(db)):'');
@@ -2022,7 +2049,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     $('fBatt').textContent=Math.max(0,Math.round(FL.batt))+'%';
     const deg=((FL.yaw*180/Math.PI)%360+360)%360;
     $('fHead').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]+' '+String(Math.round(deg)%360).padStart(3,'0')+'°';
-    $('fRing').textContent=FL.ring+'/'+rings.length;
     const t=Math.floor(FL.time);$('fTime').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
     $('fModeLab').textContent=MODES[FL.mode].n;
     const st={landed:'已降落 · H 點待命',flying:'飛行中',landing:'自動降落中',rth:'返航中',
@@ -2031,7 +2057,7 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     $('fState').textContent=st+(db?' · 目的地 '+(db.hall?db.hall.name:bLabel(db)):'');
     $('fDot').className='dot'+(FL.batt<15?' bad':FL.batt<30||FL.state==='rth'?' warn':'');
     $('fTake').textContent=FL.state==='landed'?'已降落':FL.state==='flying'?'降落':'取消自動';
-    $('fRth').textContent='返航 H';$('fMode').textContent='模式';$('fReset').textContent='重置';
+    $('fRth').textContent='返航 H';$('fMode').textContent='速度';$('fReset').textContent='重置';
     const w=$('fWarn');
     if(now<FL.warnUntil){w.textContent=FL.warn;w.hidden=false}
     else if(FL.batt<15&&FL.state!=='landed'){w.textContent='電量過低，自動返航中';w.hidden=false}
@@ -2122,11 +2148,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
           if(px<pz){FL.pos.x=o.cx+Math.sign(dx||1)*hw;FL.vel.x=0}
           else{FL.pos.z=o.cz+Math.sign(dz||1)*hd;FL.vel.z=0}
           if(now>FL.warnUntil)fWarn('避障：太靠近 '+(b.hall?b.hall.name:bLabel(b))+'，已推離建物',2600)}}
-      // ring course
-      if(FL.ring<rings.length&&FL.pos.distanceTo(rings[FL.ring].c)<7.5){
-        FL.ring++;ringPaint();
-        fWarn(FL.ring>=rings.length?'穿越圈全部完成！按 H 返航，或「重置」再飛一次':
-          '通過第 '+FL.ring+' 圈，前往第 '+(FL.ring+1)+' 圈',3400)}
     }
     // drone transform + props + shadow
     const bob=FL.state==='landed'?0:Math.sin(now/420)*.13;
@@ -2142,7 +2163,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     blob.position.x=FL.pos.x;blob.position.z=FL.pos.z;
     const alt=Math.max(0,FL.pos.y-1.25);
     blob.scale.setScalar(1+alt*.03);blob.material.opacity=clamp(.36-alt*.003,.05,.36);
-    rings.forEach((r,i)=>{if(i===FL.ring){const s=1+.05*Math.sin(now/240);r.m.scale.setScalar(s)}else r.m.scale.setScalar(1)});
     updateCam(dt);
     if(now-FL.hudT>110){FL.hudT=now;updateHud(now);updateInfo(now)}
     if(now-FL.miniT>160){FL.miniT=now;drawMini()}}
@@ -2153,7 +2173,6 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
       FL.entered=true;FL.camYaw=FL.yaw;FL.freeYaw=0;FL.freeEl=Math.atan2(20,48);FL.snap=true;
       FL.infoKey='';resize();updateHud(performance.now());drawMini();updateInfo(performance.now());
       DR.visible=!FL.walk;blob.visible=!FL.walk;PERSON.visible=FL.walk;startGrp.visible=FL.walk;
-      rings.forEach(r=>{r.m.visible=!FL.walk;r.lb.visible=!FL.walk});
       const db=destBld();
       if(FL.walk)fWarn('步行模式：從起點「'+FL.startLab+'」出發，W／↑ 前進、A／D 轉向、←／→ 側移，按「切換飛行」回無人機',5200);
       else fWarn(db?'飛行場地已同步目的地：'+(db.hall?db.hall.name:bLabel(db))+'，按 G 飛過去，或直接用搖桿／WASD 飛行':
