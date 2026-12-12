@@ -1328,7 +1328,7 @@ body.fl #rotateBtn{left:calc(10px + env(safe-area-inset-top,0px));bottom:10px}
   <div id="flightDir" aria-live="polite"></div>
   <div class="stick" id="stickL" aria-label="美國手 Mode 2 左搖桿：上上升、下下降、左左轉、右右轉"><span class="dir dirU">↑<i>上升</i></span><span class="dir dirD"><i>下降</i>↓</span><span class="dir dirL">←<i>左轉</i></span><span class="dir dirR"><i>右轉</i>→</span><div class="knob"></div><span class="stickLab">左桿 · 油門↑↓ 偏航←→</span></div>
   <div class="stick" id="stickR" aria-label="美國手 Mode 2 右搖桿：上前進、下後退、左左平移、右右平移"><span class="dir dirU">↑<i>前進</i></span><span class="dir dirD"><i>後退</i>↓</span><span class="dir dirL">←<i>左移</i></span><span class="dir dirR"><i>右移</i>→</span><div class="knob"></div><span class="stickLab">右桿 · 俯仰↑↓ 橫滾←→</span></div>
-  <div id="flightCenter"><span id="flightMode">美國手 Mode 2 · 左桿油門＋偏航 · 右桿俯仰＋橫滾</span><button id="flightTakeoff">起飛</button><span id="flightKeys">手機觸控雙搖桿 · 電腦鍵盤（美國手 Mode 2）：左桿 ↑上升 ↓下降 ←左轉 →右轉 · 右桿 W前進 S後退 A左移 D右移 · 空白鍵起降 · Esc 退出</span></div>
+  <div id="flightCenter"><span id="flightMode">美國手 Mode 2 · 左桿油門＋偏航 · 右桿俯仰＋橫滾</span><button id="flightTakeoff">起飛</button><span id="flightKeys">手機觸控雙搖桿 · 電腦鍵盤（美國手 Mode 2）：左桿 W上升 S下降 A左轉 D右轉 · 右桿 ↑前進 ↓後退 ←左平移 →右平移 · 空白鍵起降 · Esc 退出</span></div>
 </div>
 <div id="err"></div>
 
@@ -1390,7 +1390,7 @@ var ISLANDS=[
  ["H3","中科院與模型島","H",40,26,17.5,"台灣的故事從模型開始：1979 年賴春霖在台中創立雷虎，2007 年成為全球 RC 產業第一家上市公司，後轉型無人載具。中科院走出四條產品線：紅雀手擲偵察（2009 年一型研發、2013 年二型首飛）、銳鳶中型偵察（2013 年成軍、2017 年移交海軍）、騰雲長航時（2015 年台北航太展亮相，後換裝 TPE331 渦槳發動機）、劍翔反輻射巡飛攻擊機（2017 年首展、2019 年起量產）。從遙控模型店到大型機庫，這座島是台灣的國防自主之路。","雷虎模型店、紅雀手擲機、銳鳶跑道、騰雲大型機庫、劍翔發射車"],
  ["H4","科教島","H",84,36,15,"2026 青少年無人機科教研學基地（FDE-AI 無人載具學習平台）：島本身就是課程地圖——學校主建築看三大主軸與影音全覽（14 部影片、3 大模組、100% 實作）、飛行訓練場練模組一、程式教室寫模組二、基地標竿區看模組三、四階段路徑步道四座站牌、無人機足球防護籠賽場紅藍 3 對 3、影音牆四分類、頒獎台競賽實錄；點各區浮動標籤飛近看對應分頁。走完四階段銜接成人考照——14 歲學習操作證、18 歲普通／專業操作證（以民航局公告為準）。","學校三大主軸牌、拆解台與懸停圈、程式積木與航點線、基地標竿定位塔、四階段站牌步道、足球防護籠與圓形球門、影音牆、頒獎台、學生小人"],
  ["H5","警察新聞島","P",34,74,15,"群島的特別島，島名膠囊有警察圖示。警察局前停著紅藍警燈閃爍的警車，警察小人舉反無人機干擾槍把違規無人機干擾迫降，偵防雷達持續掃描空域，新聞牆大螢幕播近三年新聞：2024 軍用商規標案 68.87 億與 TEDIBOA 聯盟成立、2025 產值 129 億成長逾 2.5 倍與南投焰火擊落砸傷男童、2026 政府投入 442 億與玖壹壹演唱會少年夜飛最高罰 180 萬。點下方按鈕開新聞牆，依年份 2024／2025／2026 與分類應用／罰款／事故／產業篩選，每則附日期、來源與教訓。","警察局、警車紅藍警燈、警察小人、干擾槍迫降、偵防雷達、新聞牆大螢幕、分類站牌"],
- ["H6","飛行練習島","T",-24,84,15,"群島第十二座島，也是你的出發站：中央 H 停機坪停著一台可愛的練習機，飛行教練站在安全距離外陪練。按「進入飛行模式」自己操作——一律美國手 Mode 2：左搖桿油門升降＋偏航轉向、右搖桿俯仰前後＋橫滾左右，手機觸控虛擬雙搖桿、電腦鍵盤都照此對應（鍵盤左桿用方向鍵 ↑↓ 油門、←→ 偏航，右桿用 W/S 俯仰、A/D 橫滾，空白鍵起降）。飛到各島上空會顯示島名，降落在黃色光柱的停機坪打卡收集徽章，十二島全收集就是群島飛行員。撞到島或快掉進海裡不會炸機，小幫手會帶你自動返航；飛行高度上限 400 呎，記得視距內飛行、先查空域再起飛。","H 停機坪、8 字角錐、彩色穿越門、風向袋、塔台、飛行教練、航線光點"]
+ ["H6","飛行練習島","T",-24,84,15,"群島第十二座島，也是你的出發站：中央 H 停機坪停著一台可愛的練習機，飛行教練站在安全距離外陪練。按「進入飛行模式」自己操作——一律美國手 Mode 2：左搖桿油門升降＋偏航轉向、右搖桿俯仰前後＋橫滾左右，手機觸控虛擬雙搖桿、電腦鍵盤都照此對應（鍵盤左桿用 W/S 油門升降、A/D 偏航轉向，右桿用方向鍵 ↑↓ 俯仰前後、←→ 橫滾平移，空白鍵起降、Esc 退出）。飛到各島上空會顯示島名，降落在黃色光柱的停機坪打卡收集徽章，十二島全收集就是群島飛行員。撞到島或快掉進海裡不會炸機，小幫手會帶你自動返航；飛行高度上限 400 呎，記得視距內飛行、先查空域再起飛。","H 停機坪、8 字角錐、彩色穿越門、風向袋、塔台、飛行教練、航線光點"]
 ];
 /* 島嶼再放大：整體尺度 1.6 倍（建築/道路/設施同步變大）、中心間距拉開 1.95 倍；
    島組下沉 ISLAND_Y 使草地表面維持原高度，地面判定、停機坪與行人高度不變 */
@@ -4574,7 +4574,7 @@ var LOCAL_STORIES={
  H3:[["1979","雷虎：模型店開進軍工","雷虎科技","1979 年台中創立，從遙控模型做到全球首家上市遙控模型公司；四十年後同一家公司做 FPV 攻擊型無人機與無人艇，進駐中科院軍民通用中心，是台灣模型文化轉軍工的代表故事。"],
   ["2013","齊柏林看見台灣","齊柏林","2013 年《看見台灣》票房破 2 億元獲金馬獎最佳紀錄片；他堅持直昇機親拍不用無人機，2017 年勘景罹難。無人機讓空中視角人人可及，也更安全。"],
   ["守護者","城市與山海的守護者","警消環保／橋檢電塔","消防熱成像找火源、警察巡邏、環保查非法棄置、橋梁電塔巡檢、離島物流試驗——每則對應十一大應用與公司機關目錄。"]],
- H6:[["美國手 Mode 2","雙搖桿操作","飛行教練","左搖桿油門升降＋偏航轉向、右搖桿俯仰前後＋橫滾左右，手機觸控虛擬雙搖桿、電腦鍵盤一律照此對應（鍵盤左桿方向鍵、右桿 W/S 與 A/D）。"],
+ H6:[["美國手 Mode 2","雙搖桿操作","飛行教練","左搖桿油門升降＋偏航轉向、右搖桿俯仰前後＋橫滾左右，手機觸控虛擬雙搖桿、電腦鍵盤一律照此對應（鍵盤左桿 W/S 升降、A/D 轉向，右桿方向鍵前後平移）。"],
   ["起飛前","先查空域再飛","民航局","Drone MAP 紅區禁飛、黃區限高 60 公尺、綠區限高 120 公尺（400 呎）。"],
   ["視距內","看得見才安全","操作限制","飛行中保持視距內、不在人群上空、遠離建築道路 30 公尺。"],
   ["電量","30% 準備返航","飛手習慣","逆風時等自動返航會回不來，電量三成就往回飛。"],
@@ -6521,6 +6521,8 @@ function startFlight(){
  helperClosePanels();infoEl.classList.add("hidden");hideDroneTag();
  helperOpen(false);
  flightActive=true;document.body.classList.add("flight");
+ /* 清掉按鈕／滑桿焦點，鍵盤（方向鍵、WASD、空白鍵）直接控制飛行，不被焦點元件攔走 */
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)tryFlightFullscreen();
  resetFlightInputs();
  parkPlayerDrone();
@@ -6592,21 +6594,46 @@ function bindStick(elId,state){
  stickResets.push(function(){pid=null;state.x=0;state.y=0;setKnob(0,0);});
 }
 bindStick("stickL",stickL);bindStick("stickR",stickR);
-/* 鍵盤 Mode 2：WASD 右手、方向鍵左手 */
-document.addEventListener("keydown",function(e){
+/* 鍵盤美國手 Mode 2（使用者指定對應）：WASD＝左桿（W上升 S下降 A左轉 D右轉），
+   方向鍵＝右桿（↑前進 ↓後退 ←左平移 →右平移），空白鍵起降，Esc 退出。
+   同時認 e.code 與 e.key：中文輸入法／不同鍵盤佈局下 e.code 可能缺失或異常，
+   用 e.key 備援對應，逐鍵都進同一個 flightKeys。 */
+function flightKeyId(e){
+ var byCode={KeyW:"KeyW",KeyA:"KeyA",KeyS:"KeyS",KeyD:"KeyD",
+  ArrowUp:"ArrowUp",ArrowDown:"ArrowDown",ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight",
+  Space:"Space",Escape:"Escape"};
+ if(byCode[e.code])return byCode[e.code];
+ var k=(e.key||"").toLowerCase();
+ var byKey={w:"KeyW",a:"KeyA",s:"KeyS",d:"KeyD",
+  arrowup:"ArrowUp",arrowdown:"ArrowDown",arrowleft:"ArrowLeft",arrowright:"ArrowRight",
+  " ":"Space",spacebar:"Space",escape:"Escape",esc:"Escape"};
+ return byKey[k]||null;
+}
+window.addEventListener("keydown",function(e){
  if(!flightActive)return;
- var handled=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","Escape"];
- if(handled.indexOf(e.code)<0)return;
+ var id=flightKeyId(e);
+ if(!id)return;
  e.preventDefault();e.stopPropagation();
- if(e.code==="Escape"){exitFlight();return;}
- if(e.code==="Space"){
+ if(id==="Escape"){exitFlight();return;}
+ if(id==="Space"){
   if(!e.repeat)$("flightTakeoff").click();
   return;
  }
- flightKeys[e.code]=true;
+ flightKeys[id]=true;
+ /* 自動起飛／降落／返航中按方向鍵＝立即接手，不用等自動動作結束才有反應 */
+ if(!e.repeat&&flight.auto&&flight.state==="flying"){
+  flight.auto=null;
+  showFlightToast("你接手了：W/S 升降 · A/D 轉向 · ↑↓前後 · ←→左右平移",2600);
+  syncFlightBtn();
+ }
 },true);
-document.addEventListener("keyup",function(e){
- if(flightKeys[e.code])delete flightKeys[e.code];
+window.addEventListener("keyup",function(e){
+ var id=flightKeyId(e);
+ if(!id)return;
+ /* keyup 也要攔截：點過「起飛」等按鈕後按鈕保有焦點，
+    空白鍵放開時瀏覽器會再觸發一次按鈕點擊，起降被連按兩次抵銷 */
+ if(flightActive){e.preventDefault();e.stopPropagation();}
+ delete flightKeys[id];
 },true);
 /* 切換視窗／切到背景時放開所有輸入，避免卡鍵續飛 */
 window.addEventListener("blur",resetFlightInputs);
@@ -6645,22 +6672,22 @@ function updateRouteDots(){
 
 function updateFlight(dt){
  /* 操作只用手機觸控虛擬雙搖桿與電腦鍵盤（美國手 Mode 2），以畫面實際移動為準：
-    左桿上推／↑ 上升、下推／↓ 下降、左推／← 機頭左轉、右推／→ 機頭右轉；
-    右桿上推／W 朝機頭前進、下推／S 後退、左推／A 左平移、右推／D 右平移。
+    左桿上推／W 上升、下推／S 下降、左推／A 機頭左轉、右推／D 機頭右轉；
+    右桿上推／↑ 朝機頭前進、下推／↓ 後退、左推／← 左平移、右推／→ 右平移。
     機頭是模型 +Z（眼睛面），世界前向量=(sin yaw, cos yaw)，鏡頭在機尾後方看向機頭，
     所以畫面右方=模型右方=(-cos yaw, sin yaw)；yaw 變小機頭才向畫面右轉、yaw 變大向左轉。
     強制橫向經 evX/evY 換算回邏輯座標，推桿方向與畫面一致。 */
- var throttle=Math.max(-1,Math.min(1,stickL.y+(flightKeys.ArrowUp?1:0)-(flightKeys.ArrowDown?1:0)));
- var yawIn=Math.max(-1,Math.min(1,stickL.x+(flightKeys.ArrowRight?1:0)-(flightKeys.ArrowLeft?1:0)));
- var pitchIn=Math.max(-1,Math.min(1,stickR.y+(flightKeys.KeyW?1:0)-(flightKeys.KeyS?1:0)));
- var rollIn=Math.max(-1,Math.min(1,stickR.x+(flightKeys.KeyD?1:0)-(flightKeys.KeyA?1:0)));
+ var throttle=Math.max(-1,Math.min(1,stickL.y+(flightKeys.KeyW?1:0)-(flightKeys.KeyS?1:0)));
+ var yawIn=Math.max(-1,Math.min(1,stickL.x+(flightKeys.KeyD?1:0)-(flightKeys.KeyA?1:0)));
+ var pitchIn=Math.max(-1,Math.min(1,stickR.y+(flightKeys.ArrowUp?1:0)-(flightKeys.ArrowDown?1:0)));
+ var rollIn=Math.max(-1,Math.min(1,stickR.x+(flightKeys.ArrowRight?1:0)-(flightKeys.ArrowLeft?1:0)));
  /* 即時方向指示：操作當下顯示上升／下降／前進／後退／左轉／右轉／左移／右移，與標示核對 */
  var dirParts=[];
  if(flight.state==="flying"&&!flight.auto){
-  if(throttle>0.25)dirParts.push("↑ 上升中");else if(throttle<-0.25)dirParts.push("↓ 下降中");
-  if(yawIn<-0.25)dirParts.push("← 左轉中");else if(yawIn>0.25)dirParts.push("→ 右轉中");
+  if(throttle>0.25)dirParts.push("W 上升中");else if(throttle<-0.25)dirParts.push("S 下降中");
+  if(yawIn<-0.25)dirParts.push("A 左轉中");else if(yawIn>0.25)dirParts.push("D 右轉中");
   if(pitchIn>0.25)dirParts.push("↑ 前進中");else if(pitchIn<-0.25)dirParts.push("↓ 後退中");
-  if(rollIn<-0.25)dirParts.push("← 左移中");else if(rollIn>0.25)dirParts.push("→ 右移中");
+  if(rollIn<-0.25)dirParts.push("← 左平移中");else if(rollIn>0.25)dirParts.push("→ 右平移中");
  }
  var dirEl=$("flightDir"),dirTxt=dirParts.join(" · ");
  if(dirEl.textContent!==dirTxt)dirEl.textContent=dirTxt;
