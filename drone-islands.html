@@ -7,7 +7,8 @@
 <link rel="icon" href="data:,">
 <title>無人機群島</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet"></noscript>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd8dd;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:#12303a}
@@ -664,6 +665,8 @@ body.flight #intro,body.flight #timeline,body.flight #helper,body.flight #dayBtn
 #flightBtns #flightExit{background:#ff5a8a;color:#fff;border-color:#ff5a8a}
 #flightToast{position:absolute;left:50%;top:19%;transform:translate(-50%,-8px);background:rgba(255,255,255,.96);color:#17323c;font-weight:900;font-size:15px;border-radius:999px;padding:10px 20px;box-shadow:0 12px 30px rgba(6,35,45,.35);opacity:0;transition:.3s ease;max-width:calc(100vw - 32px);text-align:center}
 #flightToast.show{opacity:1;transform:translate(-50%,0)}
+#flightDir{position:absolute;left:50%;top:27%;transform:translate(-50%,-8px);background:rgba(10,38,48,.82);color:#ffd166;font-weight:900;font-size:16px;border:2px solid rgba(255,209,102,.65);border-radius:999px;padding:8px 20px;box-shadow:0 12px 30px rgba(6,35,45,.35);opacity:0;transition:.18s ease;white-space:nowrap;pointer-events:none}
+#flightDir.show{opacity:1;transform:translate(-50%,0)}
 .stick{position:absolute;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:132px;height:132px;border-radius:50%;background:rgba(10,38,48,.42);border:2px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);pointer-events:auto;touch-action:none}
 .stick:before,.stick:after{content:"";position:absolute;background:rgba(255,255,255,.28)}
 .stick:before{left:50%;top:12px;bottom:12px;width:2px;transform:translateX(-50%)}
@@ -1322,6 +1325,7 @@ body.fl #rotateBtn{left:calc(10px + env(safe-area-inset-top,0px));bottom:10px}
     <div id="flightBtns"><button id="flightExit">退出飛行</button><button id="flightRotate">橫向</button><button id="flightRth">自動返航</button><button id="flightFs">全螢幕</button></div>
   </div>
   <div id="flightToast" role="status"></div>
+  <div id="flightDir" aria-live="polite"></div>
   <div class="stick" id="stickL" aria-label="美國手 Mode 2 左搖桿：上上升、下下降、左左轉、右右轉"><span class="dir dirU">↑<i>上升</i></span><span class="dir dirD"><i>下降</i>↓</span><span class="dir dirL">←<i>左轉</i></span><span class="dir dirR"><i>右轉</i>→</span><div class="knob"></div><span class="stickLab">左桿 · 油門↑↓ 偏航←→</span></div>
   <div class="stick" id="stickR" aria-label="美國手 Mode 2 右搖桿：上前進、下後退、左左平移、右右平移"><span class="dir dirU">↑<i>前進</i></span><span class="dir dirD"><i>後退</i>↓</span><span class="dir dirL">←<i>左移</i></span><span class="dir dirR"><i>右移</i>→</span><div class="knob"></div><span class="stickLab">右桿 · 俯仰↑↓ 橫滾←→</span></div>
   <div id="flightCenter"><span id="flightMode">美國手 Mode 2 · 左桿油門＋偏航 · 右桿俯仰＋橫滾</span><button id="flightTakeoff">起飛</button><span id="flightKeys">手機觸控雙搖桿 · 電腦鍵盤（美國手 Mode 2）：左桿 ↑上升 ↓下降 ←左轉 →右轉 · 右桿 W前進 S後退 A左移 D右移 · 空白鍵起降 · Esc 退出</span></div>
@@ -6569,7 +6573,9 @@ function bindStick(elId,state){
   if(d>max){dx*=max/d;dy*=max/d;}
   setKnob(dx,dy);
   state.x=Math.abs(dx/max)<0.08?0:dx/max;
-  state.y=Math.abs(dy/max)<0.08?0:dy/max;
+  /* 垂直軸反轉為「上推為正」：手指往上 dy 為負，state.y 取負號後為正，
+     左桿上推=上升、右桿上推=前進，與搖桿標示一致（橫向模式 evX/evY 已換算邏輯座標） */
+  state.y=Math.abs(dy/max)<0.08?0:-dy/max;
  }
  el.addEventListener("pointerdown",function(e){
   pid=e.pointerId;el.setPointerCapture(pid);move(e);e.preventDefault();
@@ -6636,11 +6642,21 @@ function updateRouteDots(){
 }
 
 function updateFlight(dt){
- /* 操作只用手機觸控虛擬雙搖桿與電腦鍵盤（美國手 Mode 2） */
- var throttle=Math.max(-1,Math.min(1,-stickL.y+(flightKeys.ArrowUp?1:0)-(flightKeys.ArrowDown?1:0)));
+ /* 操作只用手機觸控虛擬雙搖桿與電腦鍵盤（美國手 Mode 2）
+    垂直軸上推為正：左桿上推／↑ 上升、下推／↓ 下降；右桿上推／W 前進（朝機頭）、下推／S 後退 */
+ var throttle=Math.max(-1,Math.min(1,stickL.y+(flightKeys.ArrowUp?1:0)-(flightKeys.ArrowDown?1:0)));
  var yawIn=Math.max(-1,Math.min(1,stickL.x+(flightKeys.ArrowRight?1:0)-(flightKeys.ArrowLeft?1:0)));
- var pitchIn=Math.max(-1,Math.min(1,-stickR.y+(flightKeys.KeyW?1:0)-(flightKeys.KeyS?1:0)));
+ var pitchIn=Math.max(-1,Math.min(1,stickR.y+(flightKeys.KeyW?1:0)-(flightKeys.KeyS?1:0)));
  var rollIn=Math.max(-1,Math.min(1,stickR.x+(flightKeys.KeyD?1:0)-(flightKeys.KeyA?1:0)));
+ /* 即時方向指示：操作當下顯示上升／下降／前進／後退，與標示核對 */
+ var dirParts=[];
+ if(flight.state==="flying"&&!flight.auto){
+  if(throttle>0.25)dirParts.push("↑ 上升中");else if(throttle<-0.25)dirParts.push("↓ 下降中");
+  if(pitchIn>0.25)dirParts.push("↑ 前進中");else if(pitchIn<-0.25)dirParts.push("↓ 後退中");
+ }
+ var dirEl=$("flightDir"),dirTxt=dirParts.join(" · ");
+ if(dirEl.textContent!==dirTxt)dirEl.textContent=dirTxt;
+ dirEl.classList.toggle("show",!!dirTxt);
  var inner=playerDrone.userData.inner;
  if(flight.state==="landed"){
   if(throttle>0.55)flightTakeoff();
