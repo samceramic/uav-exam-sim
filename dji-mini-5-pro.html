@@ -480,6 +480,147 @@
       section.sim-help { margin-top: 22px; }
       section.sim-help h2 { font-size: 1.05rem; margin: 0 0 4px; }
       section.sim-help p.sub { margin: 0 0 12px; color: var(--muted); font-size: .86rem; }
+
+      /* ---------- 手機全螢幕 + 簡單選項列 ---------- */
+      .stage-fs-btn {
+        position: absolute; z-index: 13;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        right: calc(8px + env(safe-area-inset-right, 0px));
+        min-width: 112px; min-height: 46px; padding: 10px 14px;
+        appearance: none; border: none; border-radius: 999px; cursor: pointer;
+        background: var(--accent); color: #fff; font-family: inherit;
+        font-size: .92rem; font-weight: 800; line-height: 1; white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(10,25,40,.35);
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .stage-fs-btn:active { filter: brightness(.92); }
+      .parts-toggle {
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: calc(128px + env(safe-area-inset-right, 0px));
+        min-height: 2.5rem; padding: 8px 12px;
+      }
+      .rotate-hint {
+        display: none; position: absolute; z-index: 12; pointer-events: none;
+        top: calc(112px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+        max-width: calc(100% - 24px); white-space: nowrap;
+        background: rgba(13,24,36,.78); color: #fff; border: 1px solid rgba(255,255,255,.35);
+        border-radius: 999px; padding: 5px 13px; font-size: .8rem; font-weight: 700;
+        backdrop-filter: blur(4px);
+      }
+      @media (orientation: portrait) {
+        .stage-card.expanded #stage.flying .rotate-hint,
+        .stage-card:fullscreen #stage.flying .rotate-hint,
+        .stage-card:-webkit-full-screen #stage.flying .rotate-hint { display: block; }
+      }
+      /* 頁內全螢幕：原生 Fullscreen 不支援（iPhone Safari／App 內嵌）時的填滿模式 */
+      .stage-card.expanded {
+        position: fixed; inset: 0; margin: 0; z-index: 9999;
+        width: 100vw; width: 100dvw; width: var(--fs-w, 100dvw);
+        height: 100vh; height: 100svh; height: 100dvh; height: var(--fs-h, 100dvh);
+        border-radius: 0; border: none; display: flex; flex-direction: column;
+        background: var(--bg-sky-2); touch-action: none; overscroll-behavior: none;
+      }
+      .stage-card:fullscreen, .stage-card:-webkit-full-screen {
+        width: 100%; height: 100%; border-radius: 0; border: none;
+        display: flex; flex-direction: column; background: var(--bg-sky-2);
+        touch-action: none; overscroll-behavior: none;
+      }
+      .stage-card.expanded #stage, .stage-card:fullscreen #stage,
+      .stage-card:-webkit-full-screen #stage { flex: 1 1 auto; height: auto !important; min-height: 0; }
+      html.expanded-lock, body.expanded-lock { overflow: hidden; overscroll-behavior: none; }
+      body.expanded-lock { position: fixed; left: 0; right: 0; width: 100%; }
+      body.expanded-lock .wrap { padding: 0; }
+      body.expanded-lock header.top, body.expanded-lock .wrap > section,
+      body.expanded-lock footer { display: none !important; }
+      /* 飛行中／全螢幕：下方選項列整條隱藏，只留搖桿、HUD、右上小按鈕與退出全螢幕 */
+      .stage-card.is-flying .toolbar, .stage-card.is-flying .subject-row, .stage-card.is-flying .more-panel,
+      .stage-card.expanded .toolbar, .stage-card.expanded .subject-row, .stage-card.expanded .more-panel,
+      .stage-card:fullscreen .toolbar, .stage-card:fullscreen .subject-row, .stage-card:fullscreen .more-panel,
+      .stage-card:-webkit-full-screen .toolbar, .stage-card:-webkit-full-screen .subject-row,
+      .stage-card:-webkit-full-screen .more-panel { display: none !important; }
+      /* safe-area：瀏海／底部橫條不擋控制項 */
+      .flight-cam-bar {
+        top: calc(62px + env(safe-area-inset-top, 0px));
+        right: calc(8px + env(safe-area-inset-right, 0px));
+      }
+      .exam-panel {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        max-height: calc(100% - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      }
+      .nofly-banner {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        left: calc(8px + env(safe-area-inset-left, 0px));
+      }
+      .stick-wrap.left { left: calc(16px + env(safe-area-inset-left, 0px)); }
+      .stick-wrap.right { right: calc(16px + env(safe-area-inset-right, 0px)); }
+      .stage-badge { top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); }
+      .stage-hint { left: calc(12px + env(safe-area-inset-left, 0px)); }
+      .zoom-ctl { right: calc(12px + env(safe-area-inset-right, 0px)); }
+      #errbox { top: calc(62px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); }
+      .sim-summary { top: calc(62px + env(safe-area-inset-top, 0px)); }
+      .hud-fs-btn {
+        appearance: none; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+        border-radius: 8px; padding: 6px 12px; font-size: .8rem; font-weight: 800; cursor: pointer;
+        font-family: inherit; min-height: 2.5rem; white-space: nowrap;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      /* 簡單選項列：一排大按鈕 */
+      .toolbar.simple-toolbar {
+        display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch;
+        padding: 10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .venue-seg {
+        flex: 1 1 420px; max-width: 560px; min-width: 0;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 13px; padding: 3px;
+      }
+      .venue-seg .venue-btn {
+        appearance: none; border: none; background: transparent; color: var(--ink);
+        border-radius: 10px; padding: 8px 4px; min-height: 48px; cursor: pointer;
+        font-family: inherit; font-size: .92rem; font-weight: 700; white-space: nowrap;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .venue-seg .venue-btn.active { background: var(--accent); color: #fff; }
+      .venue-short { display: none; }
+      .big-btn {
+        flex: 0 0 auto; appearance: none; cursor: pointer; font-family: inherit;
+        min-height: 54px; padding: 8px 18px; border-radius: 13px;
+        font-size: .98rem; font-weight: 800; white-space: nowrap;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      #flightBtn { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+      #fullscreenBtn { background: var(--panel); border: 2px solid var(--accent); color: var(--accent); }
+      #moreBtn { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); }
+      #moreBtn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+      .subject-row {
+        display: flex; gap: 8px; align-items: center;
+        background: var(--panel); border-top: 1px solid var(--line); padding: 8px 12px;
+      }
+      .subject-row[hidden] { display: none !important; }
+      .subject-row .lbl { font-size: .85rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+      .subject-row select { flex: 1 1 auto; min-width: 0; min-height: 48px; font-size: .95rem; }
+      .more-panel {
+        display: grid; gap: 12px; background: var(--panel-2);
+        border-top: 1px solid var(--line); padding: 12px;
+        max-height: 62dvh; overflow-y: auto; overscroll-behavior: contain;
+      }
+      .more-panel[hidden] { display: none !important; }
+      .more-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .more-group .more-lbl { flex-basis: 100%; font-size: .78rem; font-weight: 800; color: var(--muted); }
+      .more-panel .sim-bar { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+      .stage-badge { max-width: calc(100% - 216px); }
+      .flight-cam-bar.collapsed button:not(#camBarToggle):not(#exitFlightBtn) { display: none; }
+      @media (max-width: 700px) {
+        .toolbar.simple-toolbar { gap: 6px; padding: 8px 8px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .venue-full { display: none; }
+        .venue-short { display: inline; }
+        .venue-seg .venue-btn { font-size: .85rem; min-height: 50px; padding: 6px 1px; }
+        .big-btn { min-height: 56px; padding: 8px 8px; font-size: .88rem; border-radius: 12px; }
+        .stick-wrap.left { left: calc(10px + env(safe-area-inset-left, 0px)); }
+        .stick-wrap.right { right: calc(10px + env(safe-area-inset-right, 0px)); }
+        .exam-panel { top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); }
+      }
     </style>
   </head>
   <body>
@@ -502,6 +643,8 @@
           <div id="stage">
             <div class="stage-badge"><span id="badgeName">整機總覽</span><small id="badgeSub">點任一部件查看說明，或按右上「部件」開啟清單</small></div>
             <button type="button" class="parts-toggle" id="partsToggleBtn" aria-expanded="false" aria-controls="partsPanel">部件</button>
+            <button type="button" class="stage-fs-btn fs-toggle-btn" id="stageFsBtn" aria-pressed="false">⛶ 全螢幕</button>
+            <div class="rotate-hint" id="rotateHint" aria-hidden="true">📱 請轉橫向，畫面更大</div>
             <div class="stage-hint">拖曳旋轉 · 滾輪 / 雙指 / ＋－縮放 · 雙擊放大 · 點部件選取</div>
             <div class="zoom-ctl" role="group" aria-label="模型縮放">
               <button type="button" id="zoomInBtn" aria-label="放大模型">＋</button>
@@ -531,6 +674,7 @@
                 <span class="hud-detail"><span class="lbl">時間</span><b id="hudTime">00:00</b></span>
                 <span class="hud-detail"><span class="lbl">罰款累計</span><b id="hudFine">NT$ 0</b></span>
                 <button type="button" class="hud-toggle" id="hudToggle" aria-expanded="true">收合</button>
+                <button type="button" class="hud-fs-btn fs-toggle-btn" id="hudFullscreenBtn" aria-pressed="false">⛶ 全螢幕</button>
               </div>
               <div class="hud-sub">
                 <span id="hudVenue">台北 101 · 信義區</span><span>·</span><span>美國手 Mode 2</span><span>·</span>
@@ -594,6 +738,7 @@
               <button id="rthBtn" aria-pressed="false" title="返航 RTH（H）">RTH</button>
               <button id="gimbalCenterBtn" title="雲台回中（G）">雲台中</button>
               <button id="homeBtn" title="回起飛點重置">回起飛點</button>
+              <button id="exitFlightBtn" title="結束飛行，回到選項列">結束飛行</button>
             </div>
             <div class="stick-wrap left" id="stickLWrap" hidden>
               <span class="stick-label">左搖桿 · 油門 ↑↓／偏航 ←→</span>
@@ -611,61 +756,58 @@
               <div class="detail" id="detailBox" aria-live="polite"></div>
             </aside>
           </div>
-          <div class="toolbar" aria-label="模型控制">
-            <div class="group" role="group" aria-label="視角">
-              <span class="lbl">視角</span>
+          <div class="toolbar simple-toolbar" aria-label="主要選項">
+            <div class="venue-seg" role="group" aria-label="場地切換">
+              <button class="venue-btn active" id="venue101Btn" aria-pressed="true" aria-label="場地：台北 101 信義區"><span class="venue-full">台北 101</span><span class="venue-short">101</span></button>
+              <button class="venue-btn" id="venueCaaBtn" aria-pressed="false" aria-label="場地：民航局術科考場"><span class="venue-full">術科考場</span><span class="venue-short">術科</span></button>
+              <button class="venue-btn" id="venueParkBtn" aria-pressed="false" aria-label="場地：公園法規練習">公園</button>
+            </div>
+            <button class="big-btn" id="flightBtn" aria-pressed="false">進入飛行</button>
+            <button class="big-btn fs-toggle-btn" id="fullscreenBtn" aria-pressed="false">⛶ 全螢幕</button>
+            <button class="big-btn" id="moreBtn" aria-expanded="false" aria-controls="morePanel">更多 ▾</button>
+          </div>
+          <div class="subject-row" id="subjectRow" hidden>
+            <label class="lbl" for="subjectSelect">術科科目</label>
+            <select class="tbtn" id="subjectSelect" aria-label="選擇術科科目 A 到 G">
+              <option value="A">A 飛行前檢查</option>
+              <option value="B">B 定點起降及四面停懸</option>
+              <option value="C" selected>C 8 字水平圓</option>
+              <option value="D">D 側面懸停及前進、後退</option>
+              <option value="E">E 高度保持五邊飛行</option>
+              <option value="F">F 緊急處置程序</option>
+              <option value="G">G 飛行後檢查</option>
+            </select>
+          </div>
+          <div class="more-panel" id="morePanel" hidden aria-label="更多選項">
+            <div class="more-group" role="group" aria-label="模型視角">
+              <span class="more-lbl">模型視角</span>
               <button class="tbtn view-btn active" data-view="hero">3/4 視角</button>
               <button class="tbtn view-btn" data-view="front">前視</button>
               <button class="tbtn view-btn" data-view="top">俯視</button>
               <button class="tbtn view-btn" data-view="bottom">底視</button>
               <button class="tbtn view-btn" data-view="side">側視</button>
             </div>
-            <div class="sep" aria-hidden="true"></div>
-            <div class="group">
+            <div class="more-group" role="group" aria-label="模型動作與說明">
+              <span class="more-lbl">模型動作</span>
               <button class="tbtn" id="foldBtn" aria-pressed="false">摺疊機臂</button>
               <button class="tbtn" id="spinBtn" aria-pressed="false">螺旋槳旋轉</button>
               <button class="tbtn" id="spinViewBtn" aria-pressed="false">自動旋轉</button>
               <button class="tbtn" id="hoverBtn" aria-pressed="true">懸停浮動</button>
+              <button class="tbtn" id="partsMoreBtn">部件說明</button>
+              <a class="tbtn" id="helpMoreLink" href="#simHelp" style="text-decoration:none">操作說明</a>
             </div>
-            <div class="sep" aria-hidden="true"></div>
-            <div class="sep" aria-hidden="true"></div>
-            <div class="group" role="group" aria-label="場地切換">
-              <span class="lbl">場地</span>
-              <button class="tbtn venue-btn active" id="venue101Btn" aria-pressed="true">台北 101 · 信義區</button>
-              <button class="tbtn venue-btn" id="venueCaaBtn" aria-pressed="false">民航局術科考場</button>
-              <button class="tbtn venue-btn" id="venueParkBtn" aria-pressed="false">公園 · 法規練習</button>
-            </div>
-            <div class="sep" aria-hidden="true"></div>
-            <div class="group">
-              <label class="lbl" for="subjectSelect">術科</label>
-              <select class="tbtn" id="subjectSelect" aria-label="選擇術科科目 A 到 G">
-                <option value="A">A 飛行前檢查</option>
-                <option value="B">B 定點起降及四面停懸</option>
-                <option value="C" selected>C 8 字水平圓</option>
-                <option value="D">D 側面懸停及前進、後退</option>
-                <option value="E">E 高度保持五邊飛行</option>
-                <option value="F">F 緊急處置程序</option>
-                <option value="G">G 飛行後檢查</option>
-              </select>
-            </div>
-            <div class="sep" aria-hidden="true"></div>
-            <div class="group">
-              <button class="tbtn" id="flightBtn" aria-pressed="false">進入飛行場地</button>
-            </div>
-            <div class="sep" aria-hidden="true"></div>
-            <div class="group" role="group" aria-label="全螢幕、手把與手機遙控">
-              <button class="tbtn" id="fullscreenBtn" aria-pressed="false">全螢幕顯示</button>
+            <div class="more-group" role="group" aria-label="手把、手機遙控與雲台">
+              <span class="more-lbl">手把／手機遙控／雲台</span>
               <button class="tbtn" id="remoteOpenBtn" aria-pressed="false">手機遙控模式</button>
               <span class="status-pill" id="gamepadStatus"><i></i><span>手把：未連接（Gamepad）</span></span>
               <span class="status-pill" id="remoteStatusPill"><i></i><span>手機遙控：未連接</span></span>
+              <label class="gimbal-ctl">雲台俯仰
+                <input type="range" id="gimbalRange" min="-25" max="65" value="12" step="1" aria-label="雲台俯仰角度" />
+                <span id="gimbalVal">12°</span>
+              </label>
             </div>
-            <div class="sep" aria-hidden="true"></div>
-            <label class="gimbal-ctl">雲台俯仰
-              <input type="range" id="gimbalRange" min="-25" max="65" value="12" step="1" aria-label="雲台俯仰角度" />
-              <span id="gimbalVal">12°</span>
-            </label>
-          </div>
-          <div class="sim-bar" id="simBar" hidden aria-label="模擬器設定">
+            <div class="more-group"><span class="more-lbl">模擬器設定（飛行前先設定，飛行中下方選項列會隱藏）</span></div>
+          <div class="sim-bar" id="simBar" aria-label="模擬器設定">
             <div class="sim-group" role="group" aria-label="飛行模式">
               <span class="lbl">飛行模式</span>
               <button type="button" class="tbtn" data-sim-mode="cine" aria-pressed="false">Cine 電影</button>
@@ -711,12 +853,13 @@
             </div>
             <div class="sim-status" id="simStatus" aria-live="polite">Normal 模式：公園 7.5 m/s、術科與 101 場地 4.25 m/s（目前調慢基準）。放桿自動煞車懸停。</div>
           </div>
+          </div>
         </div>
       </div>
 
       <section class="sim-help" id="simHelp">
         <h2>飛行模擬器 · 操作說明</h2>
-        <p class="sub">進入飛行場地後，下方 HUD 顯示模式、電量與剩餘時間、高度、離起飛點距離、水平／垂直速度、航向、風速、衛星數與圖傳訊號（可收合，不擋畫面中央）；場地下方控制列可切換模式、風速、安全上限與訓練目標。全部操作都是美國手 Mode 2：左搖桿＝油門＋偏航，右搖桿＝俯仰＋橫滾。</p>
+        <p class="sub">進入飛行場地後，下方 HUD 顯示模式、電量與剩餘時間、高度、離起飛點距離、水平／垂直速度、航向、風速、衛星數與圖傳訊號（可收合，不擋畫面中央）；下方「更多」可切換模式、風速、安全上限與訓練目標（飛行中下方選項列會隱藏，只留搖桿與 HUD）。手機按「進入飛行」會自動全螢幕，直向請轉橫向；按右上「退出全螢幕」回到一般畫面。全部操作都是美國手 Mode 2：左搖桿＝油門＋偏航，右搖桿＝俯仰＋橫滾。</p>
         <div class="fly-grid">
           <div class="fly-card"><h3>飛行模式 <em>Cine / Normal / Sport</em></h3><ul>
             <li><b>Cine</b>最慢最柔、傾角小、煞車距離長，適合拍攝與術科慢飛</li>
@@ -759,7 +902,7 @@
 
       <section class="fly-help">
         <h2>台北 101 場地 · 美國手（Mode 2）自由飛行</h2>
-        <p class="sub">按上方「進入飛行場地」就會切換到台北 101 場景：101 大樓本體（含裙樓、八段式塔身與塔尖）、信義區棋盤式街道、持續行駛的車流、周邊高樓與三座穿越圈，場地範圍約 144 × 144 公尺。飛行時無人機以 <b>1:1 真實比例</b>顯示（展開對角約 30 公分），與場地同為公尺比例，不再放大；追尾鏡頭會拉近跟隨，地面有影子與橘色定位光圈標記位置，模型檢視模式則維持放大尺寸方便看部件。起飛點在市府路旁的停機坪，用雙搖桿、鍵盤、電腦手把（Gamepad）或手機遙控自由飛行，鏡頭會自動跟在機尾，也可以切換第一人稱；按「全螢幕顯示」可放大到整個螢幕飛。</p>
+        <p class="sub">按上方「進入飛行場地」就會切換到台北 101 場景：101 大樓本體（含裙樓、八段式塔身與塔尖）、信義區棋盤式街道、持續行駛的車流、周邊高樓與三座穿越圈，場地範圍約 144 × 144 公尺。飛行時無人機以 <b>1:1 真實比例</b>顯示（展開對角約 30 公分），與場地同為公尺比例，不再放大；追尾鏡頭會拉近跟隨，地面有影子與橘色定位光圈標記位置，模型檢視模式則維持放大尺寸方便看部件。起飛點在市府路旁的停機坪，用雙搖桿、鍵盤、電腦手把（Gamepad）或手機遙控自由飛行，鏡頭會自動跟在機尾，也可以切換第一人稱；手機按「進入飛行」會自動全螢幕（直向請轉橫向），也可以按右上或下方「全螢幕」放大到整個螢幕飛，按「退出全螢幕」回到一般畫面。</p>
         <div class="fly-grid">
           <div class="fly-card">
             <h3>左搖桿 <em>油門 / 偏航</em></h3>
@@ -7415,49 +7558,168 @@ three/build/three.module.js:
         setupStick('stickL', 'knobL', joyL, true, true);
         setupStick('stickR', 'knobR', joyR, true, true);
 
-        /* ---------- 全螢幕設定 ---------- */
+        /* ---------- 全螢幕設定（手機優先） ----------
+           iPhone Safari／App 內嵌瀏覽器不支援一般元素的 Fullscreen API（只有 video 可以），
+           iframe 權限也可能擋住原生全螢幕。作法：先試原生 requestFullscreen（含 webkit 前綴），
+           不支援／被拒／靜默無反應就立刻改用頁內全螢幕（.expanded 固定填滿 visualViewport、
+           隱藏下方選項列與頁面其他內容、鎖定捲動）。觸控裝置進入飛行時自動進入頁內全螢幕，
+           不用再找按鈕；右上與 HUD 都有大顆「退出全螢幕」可回一般畫面。桌面維持原生 + Esc。 */
         var stageCard = document.getElementById('stageCard');
         var fullscreenBtn = document.getElementById('fullscreenBtn');
-        var expandedFallback = false;
+        var expandedFallback = false;   // 頁內全螢幕中
+        var fsWanted = false;           // 使用者目前想要全螢幕（擋下遲到的原生失敗回呼）
+        var fsToken = 0;                // 每次進／出遞增，讓舊的逾時備援失效
+        var savedScrollY = 0;
         function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+        function isFsOn() { return isFullscreen() || expandedFallback; }
+        function isTouchLike() {
+          try {
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+          } catch (e) {}
+          return (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) && window.innerWidth <= 1024;
+        }
+        function updateViewportVars() {
+          var vv = window.visualViewport;
+          if (vv && vv.height) {
+            stageCard.style.setProperty('--fs-h', Math.round(vv.height) + 'px');
+            stageCard.style.setProperty('--fs-w', Math.round(vv.width) + 'px');
+          }
+        }
+        function updateFsBtn() {
+          var on = isFsOn();
+          document.querySelectorAll('.fs-toggle-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.textContent = on ? '退出全螢幕' : '⛶ 全螢幕';
+          });
+          stageCard.dataset.fullscreen = on ? (isFullscreen() ? 'native' : 'page') : 'off';
+        }
         function setExpandedFallback(on) {
+          if (expandedFallback === on) { updateFsBtn(); return; }
           expandedFallback = on;
           stageCard.classList.toggle('expanded', on);
+          document.documentElement.classList.toggle('expanded-lock', on);
           document.body.classList.toggle('expanded-lock', on);
+          if (on) {
+            savedScrollY = window.scrollY || window.pageYOffset || 0;
+            document.body.style.top = (-savedScrollY) + 'px';
+            updateViewportVars();
+          } else {
+            document.body.style.top = '';
+            window.scrollTo(0, savedScrollY);
+          }
           updateFsBtn();
           setTimeout(resize, 60);
           setTimeout(resize, 320);
         }
-        function updateFsBtn() {
-          if (isFullscreen() && expandedFallback) {
-            expandedFallback = false;
-            stageCard.classList.remove('expanded');
-            document.body.classList.remove('expanded-lock');
+        function tryOrientationLock() {
+          try {
+            if (screen.orientation && screen.orientation.lock) {
+              var r = screen.orientation.lock('landscape');
+              if (r && r.catch) r.catch(function () {}); // iOS 等不支援就靜默，直向改顯示轉橫向提示
+            }
+          } catch (e) {}
+        }
+        function enterStageFullscreen(autoTouch) {
+          if (isFsOn()) { fsWanted = true; return; }
+          fsWanted = true;
+          var token = ++fsToken;
+          // 觸控裝置先立刻頁內填滿（不等原生結果，畫面馬上全螢幕）；原生若成功再切換過去
+          if (autoTouch || isTouchLike()) setExpandedFallback(true);
+          var request = stageCard.requestFullscreen || stageCard.webkitRequestFullscreen;
+          if (!request) { setExpandedFallback(true); return; } // 不支援原生：立刻頁內全螢幕
+          var result = null;
+          try { result = request.call(stageCard); } catch (err) { result = null; }
+          if (result && result.catch) {
+            result.catch(function () {
+              if (fsWanted && token === fsToken && !isFullscreen()) setExpandedFallback(true);
+            });
           }
-          var on = isFullscreen() || expandedFallback;
-          fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          fullscreenBtn.textContent = on ? '退出全螢幕' : '全螢幕顯示';
+          if (result && result.then) {
+            result.then(function () { if (isFullscreen()) tryOrientationLock(); }).catch(function () {});
+          }
+          // 沙盒 iframe 可能靜默拒絕（不 resolve 也不 reject）：逾時未進入原生就頁內填滿
+          setTimeout(function () {
+            if (fsWanted && token === fsToken && !isFullscreen() && !expandedFallback) setExpandedFallback(true);
+          }, 350);
+        }
+        function exitStageFullscreen() {
+          fsWanted = false;
+          fsToken++;
+          if (expandedFallback) setExpandedFallback(false);
+          if (isFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) { try { exit.call(document); } catch (e) {} }
+          }
+          updateFsBtn();
           setTimeout(resize, 120);
         }
-        function toggleFullscreen(el) {
-          if (isFullscreen()) { if (document.exitFullscreen) document.exitFullscreen(); return; }
-          if (expandedFallback && el === stageCard) { setExpandedFallback(false); return; }
-          if (!el) return;
-          var request = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (!request) { if (el === stageCard) setExpandedFallback(true); return; }
-          var result;
-          try { result = request.call(el); } catch (err) { result = null; }
-          if (result && result.catch) {
-            result.catch(function () { if (el === stageCard && !isFullscreen()) setExpandedFallback(true); });
-          }
-          // 沙盒 iframe / iPhone Safari 可能靜默拒絕原生全螢幕：逾時未進入就改用頁內放大
-          if (el === stageCard) {
-            setTimeout(function () { if (!isFullscreen() && !expandedFallback) setExpandedFallback(true); }, 450);
-          }
+        function toggleStageFullscreen() {
+          if (isFsOn() || fsWanted) exitStageFullscreen();
+          else enterStageFullscreen(false);
         }
-        fullscreenBtn.addEventListener('click', function () { toggleFullscreen(stageCard); });
-        document.addEventListener('fullscreenchange', updateFsBtn);
-        document.addEventListener('webkitfullscreenchange', updateFsBtn);
+        function onNativeFsChange() {
+          if (isFullscreen()) {
+            // 原生全螢幕接手：收起頁內填滿與捲動鎖定（Esc／按鈕退出原生即可）
+            if (expandedFallback) setExpandedFallback(false);
+            tryOrientationLock();
+          } else if (!expandedFallback) {
+            fsWanted = false; // 使用者用 Esc 或系統手勢退出原生
+          }
+          updateFsBtn();
+          setTimeout(resize, 60);
+          setTimeout(resize, 320);
+        }
+        document.querySelectorAll('.fs-toggle-btn').forEach(function (b) {
+          b.addEventListener('click', toggleStageFullscreen);
+        });
+        document.addEventListener('fullscreenchange', onNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+        // 轉向／瀏覽器工具列伸縮：頁內全螢幕高度跟 visualViewport，canvas 即時 resize
+        function onViewportChange() {
+          if (expandedFallback) updateViewportVars();
+          resize();
+          setTimeout(resize, 160);
+        }
+        window.addEventListener('resize', onViewportChange);
+        window.addEventListener('orientationchange', function () {
+          onViewportChange();
+          setTimeout(onViewportChange, 350);
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', onViewportChange);
+          window.visualViewport.addEventListener('scroll', function () { if (expandedFallback) updateViewportVars(); });
+        }
+        updateFsBtn();
+        /* 手機遙控覆蓋層本身已是固定全畫面，只試原生全螢幕，不用頁內備援 */
+        function toggleFullscreen(el) {
+          if (isFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) { try { exit.call(document); } catch (e) {} }
+            return;
+          }
+          if (!el || el === stageCard) { toggleStageFullscreen(); return; }
+          var request = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (!request) return;
+          try {
+            var result = request.call(el);
+            if (result && result.catch) result.catch(function () {});
+          } catch (err) {}
+        }
+
+        /* ---------- 簡單選項列：「更多」收合 ---------- */
+        var moreBtn = document.getElementById('moreBtn');
+        var morePanel = document.getElementById('morePanel');
+        function setMoreOpen(open) {
+          morePanel.hidden = !open;
+          moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          moreBtn.textContent = open ? '收起 ▴' : '更多 ▾';
+        }
+        moreBtn.addEventListener('click', function () { setMoreOpen(morePanel.hidden); });
+        document.getElementById('partsMoreBtn').addEventListener('click', function () {
+          setMoreOpen(false);
+          document.getElementById('partsToggleBtn').click();
+        });
+        document.getElementById('helpMoreLink').addEventListener('click', function () { setMoreOpen(false); });
 
         /* ---------- 電腦手把（Gamepad API，Mode 2 映射） ---------- */
         var padInput = { x: 0, y: 0, rx: 0, ry: 0 };
@@ -7646,11 +7908,11 @@ three/build/three.module.js:
         document.getElementById('remoteOpenBtn').addEventListener('click', function () { setRemoteMode(true); });
         document.getElementById('remoteStartBtn').addEventListener('click', function () { setRemoteMode(true); });
         document.getElementById('remoteStartBtn2').addEventListener('click', function () { setRemoteMode(true); });
-        document.getElementById('roExitBtn').addEventListener('click', function () { setRemoteMode(false); if (isFullscreen()) document.exitFullscreen(); });
+        document.getElementById('roExitBtn').addEventListener('click', function () { setRemoteMode(false); if (isFullscreen()) toggleFullscreen(remoteOverlay); });
         document.getElementById('roFsBtn').addEventListener('click', function () { toggleFullscreen(remoteOverlay); });
 
         window.addEventListener('keydown', function (e) {
-          if (e.code === 'Escape' && expandedFallback) setExpandedFallback(false);
+          if (e.code === 'Escape' && expandedFallback) exitStageFullscreen();
           // 切場地當下還按著的鍵先閂鎖：repeat 事件不算新輸入，放開後再按才生效
           if (!latchedKeys[e.code]) keysDown[e.code] = true;
           if (flightMode && (e.code.indexOf('Arrow') === 0 || e.code === 'Space')) e.preventDefault();
@@ -7669,13 +7931,14 @@ three/build/three.module.js:
           droneMarker.visible = on && flightCam === 'chase';
           if (highlight) highlight.visible = !on;
           flightBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          flightBtn.textContent = on ? '結束飛行' : '進入飛行場地';
+          flightBtn.textContent = on ? '結束飛行' : '進入飛行';
           flightBtn.classList.toggle('active', on);
           stage.classList.toggle('flying', on);
           flightHud.hidden = !on;
           flightCamBar.hidden = !on;
           if (on) setPartsPanel(false); // 飛行畫面不顯示主要部件面板
-          document.getElementById('simBar').hidden = !on;
+          stageCard.classList.toggle('is-flying', on); // 飛行中下方選項列整條隱藏
+          if (on) setMoreOpen(false);
           document.getElementById('stickLWrap').hidden = !on;
           document.getElementById('stickRWrap').hidden = !on;
           if (on) ensureActiveVenue();
@@ -7698,7 +7961,9 @@ three/build/three.module.js:
             if (typeof simOnEnterFlight === 'function') simOnEnterFlight();
             if (activeVenue === 'caa') subjectReset();
             if (activeVenue === 'park') lawReset(false);
+            if (isTouchLike()) enterStageFullscreen(true); // 手機進入飛行自動全螢幕，不用找按鈕
           } else {
+            if (isFsOn() || fsWanted) exitStageFullscreen(); // 退出飛行同時退出全螢幕，恢復簡單選項列
             if (typeof simOnExitFlight === 'function') simOnExitFlight();
             scene.background = null;
             scene.fog = null;
@@ -7710,6 +7975,7 @@ three/build/three.module.js:
           }
         }
         flightBtn.addEventListener('click', function () { setFlight(!flightMode); });
+        document.getElementById('exitFlightBtn').addEventListener('click', function () { if (flightMode) setFlight(false); });
 
         /* ---------- 場地切換（101 / 民航局術科考場 / 公園） ---------- */
         var venue101Btn = document.getElementById('venue101Btn');
@@ -7745,6 +8011,7 @@ three/build/three.module.js:
           stage.classList.toggle('caa-venue', name === 'caa');
           stage.classList.toggle('park-venue', name === 'park');
           stage.dataset.venue = name;
+          document.getElementById('subjectRow').hidden = name !== 'caa'; // 術科 A–G 只在術科考場出現
           if (flightMode) {
             ensureActiveVenue();
             syncVenueVisibility(true);
