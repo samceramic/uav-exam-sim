@@ -699,6 +699,59 @@ body.flight #intro,body.flight #timeline,body.flight #helper,body.flight #dayBtn
  #flightTakeoff{padding:11px 24px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){#helperDrone .wing,#helperDrone .led,#helperDrone .eye{animation:none}#flightToast{transition:none}}
+
+/* 入口面板預設收合：只留小膠囊，點開才展開，不擋島嶼 */
+#intro{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;background:rgba(10,38,48,.8)}
+#intro.mini{width:auto;max-width:calc(100vw - 20px);padding:9px 54px 9px 16px;border-radius:999px;cursor:pointer;overflow:hidden}
+#intro.mini h1{font-size:19px;white-space:nowrap}
+#intro.mini .sub,#intro.mini #mainEntries,#intro.mini #moreBtn,#intro.mini #morePanel,#intro.mini #creditNote{display:none}
+#introHint{display:none;font-size:12px;font-weight:900;color:#ffd166;margin-left:10px;letter-spacing:.08em;vertical-align:3px}
+#intro.mini #introHint{display:inline}
+#collapseIntro{width:38px;height:38px;font-size:18px;font-weight:900;background:rgba(255,209,102,.22);border:1px solid rgba(255,209,102,.6);color:#ffd166}
+#intro.mini #collapseIntro{right:7px;top:50%;transform:translateY(-50%)}
+
+/* 資訊卡：可收合成長條、明顯關閉鈕、拖曳把手 */
+#info{transition:transform .35s ease,opacity .35s ease,max-height .35s ease;background:rgba(10,38,48,.8)}
+#info.dragging{transition:none}
+#infoHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#infoHead .spacer{flex:1}
+#collapseInfo,#closeInfo{position:static;width:auto;height:auto;min-height:40px;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:900}
+#collapseInfo{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#eef8f7}
+#closeInfo{background:rgba(255,90,138,.94);border:1px solid rgba(255,255,255,.5);color:#fff}
+.sheetHandle{display:none;align-items:center;justify-content:center;gap:9px;height:26px;margin:-6px 0 6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#bcd6cf;font-size:11px;font-weight:800;letter-spacing:.1em}
+.sheetHandle:active{cursor:grabbing}
+.sheetHandle i{display:block;width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+#infoHandle{display:flex}
+#info.collapsed{max-height:140px;overflow:hidden}
+#info.collapsed #infoTabs,#info.collapsed #infoBody,#info.collapsed #infoApp,#info.collapsed .regPane,#info.collapsed #infoCards,#info.collapsed #infoExtra,#info.collapsed #infoAction{display:none!important}
+#info.collapsed h2{font-size:18px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#info.collapsed .meta{display:none}
+
+/* 手機：所有資訊面板改底部抽屜，最高半個螢幕，半透明，島嶼畫面露在上方 */
+@media (max-width:760px){
+ #intro{max-height:50dvh}
+ #intro.mini{left:10px;top:10px;width:auto;padding:8px 52px 8px 14px}
+ #intro.mini h1{font-size:18px}
+ #mainEntries .entry{min-height:64px}
+ .entry.e5{min-height:54px}
+ #info,#search,#apps,#beginner,#skills,#scenario,#directory,#industry,#equip,#journey,#picker,#news{
+  left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;transform:none;
+  max-height:50dvh;border-radius:22px 22px 0 0;z-index:43;
+  background:rgba(10,38,48,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  padding:14px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow-y:auto;overscroll-behavior:contain}
+ #info{max-height:50dvh}
+ #info.collapsed{max-height:132px}
+ .sheetHandle{display:flex}
+ #closeSearch,#closeApps,#closeBeginner,#closeSkills,#closeScenario,#closeDirectory,#closeIndustry,#closeEquip,#closeJourney,#closePicker,#closeNews{
+  width:44px;height:44px;min-height:44px;font-size:17px;font-weight:900;
+  background:rgba(255,90,138,.9);border:1px solid rgba(255,255,255,.5);color:#fff;z-index:2}
+ body.panel-open #timeline,body.panel-open #dayBtn,body.panel-open #droneHint{display:none!important}
+ body.panel-open #tour{bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #tour{max-height:50dvh;overflow-y:auto}
+ #helperBubble{max-height:50dvh}
+}
+@media (prefers-reduced-motion:reduce){#info{transition:none}}
 </style>
 </head>
 <body>
@@ -706,9 +759,9 @@ body.flight #intro,body.flight #timeline,body.flight #helper,body.flight #dayBtn
 <div id="labels"></div>
 <div id="droneHint">點無人機或操作者看名稱與用途</div>
 
-<header id="intro" class="glass">
-  <button id="collapseIntro" aria-label="收合或展開說明">−</button>
-  <h1>無人機<span>群島</span></h1>
+<header id="intro" class="glass mini">
+  <button id="collapseIntro" aria-label="展開入口選單" aria-expanded="false">+</button>
+  <h1>無人機<span>群島</span><span id="introHint">入口 ▾</span></h1>
   <p class="sub">產業應用 · 操作證資格 · 台灣考照 · 自己飛各島</p>
   <p id="narration">以產業應用為主：十一大應用、每項必備證照四格（操作證／法人資格／審查·申請／責任保險），群島依產業分區。歷史只留六個節點作背景。</p>
   <div id="stats">
@@ -803,8 +856,13 @@ body.flight #intro,body.flight #timeline,body.flight #helper,body.flight #dayBtn
 </div>
 
 <aside id="info" class="glass hidden" aria-live="polite">
-  <button id="closeInfo" aria-label="關閉資訊卡">✕</button>
-  <span class="tag" id="infoTag">島嶼</span>
+  <div class="sheetHandle" id="infoHandle" role="button" tabindex="0" aria-expanded="true" aria-label="資訊卡把手：下滑收合，點按收合或展開"><i></i><span id="infoHandleLabel">下滑收合</span></div>
+  <div id="infoHead">
+    <span class="tag" id="infoTag">島嶼</span>
+    <span class="spacer"></span>
+    <button id="collapseInfo" aria-label="收合資訊卡">收合 ▾</button>
+    <button id="closeInfo" aria-label="關閉資訊卡">✕ 關閉</button>
+  </div>
   <h2 id="infoTitle"></h2>
   <div class="meta" id="infoMeta"></div>
   <div id="infoTabs" role="tablist">
@@ -2679,9 +2737,57 @@ function showInfo(tag,tagColor,title,meta,body,extra,actionLabel,actionFn,island
  else{btn.style.display="none";infoActionFn=null;}
  if(islandId){renderInfoApps(islandId);renderInfoTabs(islandId);}
  setInfoTab(islandId==="H4"?"youth1":((islandId==="H5"||islandId==="H6")?"story":(islandId?"app":"story"))); /* 預設應用＋必備證照，科教島預設三大主軸，歷史放最後 */
+ setInfoCollapsed(false);infoEl.style.transform="";
+ collapseIntroPanel(); /* 點島看資訊時入口先收起，不擋其他島 */
  infoEl.classList.remove("hidden");
+ infoEl.scrollTop=0;
 }
-$("closeInfo").addEventListener("click",function(){infoEl.classList.add("hidden");hideDroneTag();});
+function setInfoCollapsed(v){
+ infoEl.classList.toggle("collapsed",!!v);
+ $("collapseInfo").textContent=v?"展開 ▴":"收合 ▾";
+ $("collapseInfo").setAttribute("aria-label",v?"展開資訊卡":"收合資訊卡");
+ $("infoHandleLabel").textContent=v?"點按或上滑展開":"下滑收合";
+ $("infoHandle").setAttribute("aria-expanded",v?"false":"true");
+}
+$("closeInfo").addEventListener("click",function(){
+ infoEl.classList.add("hidden");setInfoCollapsed(false);infoEl.style.transform="";hideDroneTag();});
+$("collapseInfo").addEventListener("click",function(){
+ setInfoCollapsed(!infoEl.classList.contains("collapsed"));});
+$("infoTitle").addEventListener("click",function(){
+ if(infoEl.classList.contains("collapsed"))setInfoCollapsed(false);});
+/* 資訊卡把手：下滑收合、上滑或點按展開 */
+(function(){
+ var handle=$("infoHandle"),drag=null,moved=false;
+ handle.addEventListener("pointerdown",function(e){
+  drag={y:e.clientY,dy:0};moved=false;
+  try{handle.setPointerCapture(e.pointerId);}catch(err){}
+  infoEl.classList.add("dragging");
+ });
+ handle.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  drag.dy=e.clientY-drag.y;
+  var dy=infoEl.classList.contains("collapsed")?Math.max(-64,drag.dy):Math.max(0,drag.dy);
+  if(Math.abs(drag.dy)>8)moved=true;
+  infoEl.style.transform=dy?"translateY("+dy+"px)":"";
+ });
+ function endDrag(){
+  if(!drag)return;
+  var dy=drag.dy;drag=null;
+  infoEl.classList.remove("dragging");infoEl.style.transform="";
+  if(dy>70)setInfoCollapsed(true);
+  else if(dy<-36)setInfoCollapsed(false);
+ }
+ handle.addEventListener("pointerup",endDrag);
+ handle.addEventListener("pointercancel",endDrag);
+ handle.addEventListener("click",function(){
+  if(moved){moved=false;return;}
+  setInfoCollapsed(!infoEl.classList.contains("collapsed"));
+ });
+ handle.addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();
+   setInfoCollapsed(!infoEl.classList.contains("collapsed"));}
+ });
+})();
 $("infoAction").addEventListener("click",function(){if(infoActionFn)infoActionFn();});
 function islandMilestones(id){return mileObjs.filter(function(o){return o.island.id===id;});}
 function selectIsland(id,fly){
@@ -2910,17 +3016,48 @@ $("goTaiwan").addEventListener("click",function(){
  flyTo(new THREE.Vector3(24,2,62),innerWidth/innerHeight<0.8?250:195,0.95,0.06,1.6);
  selectIsland("H2",false);
 });
+/* 入口面板：進頁面預設收合成小膠囊，點膠囊展開；選了入口或島就自動收起 */
+function collapseIntroPanel(){
+ var intro=$("intro");if(!intro)return;
+ intro.classList.add("mini");
+ var b=$("collapseIntro");
+ b.textContent="+";b.setAttribute("aria-expanded","false");
+ b.setAttribute("aria-label","展開入口選單");
+ var mp=$("morePanel");if(mp)mp.classList.remove("open");
+ var mb=$("moreBtn");
+ if(mb){mb.setAttribute("aria-expanded","false");mb.textContent="更多功能 ▾";}
+}
+function expandIntroPanel(){
+ var intro=$("intro");intro.classList.remove("mini");
+ var b=$("collapseIntro");
+ b.textContent="−";b.setAttribute("aria-expanded","true");
+ b.setAttribute("aria-label","收合入口選單");
+}
 $("collapseIntro").addEventListener("click",function(){
- var intro=$("intro");intro.classList.toggle("mini");
- this.textContent=intro.classList.contains("mini")?"+":"−";
+ if($("intro").classList.contains("mini"))expandIntroPanel();
+ else collapseIntroPanel();
 });
-if(innerWidth<760){$("intro").classList.add("mini");$("collapseIntro").textContent="+";}
+$("intro").addEventListener("click",function(e){
+ var btn=e.target.closest?e.target.closest("button"):null;
+ if(this.classList.contains("mini")){
+  /* 按鈕只在展開時看得到；若此刻已收合，是這次點擊剛觸發自動收合，不要又展開。
+     點膠囊本體（非按鈕）才展開，+ 按鈕由自己的 handler 處理 */
+  if(!btn)expandIntroPanel();
+  return;
+ }
+ /* 已展開時點了入口／更多功能項目／分區跳島／歷史節點，選完自動收起讓出畫面；
+    圖層與視角 chips 要連續切換，不收起 */
+ if(btn&&btn.id!=="collapseIntro"&&btn.id!=="moreBtn"&&!btn.classList.contains("chip"))
+  collapseIntroPanel();
+});
+collapseIntroPanel();
 document.addEventListener("keydown",function(e){
  if(e.target.tagName==="INPUT")return;
  if(e.key===" "){e.preventDefault();$("playBtn").click();}
  if(tourIdx>=0&&e.key==="ArrowRight")$("tourNext").click();
  if(tourIdx>=0&&e.key==="ArrowLeft")$("tourPrev").click();
- if(e.key==="Escape"){hideDroneTag();tourExit();$("search").classList.remove("open");}
+ if(e.key==="Escape"){hideDroneTag();tourExit();$("search").classList.remove("open");
+  infoEl.classList.add("hidden");setInfoCollapsed(false);infoEl.style.transform="";}
 });
 
 
@@ -5516,8 +5653,8 @@ function helperGo(){
  helperFlyToIsland(st.island);
  helperClosePanels();
  if(st.act==="hist"){
-  $("intro").classList.remove("mini");$("collapseIntro").textContent="−";
-  setYear(2026);selectIsland(st.island,true);helperPulse($("histStrip"));
+  collapseIntroPanel();
+  setYear(2026);selectIsland(st.island,true);
  }else if(st.act==="apps"){selectIsland(st.island,true);infoEl.classList.add("hidden");$("openApps").click();helperPulse($("apps"));}
  else if(st.act==="picker"){selectIsland(st.island,true);infoEl.classList.add("hidden");openPicker();helperPulse($("picker"));}
  else if(st.act==="reg1"||st.act==="reg3"){
@@ -6851,8 +6988,50 @@ animate();
   dayLabel.textContent=pr.label;dayIcon.innerHTML=icons[pi];
  });
  var info=document.getElementById("info");
- function syncInfo(){document.body.classList.toggle("info-open",!!(info&&!info.classList.contains("hidden")));}
- if(info&&window.MutationObserver){new MutationObserver(syncInfo).observe(info,{attributes:true,attributeFilter:["class"]});syncInfo();}
+ var panelIds=["search","apps","beginner","skills","scenario","directory","industry","equip","journey","picker","news","tour"];
+ var panels=panelIds.map(function(id){return document.getElementById(id);}).filter(Boolean);
+ function syncPanels(){
+  var infoOpen=!!(info&&!info.classList.contains("hidden"));
+  var anyOpen=infoOpen||panels.some(function(p){return p.classList.contains("open");});
+  document.body.classList.toggle("info-open",infoOpen);
+  document.body.classList.toggle("panel-open",anyOpen);
+  /* 任一資訊面板開啟，入口膠囊先收起，手機上不疊著擋島 */
+  if(anyOpen&&window.collapseIntroPanel)window.collapseIntroPanel();
+ }
+ if(window.MutationObserver){
+  var mo=new MutationObserver(syncPanels);
+  if(info)mo.observe(info,{attributes:true,attributeFilter:["class"]});
+  panels.forEach(function(p){mo.observe(p,{attributes:true,attributeFilter:["class"]});});
+  syncPanels();
+ }
+ /* 手機底部抽屜：每個面板加拖曳把手，下滑關閉（桌面把手隱藏） */
+ panels.forEach(function(p){
+  if(p.id==="tour")return;
+  var handle=document.createElement("div");
+  handle.className="sheetHandle";
+  handle.setAttribute("aria-hidden","true");
+  handle.innerHTML="<i></i><span>下滑關閉</span>";
+  p.insertBefore(handle,p.firstChild);
+  var drag=null;
+  handle.addEventListener("pointerdown",function(e){
+   drag={y:e.clientY,dy:0};
+   try{handle.setPointerCapture(e.pointerId);}catch(err){}
+   p.style.transition="none";
+  });
+  handle.addEventListener("pointermove",function(e){
+   if(!drag)return;
+   drag.dy=e.clientY-drag.y;
+   p.style.transform=drag.dy>0?"translateY("+drag.dy+"px)":"";
+  });
+  function endDrag(){
+   if(!drag)return;
+   var dy=drag.dy;drag=null;
+   p.style.transition="";p.style.transform="";
+   if(dy>70)p.classList.remove("open");
+  }
+  handle.addEventListener("pointerup",endDrag);
+  handle.addEventListener("pointercancel",endDrag);
+ });
 })();
 </script>
 </body>
