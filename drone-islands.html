@@ -1392,9 +1392,11 @@ var ISLANDS=[
  ["H5","警察新聞島","P",34,74,15,"群島的特別島，島名膠囊有警察圖示。警察局前停著紅藍警燈閃爍的警車，警察小人舉反無人機干擾槍把違規無人機干擾迫降，偵防雷達持續掃描空域，新聞牆大螢幕播近三年新聞：2024 軍用商規標案 68.87 億與 TEDIBOA 聯盟成立、2025 產值 129 億成長逾 2.5 倍與南投焰火擊落砸傷男童、2026 政府投入 442 億與玖壹壹演唱會少年夜飛最高罰 180 萬。點下方按鈕開新聞牆，依年份 2024／2025／2026 與分類應用／罰款／事故／產業篩選，每則附日期、來源與教訓。","警察局、警車紅藍警燈、警察小人、干擾槍迫降、偵防雷達、新聞牆大螢幕、分類站牌"],
  ["H6","飛行練習島","T",-24,84,15,"群島第十二座島，也是你的出發站：中央 H 停機坪停著一台可愛的練習機，飛行教練站在安全距離外陪練。按「進入飛行模式」自己操作——一律美國手 Mode 2：左搖桿油門升降＋偏航轉向、右搖桿俯仰前後＋橫滾左右，手機觸控虛擬雙搖桿、電腦鍵盤都照此對應（鍵盤左桿用方向鍵 ↑↓ 油門、←→ 偏航，右桿用 W/S 俯仰、A/D 橫滾，空白鍵起降）。飛到各島上空會顯示島名，降落在黃色光柱的停機坪打卡收集徽章，十二島全收集就是群島飛行員。撞到島或快掉進海裡不會炸機，小幫手會帶你自動返航；飛行高度上限 400 呎，記得視距內飛行、先查空域再起飛。","H 停機坪、8 字角錐、彩色穿越門、風向袋、塔台、飛行教練、航線光點"]
 ];
-/* 島嶼放大：整體尺度 1.3 倍、中心間距拉開 1.62 倍，飛各島更有旅程感 */
-var ISLAND_SCALE=1.3;
-ISLANDS.forEach(function(d){d[3]*=1.62;d[4]*=1.62;d[5]*=ISLAND_SCALE;});
+/* 島嶼再放大：整體尺度 1.6 倍（建築/道路/設施同步變大）、中心間距拉開 1.95 倍；
+   島組下沉 ISLAND_Y 使草地表面維持原高度，地面判定、停機坪與行人高度不變 */
+var ISLAND_SCALE=1.6;
+var ISLAND_Y=2.21-1.7*ISLAND_SCALE;
+ISLANDS.forEach(function(d){d[3]*=1.95;d[4]*=1.95;d[5]*=ISLAND_SCALE;});
 /* 年份, 年份標籤, 名稱, 子島, 人物/公司, 意義, 原型, 主色, 縮放 */
 var MILESTONES=[
  [1849,"1849","奧地利氣球炸彈攻威尼斯","W1","Franz von Uchatius","首次把無人飛行器當武器，靠風與定時引信","balloon",0xc65b4e,1.25],
@@ -1493,16 +1495,16 @@ renderer.toneMappingExposure=1.05;
 container.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0xaee3e8);
-scene.fog=new THREE.Fog(0xaee3e8,380,860);
-var camera=new THREE.PerspectiveCamera(46,viewW()/viewH(),0.5,1200);
+scene.fog=new THREE.Fog(0xaee3e8,460,1040);
+var camera=new THREE.PerspectiveCamera(46,viewW()/viewH(),0.5,1450);
 
 var hemi=new THREE.HemisphereLight(0xcfeef5,0x7fae8e,0.85);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,1.35);
 sun.castShadow=true;
 sun.shadow.mapSize.set(768,768);
-sun.shadow.camera.left=-235;sun.shadow.camera.right=235;
-sun.shadow.camera.top=205;sun.shadow.camera.bottom=-205;
-sun.shadow.camera.far=560;sun.shadow.bias=-0.0006;
+sun.shadow.camera.left=-285;sun.shadow.camera.right=285;
+sun.shadow.camera.top=250;sun.shadow.camera.bottom=-250;
+sun.shadow.camera.far=680;sun.shadow.bias=-0.0006;
 scene.add(sun);scene.add(sun.target);
 var fill=new THREE.DirectionalLight(0xbfe0ff,0.28);fill.position.set(-80,60,-90);scene.add(fill);
 
@@ -1533,7 +1535,7 @@ function seaTexture(){var cv=document.createElement("canvas");cv.width=cv.height
  var tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(16,16);return tx;}
 var seaTex=seaTexture();
 var seaMat=new THREE.MeshStandardMaterial({map:seaTex,color:0xbfe8ec,roughness:0.55,metalness:0.05});
-var sea=new THREE.Mesh(new THREE.CircleGeometry(640,64),seaMat);
+var sea=new THREE.Mesh(new THREE.CircleGeometry(780,64),seaMat);
 sea.rotation.x=-Math.PI/2;sea.receiveShadow=true;scene.add(sea);
 
 /* 星星與雲 */
@@ -1543,7 +1545,7 @@ function dotSprite(){var cv=document.createElement("canvas");cv.width=cv.height=
  g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv);}
 var starGeo=new THREE.BufferGeometry();var starPos=[];
 (function(){var rnd=seeded(7);for(var i=0;i<700;i++){var th=rnd()*Math.PI*2,ph=Math.acos(rnd()*0.92);
- var R=420;starPos.push(R*Math.sin(ph)*Math.cos(th),R*Math.cos(ph)+6,R*Math.sin(ph)*Math.sin(th));}})();
+ var R=510;starPos.push(R*Math.sin(ph)*Math.cos(th),R*Math.cos(ph)+6,R*Math.sin(ph)*Math.sin(th));}})();
 starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));
 var starMat=new THREE.PointsMaterial({size:2.6,map:dotSprite(),transparent:true,opacity:0,depthWrite:false});
 scene.add(new THREE.Points(starGeo,starMat));
@@ -1552,7 +1554,7 @@ var clouds=[];
  var cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.72});
  for(var j=0;j<4;j++){var s=new THREE.Mesh(new THREE.SphereGeometry(2+rnd()*2.2,14,10),cm);
   s.position.set(j*3.6-5,rnd()*1.4,rnd()*2.4-1.2);s.scale.y=0.55;cl.add(s);}
- cl.position.set(rnd()*420-210,66+rnd()*26,rnd()*300-130);
+ cl.position.set(rnd()*510-255,80+rnd()*30,rnd()*365-160);
  cl.userData.speed=0.5+rnd()*0.8;scene.add(cl);clouds.push(cl);}})();
 
 /* 島嶼 */
@@ -2083,13 +2085,13 @@ var foamRings=[];
 ISLANDS.forEach(function(d,idx){
  var id=d[0],name=d[1],grp=d[2],x=d[3],z=d[4],r=d[5];
  islandById[id]={id:id,name:name,group:grp,x:x,z:z,r:r,story:d[6],scene:d[7]};
- var g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(ISLAND_SCALE);
+ var g=new THREE.Group();g.position.set(x,ISLAND_Y,z);g.scale.setScalar(ISLAND_SCALE);
  scene.add(g);islandGroups[id]=g;
  var r0=r/ISLAND_SCALE;
  var sand=cyl(g,r0,r0*1.08,1.5,0xf2e2b8,0,0.75,0,0,0,40);sand.castShadow=false;
  var grass=cyl(g,r0*0.88,r0*0.97,1.1,GRASS[idx%4],0,1.15,0,0,0,40);grass.castShadow=false;
  var hill=sph(g,r0*0.42,GRASS[(idx+1)%4],-r0*0.3,1.2,-r0*0.34,1,0.34,1);hill.castShadow=false;
- var foam=torus(g,r0*1.12,0.28,0xffffff,0,0.16,0,Math.PI/2,0,0.55);
+ var foam=torus(g,r0*1.12,0.28,0xffffff,0,(0.21-ISLAND_Y)/ISLAND_SCALE,0,Math.PI/2,0,0.55);
  foam.castShadow=false;foam.userData.foamPhase=idx*0.7;foamRings.push(foam);
  var rnd=seeded(1000+idx*137);
  islandProps(id,g,r0,rnd);
@@ -2101,30 +2103,30 @@ var BRIDGES=[["W1","W2"],["W2","W3"],["W3","W4"],["W4","W5"],["W5","W6"],["W6","
 var cars=[];
 var headlightMat=new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
 function bridgeLamp(g,x,z){
- cyl(g,0.07,0.09,3.1,0x44555e,x,3.2,z);
+ cyl(g,0.08,0.1,3.7,0x44555e,x,3.8,z);
  var lm=new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffca66,emissiveIntensity:0.15,roughness:0.4});
  lampMats.push(lm);
  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),lm);
- bulb.position.set(x,4.85,z);g.add(bulb);
+ bulb.position.set(x,5.7,z);g.add(bulb);
 }
 BRIDGES.forEach(function(pair,bi){
  var a=islandById[pair[0]],b=islandById[pair[1]];
  var dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ang=Math.atan2(dz,dx);
  var g=new THREE.Group();g.position.set((a.x+b.x)/2,0,(a.z+b.z)/2);g.rotation.y=-ang;scene.add(g);
  var deckLen=len-a.r*0.42-b.r*0.42;
- var deck=box(g,deckLen,0.55,6.6,0xd8cfba,0,1.42,0);deck.castShadow=false;
- var asphalt=box(g,deckLen,0.16,5.3,0x3c454e,0,1.74,0);asphalt.castShadow=false;
+ var deck=box(g,deckLen,0.55,8,0xd8cfba,0,1.42,0);deck.castShadow=false;
+ var asphalt=box(g,deckLen,0.16,6.4,0x3c454e,0,1.74,0);asphalt.castShadow=false;
  /* 人行道與護欄 */
- [-2.95,2.95].forEach(function(sz){
+ [-3.55,3.55].forEach(function(sz){
   var walk=box(g,deckLen,0.2,0.85,0xe8dcc4,0,1.78,sz);walk.castShadow=false;
   box(g,deckLen,0.16,0.16,0xf4f6f8,0,2.62,sz*1.08);
   box(g,deckLen,0.12,0.12,0xc9a86a,0,2.2,sz*1.08);
  });
- var nP=Math.max(2,Math.floor(deckLen/13));
+ var nP=Math.max(2,Math.floor(deckLen/15));
  for(var i=0;i<nP;i++){
   var px=-deckLen/2+(i+0.5)*(deckLen/nP);
   cyl(g,0.55,0.75,1.6,0xcbb894,px,0.55,0);
-  if(i%2===0)bridgeLamp(g,px,i%4===0?-2.95:2.95);
+  if(i%2===0)bridgeLamp(g,px,i%4===0?-3.55:3.55);
  }
  /* 中央雙黃線（虛線）與車道邊線：收集後一次 instanced 繪製 */
  var ux=dx/len,uz=dz/len,pxn=-uz,pzn=ux;
@@ -2132,30 +2134,30 @@ BRIDGES.forEach(function(pair,bi){
   var cx=(a.x+b.x)/2+ux*d,cz=(a.z+b.z)/2+uz*d;
   dashTransforms.push({x:cx,y:1.86,z:cz,ry:-ang,sx:3.1,sz:0.3,yellow:true});
  }
- [-2.45,2.45].forEach(function(off){
+ [-2.95,2.95].forEach(function(off){
   for(var d2=-deckLen/2+2;d2<deckLen/2-1;d2+=9){
    dashTransforms.push({x:(a.x+b.x)/2+ux*d2+pxn*off,y:1.86,
     z:(a.z+b.z)/2+uz*d2+pzn*off,ry:-ang,sx:5.4,sz:0.22,yellow:false});
   }
  });
  /* 主要跨海大橋：吊橋塔與主纜 */
- if(len>92){
+ if(len>110){
   var towerMat=mat(0xeef2f8,0.55),cablePts=[];
   [0.3,0.7].forEach(function(tf){
    var tx=-deckLen/2+deckLen*tf;
-   [-2.95,2.95].forEach(function(sz){box(g,0.85,15.5,0.85,0xeef2f8,tx,9.2,sz);});
-   box(g,0.7,0.8,6.7,0xeef2f8,tx,15.6,0);
-   box(g,0.7,0.7,6.7,0x3e7cb1,tx,10.6,0);
+   [-3.55,3.55].forEach(function(sz){box(g,1,17.5,1,0xeef2f8,tx,10.2,sz);});
+   box(g,0.8,0.9,8.1,0xeef2f8,tx,17.6,0);
+   box(g,0.8,0.8,8.1,0x3e7cb1,tx,12,0);
   });
-  [-2.95,2.95].forEach(function(sz){
+  [-3.55,3.55].forEach(function(sz){
    var prev=null;
    for(var s=0;s<=28;s++){
     var tf2=s/28,lx=-deckLen/2+deckLen*tf2;
     var sag=Math.sin(tf2*Math.PI);
-    var ly=2.6+13.4*Math.pow(Math.abs(tf2-0.5)*2,1.6)*(tf2>0.3&&tf2<0.7?1:1.25);
-    if(tf2<=0.3)ly=2.6+(16.2-2.6)*(tf2/0.3);
-    else if(tf2>=0.7)ly=2.6+(16.2-2.6)*((1-tf2)/0.3);
-    else ly=16.2-9.5*Math.sin((tf2-0.3)/0.4*Math.PI);
+    var ly=2.8+15.4*Math.pow(Math.abs(tf2-0.5)*2,1.6)*(tf2>0.3&&tf2<0.7?1:1.25);
+    if(tf2<=0.3)ly=2.8+(18.2-2.8)*(tf2/0.3);
+    else if(tf2>=0.7)ly=2.8+(18.2-2.8)*((1-tf2)/0.3);
+    else ly=18.2-11.3*Math.sin((tf2-0.3)/0.4*Math.PI);
     var pt=new THREE.Vector3(lx,ly,sz);
     if(prev)cablePts.push(prev.x,prev.y,prev.z,pt.x,pt.y,pt.z);
     prev=pt;
@@ -2275,7 +2277,7 @@ var VEHICLE_PLAN=[
 VEHICLE_PLAN.forEach(function(plan,ci){
  var pair=BRIDGES[plan[0]],a=islandById[pair[0]],b=islandById[pair[1]];
  var veh=makeVehicle(plan[1],plan[2]);
- veh.scale.setScalar(1.22);trafficGroup.add(veh);
+ veh.scale.setScalar(1.45);trafficGroup.add(veh);
  veh.userData.tagInfo={
   name:{car:"跨海大橋小客車",bus:"跨海大橋公車",truck:"跨海大橋貨車",scooter:"跨海大橋機車"}[plan[1]]||"跨海大橋車輛",
   use:"柏油雙車道雙向行駛，連接"+a.name+"與"+b.name+"；無人機不飛越道路與車輛上空，保持 30 公尺以上距離",
@@ -2309,14 +2311,14 @@ function makeBoat(c1,c2,sail){
  g.userData.tagInfo={name:sail?"海面帆船":"海面漁船",
   use:"群島海面船隻，空拍取景與物流航線的海上風景；飛行不低飛掠過船隻與人群",
   island:"W4",tab:"app"};
- trafficGroup.add(g);return g;
+ g.scale.setScalar(1.22);trafficGroup.add(g);return g;
 }
 [[0xd94f30,0xffffff,196,118,0.013,0,false],[0x3e7cb1,0xf2e3c2,168,102,-0.017,2.1,true],
  [0x2a9d8f,0xffffff,138,88,0.021,4.2,false],[0xf2a65a,0xffffff,222,132,-0.01,1.2,true],
  [0xb565a7,0xffffff,112,70,0.025,5.3,false],[0xff5a8a,0xffffff,182,96,0.015,3.4,true],
  [0x3e7cb1,0xffffff,150,124,-0.019,0.7,false],[0xffd166,0x2a9d8f,206,84,0.011,4.9,true]
 ].forEach(function(cfg){
- boats.push({obj:makeBoat(cfg[0],cfg[1],cfg[6]),rx:cfg[2],rz:cfg[3],speed:cfg[4],phase:cfg[5]});
+ boats.push({obj:makeBoat(cfg[0],cfg[1],cfg[6]),rx:cfg[2]*1.2,rz:cfg[3]*1.2,speed:cfg[4],phase:cfg[5]});
 });
 
 /* 島上小人物 */
@@ -2329,7 +2331,7 @@ PEOPLE.forEach(function(pd,pi){
  var hat=cone(g,0.46,0.42,pd[3],0,1.92,0);
  box(g,0.16,0.62,0.16,pd[3],-0.48,0.85,0,0,0.35);
  box(g,0.16,0.62,0.16,pd[3],0.48,0.85,0,0,-0.35);
- g.scale.setScalar(1.3);scene.add(g);
+ g.scale.setScalar(1.55);scene.add(g);
  peopleObjs.push({obj:g,island:isl,name:pd[1],quote:pd[2],
   radius:isl.r*0.68,angle:pi*1.37,speed:(0.05+(pi%4)*0.012)*(pi%2?1:-1),phase:pi*0.8});
 });
@@ -2673,17 +2675,17 @@ MILESTONES.forEach(function(m,mi){
  var rr=isl.r*(total>7?(idx%2?0.5:0.7):0.6);
  var x=isl.x+Math.cos(angle)*rr,z=isl.z+Math.sin(angle)*rr;
  var proto=m[6],ground=!!GROUND_PROTO[proto];
- var y=ground?3.35:5.4+(idx%3)*1.15;
- if(proto==="balloon")y=8.2;
- if(proto==="spray8"||proto==="sprayFlag"||proto==="delivery")y=6.4;
+ var y=ground?3.9:6.4+(idx%3)*1.35;
+ if(proto==="balloon")y=9.6;
+ if(proto==="spray8"||proto==="sprayFlag"||proto==="delivery")y=7.6;
  if(proto==="boat"){x=isl.x+Math.cos(angle)*isl.r*1.28;z=isl.z+Math.sin(angle)*isl.r*1.28;y=0.25;}
  var holder=new THREE.Group();holder.position.set(x,y,z);
  holder.rotation.y=-angle-Math.PI/2;
- var model=PROTO[proto](m[7]);model.scale.setScalar(m[8]*1.38);holder.add(model);
+ var model=PROTO[proto](m[7]);model.scale.setScalar(m[8]*1.66);holder.add(model);
  scene.add(holder);
- var ring=new THREE.Mesh(new THREE.RingGeometry(2.2,2.65,32),
+ var ring=new THREE.Mesh(new THREE.RingGeometry(2.7,3.25,32),
   new THREE.MeshBasicMaterial({color:GROUPS[isl.group].color,transparent:true,opacity:0.75,side:THREE.DoubleSide,depthWrite:false}));
- ring.rotation.x=-Math.PI/2;ring.position.set(x,proto==="boat"?0.22:1.72,z);scene.add(ring);
+ ring.rotation.x=-Math.PI/2;ring.position.set(x,proto==="boat"?0.22:2.28,z);scene.add(ring);
  var obj={data:m,index:mi,island:isl,holder:holder,ring:ring,baseY:y,baseScale:1,
   angle:angle,phase:mi*0.83,hover:!ground&&proto!=="boat",visible:true,bornAt:-9,
   worldPos:new THREE.Vector3(x,y,z)};
@@ -2691,7 +2693,7 @@ MILESTONES.forEach(function(m,mi){
  ring.userData.mileIndex=mi;
  mileObjs.push(obj);
 });
-var selectRing=new THREE.Mesh(new THREE.TorusGeometry(3,0.16,8,40),
+var selectRing=new THREE.Mesh(new THREE.TorusGeometry(3.6,0.19,8,40),
  new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.95}));
 selectRing.rotation.x=Math.PI/2;selectRing.visible=false;scene.add(selectRing);
 
@@ -2819,11 +2821,11 @@ function projectTo(el,x,y,z,show,edgeMargin,avoidIntro){
 
 /* ============ 鏡頭控制（拖曳旋轉／滾輪雙指縮放／右鍵平移） ============ */
 var camTarget=new THREE.Vector3(4,2,18);
-var camRadius=viewW()/viewH()<0.8?420:(viewW()/viewH()<1.25?318:282);
+var camRadius=viewW()/viewH()<0.8?505:(viewW()/viewH()<1.25?385:340);
 var camTheta=0.06,camPhi=0.99,flyAnim=null,autoOrbit=false;
 function applyCamera(){
  camPhi=Math.max(0.1,Math.min(1.38,camPhi));
- camRadius=Math.max(24,Math.min(470,camRadius));
+ camRadius=Math.max(28,Math.min(565,camRadius));
  var sp=Math.sin(camPhi);
  camera.position.set(
   camTarget.x+camRadius*sp*Math.sin(camTheta),
@@ -2873,8 +2875,8 @@ function panBy(dx,dy){
  var right=new THREE.Vector3().crossVectors(fwd,camera.up).normalize();
  var up2=new THREE.Vector3().crossVectors(right,fwd).normalize();
  camTarget.addScaledVector(right,-dx*scale).addScaledVector(up2,dy*scale);
- camTarget.x=Math.max(-175,Math.min(175,camTarget.x));
- camTarget.z=Math.max(-135,Math.min(175,camTarget.z));
+ camTarget.x=Math.max(-215,Math.min(215,camTarget.x));
+ camTarget.z=Math.max(-165,Math.min(215,camTarget.z));
  camTarget.y=Math.max(0,Math.min(40,camTarget.y));
 }
 function endPointer(e){
@@ -3052,7 +3054,7 @@ function selectIsland(id,fly,tab){
  selectRing.visible=true;
  selectRing.position.set(isl.x,1.9,isl.z);
  selectRing.scale.setScalar(isl.r*0.34);
- if(fly)flyTo(new THREE.Vector3(isl.x,3.5,isl.z),Math.max(56,isl.r*2.95),0.92,camTheta,1.5);
+ if(fly)flyTo(new THREE.Vector3(isl.x,3.5,isl.z),Math.max(68,isl.r*2.95),0.92,camTheta,1.5);
 }
 function selectMilestone(mi,fly){
  hideDroneTag();
@@ -3183,7 +3185,7 @@ function tourGo(i){
 function tourExit(){
  tourIdx=-1;$("tour").classList.remove("open");
  infoEl.classList.add("hidden");selectRing.visible=false;
- flyTo(new THREE.Vector3(4,2,18),viewW()/viewH()<0.8?420:282,0.99,0.06,1.6);
+ flyTo(new THREE.Vector3(4,2,18),viewW()/viewH()<0.8?505:340,0.99,0.06,1.6);
 }
 TOUR.forEach(function(){var d=document.createElement("i");$("tourDots").appendChild(d);});
 $("startTour").addEventListener("click",function(){tourGo(0);});
@@ -3250,14 +3252,14 @@ document.querySelectorAll("[data-layer]").forEach(function(btn){
 });
 $("viewPano").addEventListener("click",function(){
  this.classList.add("on");$("viewBird").classList.remove("on");
- flyTo(new THREE.Vector3(4,2,18),viewW()/viewH()<0.8?420:282,0.99,0.06,1.5);
+ flyTo(new THREE.Vector3(4,2,18),viewW()/viewH()<0.8?505:340,0.99,0.06,1.5);
 });
 $("viewBird").addEventListener("click",function(){
  this.classList.add("on");$("viewPano").classList.remove("on");
- flyTo(new THREE.Vector3(4,2,14),viewW()/viewH()<0.8?440:345,0.22,0.06,1.5);
+ flyTo(new THREE.Vector3(4,2,14),viewW()/viewH()<0.8?530:415,0.22,0.06,1.5);
 });
 $("goTaiwan").addEventListener("click",function(){
- flyTo(new THREE.Vector3(24,2,62),viewW()/viewH()<0.8?250:195,0.95,0.06,1.6);
+ flyTo(new THREE.Vector3(29,2,74),viewW()/viewH()<0.8?300:235,0.95,0.06,1.6);
  selectIsland("H2",false);
 });
 /* 入口面板：進頁面預設收合成小膠囊，點膠囊展開；選了入口或島就自動收起 */
@@ -3580,7 +3582,7 @@ function makeOperatorFigure(cfg){
 function addOperator(cfg){
  var fig=makeOperatorFigure(cfg);
  var baseY=cfg.y==null?1.92:cfg.y;
- fig.position.set(cfg.x,baseY,cfg.z);fig.scale.setScalar(1.32);
+ fig.position.set(cfg.x,baseY,cfg.z);fig.scale.setScalar(1.58);
  appGroup.add(fig);
  var sigColor=cfg.signal||0x5ad2ff;
  var lineGeo=new THREE.BufferGeometry();
@@ -3653,7 +3655,7 @@ function beamCone(parent,color,opacity){
 (function buildAppScenes(){
  /* 1 植保噴灑霧帶（W5） */
  (function(){var isl=islandById.W5;
-  var drone=PROTO.spray8(0xe8e8e8);drone.scale.setScalar(0.8);appGroup.add(drone);
+  var drone=PROTO.spray8(0xe8e8e8);drone.scale.setScalar(0.96);appGroup.add(drone);
   var mist=beamCone(appGroup,0xcdf0dc,0.4);
   var lab=addAppLabel("農業植保機（八軸噴灑）","噴藥、施肥、播種，藥箱噴桿大面積作業","W5",[drone],"models");
   addOperator({island:"W5",x:isl.x+13.5,z:isl.z+7,drone:drone,name:"代噴手（操作者）",tab:"spraycheck",use:"站田邊安全距離外操作，Mode 2 左手油門、右手俯仰橫滾，雙證齊全才噴灑",shirt:0x2a9d8f,hat:"helmet",hatColor:0xf2c94c,vest:0xffd166,signal:0x7fe0a8,phase:0.4});
@@ -3745,7 +3747,7 @@ function beamCone(parent,color,opacity){
   for(var i=0;i<3;i++){
    var r=torus(appGroup,2+i*1.9,0.09,0xffd166,gx,2.02,gz,Math.PI/2,0,0.8);
    rings.push(r);}
-  var drone=PROTO.handLaunch(0xffffff);drone.scale.setScalar(0.8);appGroup.add(drone);
+  var drone=PROTO.handLaunch(0xffffff);drone.scale.setScalar(0.96);appGroup.add(drone);
   var lab=addAppLabel("測繪定翼機","網格航拍做正射影像、3D 建模與土方量","H2",[drone]);
   addOperator({island:"H2",x:isl.x-6.5,z:isl.z+18.5,drone:drone,name:"測繪飛手（操作者）",use:"航線外操作測繪定翼機，網格航拍做正射影像與 3D 建模",shirt:0x5b7a99,hatColor:0x22303c,vest:0xffd166,phase:3.3});
   appAnims.push(function(t){
@@ -3782,7 +3784,7 @@ function beamCone(parent,color,opacity){
   });})();
  /* 7 FPV 穿越門框（W6） */
  (function(){var isl=islandById.W6;
-  var drone=PROTO.fpv(0xff5a8a);drone.scale.setScalar(0.85);appGroup.add(drone);
+  var drone=PROTO.fpv(0xff5a8a);drone.scale.setScalar(1.02);appGroup.add(drone);
   var lab=addAppLabel("FPV 競速機","戴眼鏡第一人稱飛行，穿越門框競速","W6",[drone]);
   addOperator({island:"W6",x:isl.x-1,z:isl.z-2,drone:drone,name:"FPV 飛手（操作者）",use:"戴 FPV 眼鏡第一人稱操作穿越機，旁邊要有觀察員看空域",shirt:0xb565a7,hat:"goggles",signal:0xff5a8a,phase:1.8});
   appAnims.push(function(t){
@@ -3795,7 +3797,7 @@ function beamCone(parent,color,opacity){
   });})();
  /* 8 紅雀手擲繞島回傳（H3） */
  (function(){var isl=islandById.H3;
-  var drone=PROTO.handLaunch(0xd9c9a3);drone.scale.setScalar(0.9);appGroup.add(drone);
+  var drone=PROTO.handLaunch(0xd9c9a3);drone.scale.setScalar(1.08);appGroup.add(drone);
   var sig=torus(appGroup,2,0.09,0x5ad2ff,isl.x,6,isl.z,Math.PI/2,0,0.7);
   var lab=addAppLabel("紅雀偵察機","手擲起飛，連級目獲與影像即時回傳","H3",[drone],"military");
   addOperator({island:"H3",x:isl.x-2,z:isl.z-1,drone:drone,name:"軍方飛手（操作者）",tab:"military",use:"手擲起飛後地面操作偵察機，影像即時回傳地面站",shirt:0x5a6a55,hatColor:0x4a5a48,signal:0x9fe8d8,phase:2.4});
@@ -4924,7 +4926,7 @@ var NUMBERS=[
   lab3.pos.set(isl.x+16,9.5,isl.z+20);
  });
  /* 灘岸偵察 */
- var beach=PROTO.handLaunch(0xa8b5a0);beach.scale.setScalar(0.95);appGroup.add(beach);
+ var beach=PROTO.handLaunch(0xa8b5a0);beach.scale.setScalar(1.14);appGroup.add(beach);
  var scan=beamCone(appGroup,0xffd166,0.3);
  var lab4=addAppLabel("灘岸偵察機","手擲定翼目獲標定，灘岸情監偵","H3",[beach],"military");
  appAnims.push(function(t){
@@ -5632,7 +5634,7 @@ $("closeEquip").addEventListener("click",function(){
    drone.position.set(x,8.2+Math.sin(t*1.6)*0.4,z);drone.rotation.y=-a-Math.PI/2;
    lab.pos.set(x,11,z);});})();
  (function(){var isl=islandById.W2;
-  var drone=PROTO.handLaunch(0xe8b64c);drone.scale.setScalar(0.85);appGroup.add(drone);
+  var drone=PROTO.handLaunch(0xe8b64c);drone.scale.setScalar(1.02);appGroup.add(drone);
   var lab=addAppLabel("遙控靶機","供防空炮練習的可回收靶機，drone 名稱由此而來","W2",[drone]);
   addOperator({island:"W2",x:isl.x,z:isl.z+1,drone:drone,name:"靶機操作員",
    use:"地面遙控靶機供防空練習，飛完回收重複使用",
@@ -5803,7 +5805,7 @@ function journeyGo(i){
  journeyIdx=Math.max(0,Math.min(JOURNEY.length-1,i));
  renderJourney();
  var st=JOURNEY[journeyIdx],isl=islandById[st[4]];
- flyTo(new THREE.Vector3(isl.x,3.5,isl.z),Math.max(60,isl.r*3.1),0.94,camTheta,1.5);
+ flyTo(new THREE.Vector3(isl.x,3.5,isl.z),Math.max(72,isl.r*3.1),0.94,camTheta,1.5);
 }
 $("openJourney").addEventListener("click",function(){
  ["search","apps","beginner","skills","scenario","directory","industry","equip"].forEach(function(id){
@@ -6246,9 +6248,9 @@ function makeCuteDrone(bodyColor,bellyColor,capColor){
 
 /* 小幫手本體：在島嶼間巡飛 */
 var helper3D=makeCuteDrone(0x2a9d8f,0xfff6e3,null);
-helper3D.scale.setScalar(1.6);
+helper3D.scale.setScalar(1.9);
 var helperHome=islandById.H2;
-helper3D.position.set(helperHome.x+10,18,helperHome.z+8);
+helper3D.position.set(helperHome.x+12,21,helperHome.z+10);
 scene.add(helper3D);
 var helperPatrol=["H2","W4","H4","H5","H6","H1","W1","W3","W6","H3","W5","W2"];
 var helperPatrolIdx=0,helperWaitUntil=0,helperYaw=0,helperVel=new THREE.Vector3();
@@ -6277,7 +6279,7 @@ function updateHelperDrone(dt){
   /* 帶路：飛到目標島上空繞圈等你 */
   var gi=islandById[helperGuideIsland];
   var ga=elapsed*0.55;
-  _hTarget.set(gi.x+Math.cos(ga)*gi.r*0.52,15.5,gi.z+Math.sin(ga)*gi.r*0.52);
+  _hTarget.set(gi.x+Math.cos(ga)*gi.r*0.52,18.5,gi.z+Math.sin(ga)*gi.r*0.52);
   _hDir.copy(_hTarget).sub(helper3D.position);
   var gd=_hDir.length();
   if(gd>0.1)helper3D.position.addScaledVector(_hDir.normalize(),Math.min(gd,dt*33*speedMul));
@@ -6293,7 +6295,7 @@ function updateHelperDrone(dt){
  }else{
   /* 平時巡飛：依序飛各島，到了懸停看一下再走 */
   var isl=islandById[helperPatrol[helperPatrolIdx%helperPatrol.length]];
-  _hTarget.set(isl.x+isl.r*0.35,17.5,isl.z+isl.r*0.3);
+  _hTarget.set(isl.x+isl.r*0.35,21,isl.z+isl.r*0.3);
   _hDir.copy(_hTarget).sub(helper3D.position);
   var dist=_hDir.length();
   if(dist<3.2){
@@ -6332,7 +6334,7 @@ ISLANDS.forEach(function(d){
  var a=PAD_ANGLE[isl.id]||1.3;
  var px=isHome?isl.x:isl.x+Math.cos(a)*isl.r*0.58;
  var pz=isHome?isl.z:isl.z+Math.sin(a)*isl.r*0.58;
- var pr=isHome?4.7:3.35,topY=2.44;
+ var pr=isHome?5.6:4,topY=2.44;
  var grp=new THREE.Group();grp.position.set(px,0,pz);scene.add(grp);
  var disc=cyl(grp,pr,pr*1.04,0.24,0x1d4a56,0,topY-0.12,0,0,0,36);
  disc.castShadow=false;
@@ -6349,23 +6351,23 @@ ISLANDS.forEach(function(d){
  /* 打卡光柱（遠遠看得到停機坪） */
  var beamMat=new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.13,
   depthWrite:false,side:THREE.DoubleSide});
- var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.9,15,14,1,true),beamMat);
- beam.position.y=topY+7.5;beam.frustumCulled=false;grp.add(beam);
+ var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.65,1.05,18,14,1,true),beamMat);
+ beam.position.y=topY+9;beam.frustumCulled=false;grp.add(beam);
  var pad={id:isl.id,island:isl,x:px,z:pz,y:topY,r:pr,ringMat:ringMat,beamMat:beamMat,grp:grp};
  pads[isl.id]=pad;padList.push(pad);
 });
 var homePad=pads.H6;
 var playerDrone=makeCuteDrone(0xff8a5c,0xfff6e3,0xff5a8a);
-playerDrone.scale.setScalar(1.38);
+playerDrone.scale.setScalar(1.65);
 scene.add(playerDrone);
-var DRONE_CLEAR=1.62; /* 機身中心到腳底的距離 */
-var guideRing=new THREE.Mesh(new THREE.TorusGeometry(2.1,0.12,8,40),
+var DRONE_CLEAR=1.94; /* 機身中心到腳底的距離 */
+var guideRing=new THREE.Mesh(new THREE.TorusGeometry(2.5,0.14,8,40),
  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,depthTest:false}));
 guideRing.rotation.x=Math.PI/2;guideRing.renderOrder=6;guideRing.visible=false;scene.add(guideRing);
 /* 飛行教練站在停機坪旁陪練 */
 var coachFig=makeOperatorFigure({shirt:0xff5a8a,hat:"helmet",hatColor:0xffd166,vest:0xffd166});
 coachFig.position.set(homePad.x+8.2,2.2,homePad.z+5.4);
-coachFig.scale.setScalar(1.32);scene.add(coachFig);
+coachFig.scale.setScalar(1.58);scene.add(coachFig);
 addAppLabel("飛行教練（操作者）","站在安全距離外陪你練美國手 Mode 2：左桿油門升降＋偏航、右桿俯仰＋橫滾，飛各島停機坪打卡","H6",[coachFig])
  .pos.set(homePad.x+8.2,6.6,homePad.z+5.4);
 
@@ -6436,7 +6438,7 @@ function startRTH(reason){
  if(flight.auto&&flight.auto.mode==="rth")return;
  flight.state="flying";
  var distHome0=Math.hypot(homePad.x-flight.pos.x,homePad.z-flight.pos.z);
- flight.auto={mode:"rth",phase:distHome0<2.4?"descend":(flight.pos.y<24?"climb":"cruise")};
+ flight.auto={mode:"rth",phase:distHome0<2.4?"descend":(flight.pos.y<29?"climb":"cruise")};
  setHelperMood("wow");
  showFlightToast(reason||"自動返航：小幫手在前面帶路",3800);
  syncFlightBtn();
@@ -6444,7 +6446,7 @@ function startRTH(reason){
 function flightTakeoff(){
  if(flight.state!=="landed")return;
  flight.state="flying";
- flight.auto={mode:"takeoff",targetY:flight.pos.y+9};
+ flight.auto={mode:"takeoff",targetY:flight.pos.y+11};
  if(flight.landedIsland==="H6")collectBadge("H6",true);
  showFlightToast("起飛！美國手 Mode 2：左桿油門＋偏航、右桿俯仰＋橫滾",4200);
  setHelperMood("happy");
@@ -6523,8 +6525,8 @@ function startFlight(){
  resetFlightInputs();
  parkPlayerDrone();
  var fwdX=Math.sin(flight.yaw),fwdZ=Math.cos(flight.yaw);
- camera.position.set(flight.pos.x-fwdX*36,flight.pos.y+15,flight.pos.z-fwdZ*36);
- camLook.set(flight.pos.x+fwdX*12,flight.pos.y+0.5,flight.pos.z+fwdZ*12);
+ camera.position.set(flight.pos.x-fwdX*42,flight.pos.y+17,flight.pos.z-fwdZ*42);
+ camLook.set(flight.pos.x+fwdX*14,flight.pos.y+0.5,flight.pos.z+fwdZ*14);
  camera.lookAt(camLook);
  syncFlightBtn();renderBadgeDots();
  helper3D.position.set(flight.pos.x+6.8,flight.pos.y+3.1,flight.pos.z-1.5);
@@ -6537,7 +6539,7 @@ function exitFlight(){
  parkPlayerDrone();guideRing.visible=false;
  routeDots.forEach(function(d){d.visible=false;});
  resetFlightInputs();
- flyTo(new THREE.Vector3(4,2,18),viewW()/viewH()<0.8?420:282,0.99,0.06,1.5);
+ flyTo(new THREE.Vector3(4,2,18),viewW()/viewH()<0.8?505:340,0.99,0.06,1.5);
  setHelperMood("happy");
 }
 $("openFlight").addEventListener("click",startFlight);
@@ -6642,10 +6644,12 @@ function updateRouteDots(){
 }
 
 function updateFlight(dt){
- /* 操作只用手機觸控虛擬雙搖桿與電腦鍵盤（美國手 Mode 2）
-    垂直軸上推為正：左桿上推／↑ 上升、下推／↓ 下降；右桿上推／W 前進（朝機頭）、下推／S 後退
-    水平軸依實飛回報反轉：左桿左推／← 左轉、右推／→ 右轉；右桿左推／A 左平移、右推／D 右平移
-    （yawIn／rollIn 為「推桿方向」：負=左、正=右；下方偏航與右向量已反號配合，強制橫向經 evX/evY 換算後一致） */
+ /* 操作只用手機觸控虛擬雙搖桿與電腦鍵盤（美國手 Mode 2），以畫面實際移動為準：
+    左桿上推／↑ 上升、下推／↓ 下降、左推／← 機頭左轉、右推／→ 機頭右轉；
+    右桿上推／W 朝機頭前進、下推／S 後退、左推／A 左平移、右推／D 右平移。
+    機頭是模型 +Z（眼睛面），世界前向量=(sin yaw, cos yaw)，鏡頭在機尾後方看向機頭，
+    所以畫面右方=模型右方=(-cos yaw, sin yaw)；yaw 變小機頭才向畫面右轉、yaw 變大向左轉。
+    強制橫向經 evX/evY 換算回邏輯座標，推桿方向與畫面一致。 */
  var throttle=Math.max(-1,Math.min(1,stickL.y+(flightKeys.ArrowUp?1:0)-(flightKeys.ArrowDown?1:0)));
  var yawIn=Math.max(-1,Math.min(1,stickL.x+(flightKeys.ArrowRight?1:0)-(flightKeys.ArrowLeft?1:0)));
  var pitchIn=Math.max(-1,Math.min(1,stickR.y+(flightKeys.KeyW?1:0)-(flightKeys.KeyS?1:0)));
@@ -6679,16 +6683,16 @@ function updateFlight(dt){
    if(au.phase==="climb"){
     flight.vel.x*=Math.exp(-2*dt);flight.vel.z*=Math.exp(-2*dt);
     flight.vel.y+=(10-flight.vel.y)*Math.min(1,dt*3);
-    if(flight.pos.y>=25)au.phase="cruise";
+    if(flight.pos.y>=30)au.phase="cruise";
    }else if(au.phase==="cruise"){
     var targetYaw=Math.atan2(dx,dz);
     var yd=((targetYaw-flight.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
     flight.yaw+=yd*Math.min(1,dt*2.2);
-    var cruiseSp=Math.min(32,8+distHome*0.5);
+    var cruiseSp=Math.min(38,9+distHome*0.5);
     var tvx=distHome>0.1?dx/distHome*cruiseSp:0,tvz=distHome>0.1?dz/distHome*cruiseSp:0;
     flight.vel.x+=(tvx-flight.vel.x)*Math.min(1,dt*1.8);
     flight.vel.z+=(tvz-flight.vel.z)*Math.min(1,dt*1.8);
-    flight.vel.y+=((26-flight.pos.y)*0.6-flight.vel.y)*Math.min(1,dt*2.4);
+    flight.vel.y+=((31-flight.pos.y)*0.6-flight.vel.y)*Math.min(1,dt*2.4);
     if(distHome<2.4)au.phase="descend";
    }else{
     flight.vel.x+=((homePad.x-flight.pos.x)*0.9-flight.vel.x)*Math.min(1,dt*2.4);
@@ -6698,34 +6702,34 @@ function updateFlight(dt){
   }
  }else{
   /* 手動飛行：柔和加速、放開搖桿自動煞車懸停
-     水平軸反轉（實飛回報左右相反）：偏航改加號、右向量反號，
-     左桿左推機頭向左、右推向右；右桿左推左平移、右推右平移 */
-  flight.yaw+=yawIn*1.65*dt;
+     美國手 Mode 2 水平軸：左桿右推（yawIn>0）機頭向畫面右轉，故 yaw 遞減；
+     右桿右推（rollIn>0）沿畫面右向量 (-cos yaw, sin yaw) 右平移，左推反之 */
+  flight.yaw-=yawIn*1.65*dt;
   var fwdX=Math.sin(flight.yaw),fwdZ=Math.cos(flight.yaw);
-  var rightX=Math.cos(flight.yaw),rightZ=-Math.sin(flight.yaw);
-  flight.vel.x+=(fwdX*pitchIn+rightX*rollIn)*34*dt;
-  flight.vel.z+=(fwdZ*pitchIn+rightZ*rollIn)*34*dt;
+  var rightX=-Math.cos(flight.yaw),rightZ=Math.sin(flight.yaw);
+  flight.vel.x+=(fwdX*pitchIn+rightX*rollIn)*40*dt;
+  flight.vel.z+=(fwdZ*pitchIn+rightZ*rollIn)*40*dt;
   var damp=Math.exp(-(Math.abs(pitchIn)+Math.abs(rollIn)>0.05?0.55:1.7)*dt);
   flight.vel.x*=damp;flight.vel.z*=damp;
   var hs=Math.hypot(flight.vel.x,flight.vel.z);
-  if(hs>34){flight.vel.x*=34/hs;flight.vel.z*=34/hs;}
-  flight.vel.y+=(throttle*11.5-flight.vel.y)*Math.min(1,dt*3.2);
+  if(hs>40){flight.vel.x*=40/hs;flight.vel.z*=40/hs;}
+  flight.vel.y+=(throttle*13-flight.vel.y)*Math.min(1,dt*3.2);
   var g0=groundInfo(flight.pos.x,flight.pos.z);
   if(g0.island&&flight.pos.y-(g0.y+DRONE_CLEAR)<7&&flight.vel.y<-4.8)flight.vel.y=-4.8;
-  /* 機身傾斜：俯仰前進機頭下壓；橫滾傾斜跟著反轉後的平移方向（右推右移、機身向右傾） */
+  /* 機身傾斜：前進機頭下壓、後退抬頭；右平移機身向右傾、左平移向左傾（模型右方為 -X） */
   inner.rotation.x+=(pitchIn*0.3-inner.rotation.x)*Math.min(1,dt*5);
-  inner.rotation.z+=(-rollIn*0.3-inner.rotation.z)*Math.min(1,dt*5);
+  inner.rotation.z+=(rollIn*0.3-inner.rotation.z)*Math.min(1,dt*5);
  }
  if(flight.state==="flying"){
   flight.pos.addScaledVector(flight.vel,dt);
-  if(flight.pos.y>64){
-   flight.pos.y=64;if(flight.vel.y>0)flight.vel.y=0;
+  if(flight.pos.y>74){
+   flight.pos.y=74;if(flight.vel.y>0)flight.vel.y=0;
    if(!flight.ceilingWarned){flight.ceilingWarned=true;
     showFlightToast("到上限了：法規飛行高度 400 呎（約 120 公尺）",3600);}
   }
   var bd=Math.hypot(flight.pos.x,flight.pos.z-18);
-  if(bd>272){
-   var push=(bd-272)/bd;
+  if(bd>330){
+   var push=(bd-330)/bd;
    flight.pos.x-=flight.pos.x*push;flight.pos.z-=(flight.pos.z-18)*push;
    if(!flight.boundaryWarned){flight.boundaryWarned=true;
     showFlightToast("飛太遠了，先回群島上空，視距內才安全",3600);}
@@ -6782,9 +6786,9 @@ function updateFlight(dt){
  }
  /* 追尾鏡頭 */
  var cfX=Math.sin(flight.yaw),cfZ=Math.cos(flight.yaw);
- _hTarget.set(flight.pos.x-cfX*36,flight.pos.y+15,flight.pos.z-cfZ*36);
+ _hTarget.set(flight.pos.x-cfX*42,flight.pos.y+17,flight.pos.z-cfZ*42);
  camera.position.lerp(_hTarget,Math.min(1,dt*3.4));
- _hDir.set(flight.pos.x+cfX*12,flight.pos.y+0.5,flight.pos.z+cfZ*12);
+ _hDir.set(flight.pos.x+cfX*14,flight.pos.y+0.5,flight.pos.z+cfZ*14);
  camLook.lerp(_hDir,Math.min(1,dt*4.2));
  camera.lookAt(camLook);
  /* HUD：高度、速度、最近的島 */
@@ -6858,7 +6862,7 @@ ISLANDS.forEach(function(d,idx){
  /* 行人 ×2：沿環島人行道散步 */
  for(var w=0;w<2;w++){
   var walker=simplePerson(PEOPLE_COLORS[(idx+w*3)%8],0x3a4652,PEOPLE_COLORS[(idx+w+2)%8]);
-  walker.scale.setScalar(1.18);scene.add(walker);
+  walker.scale.setScalar(1.42);scene.add(walker);
   ambientPeople.push({obj:walker,island:isl,kind:"walk",radius:isl.r*0.905,y:2.02,
    angle:rnd()*Math.PI*2,speed:(0.055+rnd()*0.03)*(w?1:-1),phase:rnd()*9});
  }
@@ -6880,14 +6884,14 @@ ISLANDS.forEach(function(d,idx){
  rider.userData.arms.forEach(function(a){a.rotation.x=-1.15;});
  bike.add(rider);
  bike.traverse(function(o){if(o.isMesh)o.castShadow=false;});
- bike.scale.setScalar(1.25);scene.add(bike);
+ bike.scale.setScalar(1.5);scene.add(bike);
  ambientPeople.push({obj:bike,island:isl,kind:"bike",radius:isl.r*0.79,y:2.12,
   angle:rnd()*Math.PI*2,speed:(0.11+rnd()*0.04)*(idx%2?1:-1),phase:rnd()*9,rider:rider});
  /* 特別行人：遛狗或拍照遊客（各島輪替） */
  if(idx%2===0){
   var dogWalker=new THREE.Group();
   var person=simplePerson(PEOPLE_COLORS[(idx+6)%8],0x6b4a35,0xffffff);
-  person.scale.setScalar(1.18);dogWalker.add(person);
+  person.scale.setScalar(1.42);dogWalker.add(person);
   var dog=new THREE.Group();dog.position.set(0.95,0,0.75);dogWalker.add(dog);
   sph(dog,0.34,0xd9a05b,0,0.42,0,1.35,0.85,0.8);
   sph(dog,0.24,0xd9a05b,0.48,0.62,0);
@@ -6907,7 +6911,7 @@ ISLANDS.forEach(function(d,idx){
  }else{
   var photo=new THREE.Group();
   var pPerson=simplePerson(PEOPLE_COLORS[(idx+3)%8],0x2b4c9b,0xf28c5a);
-  pPerson.scale.setScalar(1.18);photo.add(pPerson);
+  pPerson.scale.setScalar(1.42);photo.add(pPerson);
   pPerson.userData.arms.forEach(function(a){a.rotation.x=-1.5;});
   box(photo,0.52,0.34,0.3,0x22303c,0,2.06,0.52);
   cyl(photo,0.13,0.15,0.24,0x44555e,0,2.06,0.78,Math.PI/2,0,14);
@@ -7182,7 +7186,7 @@ function animate(){
    if(car.t<0.06){car.t=0.06;car.dir=1;}
    var cdx=car.b.x-car.a.x,cdz=car.b.z-car.a.z,clen=Math.hypot(cdx,cdz);
    var vx=cdx/clen*car.dir,vz=cdz/clen*car.dir;
-   var laneOff=car.type==="scooter"?1.95:1.35;
+   var laneOff=car.type==="scooter"?2.35:1.65;
    if(car.laneX==null){car.laneX=-vz*laneOff;car.laneZ=vx*laneOff;}
    car.laneX+=(-vz*laneOff-car.laneX)*Math.min(1,dt*1.7);
    car.laneZ+=(vx*laneOff-car.laneZ)*Math.min(1,dt*1.7);
@@ -7287,8 +7291,8 @@ function applyViewportSize(force){
  if(lastLandscape!==null&&landscape!==lastLandscape){
   resetFlightInputs(); /* 旋轉時放開搖桿，避免卡桿續飛 */
   if(!flightActive&&!flyAnim){
-   if(landscape&&camRadius>400)camRadius=282;
-   else if(!landscape&&w/h<0.8&&camRadius>260&&camRadius<300)camRadius=420;
+   if(landscape&&camRadius>480)camRadius=340;
+   else if(!landscape&&w/h<0.8&&camRadius>310&&camRadius<365)camRadius=505;
   }
  }
  lastLandscape=landscape;
