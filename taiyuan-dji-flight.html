@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>DJI 飛行｜台元科技園區</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -397,8 +397,8 @@ body:has(#modeHelp:not([hidden])) .navbar,body:has(#modeHelp:not([hidden])) .fsi
 }
 
 /* ===== 手機介面縮小＋全畫面操作：只修介面大小與全螢幕，其它不動 ===== */
-/* 真全螢幕／頁內全畫面時不再扣底部保留高度，畫面真正填滿 */
-html:fullscreen body,body.pseudo-full{--bottom-padding:0px}
+/* 真全螢幕時不再扣底部保留高度；頁內全畫面保留底部安全距離，搖桿不被系統列蓋住 */
+html:fullscreen body{--bottom-padding:0px}
 .fig.fly:fullscreen,.fig.fly:-webkit-full-screen{width:100%!important;height:100%!important;min-height:0;border-radius:0;border:0}
 html:fullscreen .fig.fly,html:-webkit-full-screen .fig.fly{height:100dvh!important}
 /* iPhone Safari 等不支援元素全螢幕時，頁內全畫面填滿整個視窗（含搜尋列） */
@@ -572,6 +572,47 @@ body.flymode .sug{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(
   .fspeed button{min-width:38px}
 }
 
+/* ===== 手機全畫面尺寸修正：只修行動裝置畫面填滿，其它不動 ===== */
+/* --app-w/--app-h 由 JS 用 visualViewport 量實際可見範圍（工具列顯示/隱藏、旋轉、鍵盤都即時更新），
+   不再只靠 100dvh，避免手機上畫面沒填滿或底部被裁掉。場景填滿整個可見範圍，
+   搖桿/搜尋/速度膠囊仍用 --bottom-padding 與安全區避開系統列。 */
+:root{--app-w:100dvw;--app-h:100dvh}
+@media (pointer:coarse),(max-width:900px){
+  html,body{height:100%}
+  body.flymode{height:var(--app-h);overflow:hidden;overscroll-behavior:none}
+  body.flymode main,body.flymode .mapcol{height:100%}
+  .fig.fly{width:var(--app-w);height:var(--app-h);min-height:0}
+  html:fullscreen .fig.fly,html:-webkit-full-screen .fig.fly{width:var(--app-w)!important;height:var(--app-h)!important}
+  body.pseudo-full .fig.fly{position:fixed;inset:0;width:var(--app-w);height:var(--app-h)!important;z-index:60}
+  /* 頁內全畫面時搜尋列改 fixed 定位，否則定位基準塌陷會跑出畫面外 */
+  body.pseudo-full .navbar{position:fixed;z-index:70}
+}
+
+/* ===== 右上小地圖放大選棟：點小地圖放大，選棟設目的地後飛往／步行前往，選完自動縮回 =====
+   修正：#mbCv 必須取消 .fig canvas 的 position:absolute;inset:0，否則畫布鋪滿全畫面
+   蓋住「✕ 縮回」與「飛往此棟／步行前往」按鈕，點了沒反應、無法縮小也選不了目的地。 */
+#fMini{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#miniBig{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,10,14,.55);pointer-events:auto;
+  padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#miniBig[hidden]{display:none}
+.mbCard{width:min(calc(var(--app-w,100dvw) - 16px),560px,calc((min(var(--app-h,100dvh),100dvh) - 190px)*1.1333));
+  max-height:calc(min(var(--app-h,100dvh),100dvh) - 16px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow:auto;background:rgba(10,16,22,.94);border:1px solid rgba(255,255,255,.22);border-radius:16px;
+  padding:10px;color:#eef4f8;box-shadow:0 18px 48px #000a}
+.mbHead{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:1}
+.mbHead b{font-size:15px;white-space:nowrap}
+#mbSel{flex:1;min-width:0;font-size:13px;color:#b9c9d4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbClose{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.1);color:#fff;font-weight:700;white-space:nowrap}
+#mbCv{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:680/600;border-radius:12px;
+  background:#24402e;touch-action:manipulation;cursor:pointer;pointer-events:auto}
+.mbBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;position:relative;z-index:1}
+.mbBtns button,#mbClose{pointer-events:auto;touch-action:manipulation}
+.mbBtns button{min-height:48px;border-radius:12px;border:0;font-size:16px;font-weight:700;color:#fff;background:#1a73e8}
+#mbWalk{background:#1e8e3e}
+.mbBtns button:disabled,#mbWalk:disabled{background:rgba(255,255,255,.16);color:#9fb4c2}
+
 </style>
 </head>
 <body class="flymode">
@@ -640,7 +681,14 @@ body.flymode .sug{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(
         <button id="fMore" aria-expanded="false" aria-label="更多功能">更多</button>
       </div>
     </div>
-    <div class="fside"><canvas id="fMini" width="344" height="304" aria-label="園區小地圖：建物、目的地與無人機位置"></canvas><div class="finfo" id="fInfo" hidden></div></div>
+    <div class="fside"><canvas id="fMini" width="344" height="304" tabindex="0" role="button" aria-label="園區小地圖：點選放大，選棟別飛往或步行前往"></canvas><div class="finfo" id="fInfo" hidden></div></div>
+    <div id="miniBig" hidden role="dialog" aria-label="放大地圖選棟別">
+      <div class="mbCard">
+        <div class="mbHead"><b>點選棟別</b><span id="mbSel">點地圖上的棟別</span><button id="mbClose" aria-label="關閉放大地圖">✕ 縮回</button></div>
+        <canvas id="mbCv" width="1020" height="900" aria-label="放大園區地圖，點選棟別"></canvas>
+        <div class="mbBtns"><button id="mbFly" disabled>飛往此棟</button><button id="mbWalk" disabled>步行前往</button></div>
+      </div>
+    </div>
     <div class="fwarn" id="fWarn" hidden></div>
     <div class="fspeed" id="fSpeed" role="group" aria-label="無人機速度：慢、中、快"><span>速度</span><button data-spd="0" aria-label="速度慢">慢</button><button data-spd="1" class="on" aria-label="速度中">中</button><button data-spd="2" aria-label="速度快">快</button></div>
     <div class="stick" id="stickL" aria-label="左搖桿（美國手）：上下油門升降，左右偏航轉向"><span class="slab"><b>左桿</b> <span>↑↓升降 ←→轉向</span></span><span class="knob"></span></div>
@@ -1886,9 +1934,23 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
   $('fExit').addEventListener('click',()=>{if(!$('modeHelp').hidden&&document.querySelector('.fhud').classList.contains('open'))$('fMore').click()});
   // 全畫面：對整個頁面（documentElement）進全螢幕，搜尋列與 HUD 都在畫面內一起操作；
   // iPhone Safari／沙盒環境不支援原生全螢幕時，改頁內全畫面填滿視窗，功能照常。
+  // 手機畫面尺寸：以 visualViewport 實際可見寬高設定 --app-w/--app-h，
+  // 工具列收放、旋轉、鍵盤開關時即時跟著變，場景永遠填滿可見範圍。
+  const syncAppSize=()=>{const vv=window.visualViewport;
+    const w=Math.round(vv?vv.width:window.innerWidth),h=Math.round(vv?vv.height:window.innerHeight);
+    if(w>0&&h>0){const r=document.documentElement.style;
+      r.setProperty('--app-w',w+'px');r.setProperty('--app-h',h+'px')}};
+  syncAppSize();
+  addEventListener('resize',syncAppSize);
+  addEventListener('orientationchange',()=>{syncAppSize();setTimeout(syncAppSize,120);setTimeout(syncAppSize,350)});
+  if(window.visualViewport){visualViewport.addEventListener('resize',syncAppSize);
+    visualViewport.addEventListener('scroll',syncAppSize)}
   const fullBtn=$('fFull');
-  const syncFull=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains('pseudo-full');
-    fullBtn.textContent=on?'⛶ 離開':'⛶ 全螢幕';setTimeout(resize,60)};
+  const syncFull=()=>{const native=!!(document.fullscreenElement||document.webkitFullscreenElement);
+    const on=native||document.body.classList.contains('pseudo-full');
+    fullBtn.textContent=on?'⛶ 離開':'⛶ 全螢幕';
+    // 手機進出全螢幕時工具列動畫需要時間，分段重算尺寸與渲染範圍
+    syncAppSize();[60,180,400].forEach(ms=>setTimeout(()=>{syncAppSize();resize()},ms))};
   const pseudoFull=on=>{document.body.classList.toggle('pseudo-full',on);if(on)window.scrollTo({top:0});syncFull()};
   fullBtn.onclick=()=>{
     if(document.fullscreenElement||document.webkitFullscreenElement){
@@ -2025,7 +2087,62 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     const dx=(pp.x/K+340)*sx,dy=(pp.z/K+300)*sy;
     c.save();c.translate(dx,dy);c.rotate(pyaw);c.fillStyle=FL.walk?'#1e8e3e':'#ff7a00';c.strokeStyle='#fff';c.lineWidth=2;
     c.beginPath();c.moveTo(0,-11);c.lineTo(7,8);c.lineTo(0,4);c.lineTo(-7,8);c.closePath();c.fill();c.stroke();c.restore();
-    c.fillStyle='#d7e4ec';c.font='12px "Noto Sans TC",sans-serif';c.textAlign='left';c.fillText('N↑',6,16)}
+    c.fillStyle='#d7e4ec';c.font='12px "Noto Sans TC",sans-serif';c.textAlign='left';c.fillText('N↑',6,16);
+    if(!$('miniBig').hidden)drawMiniBig()}
+  /* ---------- 右上小地圖放大選棟：點小地圖放大，選棟後直接飛往或步行前往，選完自動縮回 ---------- */
+  let mbSelB=null;
+  function drawMiniBig(){const cv=$('mbCv');if(!cv||$('miniBig').hidden)return;
+    const c=cv.getContext('2d'),W2=cv.width,H2=cv.height,sx=W2/MW,sy=H2/MH;
+    c.clearRect(0,0,W2,H2);
+    c.fillStyle='#24402e';c.beginPath();SITE.forEach(([x,y],i)=>i?c.lineTo(x*sx,y*sy):c.moveTo(x*sx,y*sy));c.closePath();c.fill();
+    const db=destBld();
+    if(PLANR){c.strokeStyle='#c77dff';c.lineWidth=5;c.beginPath();
+      PLANR.pts.forEach(([x,y],i)=>i?c.lineTo(x*sx,y*sy):c.moveTo(x*sx,y*sy));c.stroke()}
+    B.forEach(b=>{c.fillStyle=mbSelB&&mbSelB.id===b.id?'#ff7a00':db&&db.id===b.id?'#d7262e':b.k==='b'?'#5b8ff0':'#e07070';
+      c.fillRect(b.x*sx,b.y*sy,Math.max(6,b.w*sx),Math.max(6,b.h*sy))});
+    if(mbSelB){c.strokeStyle='#fff';c.lineWidth=5;
+      c.strokeRect(mbSelB.x*sx-3,mbSelB.y*sy-3,mbSelB.w*sx+6,mbSelB.h*sy+6)}
+    c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+    B.forEach(b=>{c.font='700 '+(b.k==='b'?30:24)+'px "Noto Sans TC",sans-serif';
+      c.fillText(b.k==='b'?b.id:b.id.replace('會館','').replace('營運中心',''),(b.x+b.w/2)*sx,(b.y+b.h/2)*sy)});
+    if(FL.walk){c.fillStyle='#1e8e3e';c.strokeStyle='#fff';c.lineWidth=3;
+      c.beginPath();c.arc((FL.startX/K+340)*sx,(FL.startZ/K+300)*sy,13,0,7);c.fill();c.stroke();
+      c.fillStyle='#fff';c.font='700 18px "Noto Sans TC",sans-serif';
+      c.fillText('起',(FL.startX/K+340)*sx,(FL.startZ/K+300)*sy+1)}
+    c.fillStyle='#fff';c.font='700 26px "Noto Sans TC",sans-serif';
+    c.fillText('H',HOME[0]*sx,HOME[1]*sy);
+    const pp=FL.walk?FL.walkPos:FL.pos,pyaw=FL.walk?FL.walkYaw:FL.yaw;
+    c.save();c.translate((pp.x/K+340)*sx,(pp.z/K+300)*sy);c.rotate(pyaw);
+    c.fillStyle=FL.walk?'#1e8e3e':'#ff7a00';c.strokeStyle='#fff';c.lineWidth=3;
+    c.beginPath();c.moveTo(0,-19);c.lineTo(12,14);c.lineTo(0,7);c.lineTo(-12,14);c.closePath();c.fill();c.stroke();c.restore();
+    c.fillStyle='#d7e4ec';c.font='20px "Noto Sans TC",sans-serif';c.textAlign='left';c.fillText('N↑',10,22)}
+  // 放大層移到 body 最上層：原本在 #flyUI（z-index:8）裡，搜尋列（z-index:20／70）
+  // 會蓋住卡片下方按鈕；移到 body 後 z-index:80 才真的在最上面，縮回與目的地按鈕都點得到
+  document.body.appendChild($('miniBig'));
+  // 選棟即設為目的地：同步終點、紅色光柱與路線，和資訊卡「設為終點」同一套
+  function mbDest(b){if(!b)return;FL.infoHideId=null;$('nTo').value='b:'+b.id;
+    $('nTo').dataset.prev=$('nTo').value;hasDest=true;focus=b;FL.pinB=b;
+    replan();gmSync();navUI();if(PLANR)showRoute();refresh(true);FL.infoKey=''}
+  function mbPaint(){const b=mbSelB;
+    $('mbSel').textContent=b?'目的地：'+(b.hall?b.hall.name:bLabel(b))+' · '+bAddrFull(b):'點地圖上的棟別設為目的地，再選飛往或步行前往';
+    $('mbFly').disabled=!b;$('mbWalk').disabled=!b;drawMiniBig()}
+  function openMini(){mbSelB=FL.pinB||focus||destBld();$('miniBig').hidden=false;mbPaint()}
+  function closeMini(){$('miniBig').hidden=true}
+  $('fMini').addEventListener('click',openMini);
+  $('fMini').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMini()}});
+  $('mbClose').onclick=closeMini;
+  $('miniBig').addEventListener('click',e=>{if(e.target===$('miniBig'))closeMini()});
+  document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('miniBig').hidden)closeMini()});
+  $('mbCv').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();
+    const mx=(e.clientX-r.left)/r.width*MW,my=(e.clientY-r.top)/r.height*MH;
+    let b=B.find(x=>mx>=x.x&&mx<=x.x+x.w&&my>=x.y&&my<=x.y+x.h);
+    if(!b){let bd=1e9;B.forEach(x=>{const d=Math.hypot(mx-(x.x+x.w/2),my-(x.y+x.h/2));
+      if(d<bd){bd=d;b=x}});if(bd>34)b=null}
+    if(!b)return;mbSelB=b;mbDest(b);mbPaint();drawMini()});
+  $('mbFly').onclick=()=>{const b=mbSelB;if(!b)return;mbDest(b);closeMini();
+    if(FL.walk)setWalk(false);gotoBld(b)};
+  $('mbWalk').onclick=()=>{const b=mbSelB;if(!b)return;mbDest(b);closeMini();
+    if(!FL.walk)setWalk(true);gotoBld(b)};
   function updateHud(now){
     if(FL.walk){const spd=Math.hypot(FL.walkVel.x,FL.walkVel.z),db=destBld();
       $('fAlt').textContent=db?Math.round(Math.hypot(FL.walkPos.x-BLD[db.id].cx,FL.walkPos.z-BLD[db.id].cz)):'—';
