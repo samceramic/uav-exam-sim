@@ -443,6 +443,32 @@
       .nofly-banner[hidden] { display: none !important; }
       .nofly-banner a { color: #ffe1de; }
       @media (max-width: 700px) { .nofly-banner { max-width: calc(100% - 96px); font-size: .64rem; } }
+      /* 高度與電量：右上角直式小面板，排在全螢幕鈕與視角鈕下方（JS 依視角列高度微調 top，展開時自動下移不重疊） */
+      .alt-batt-panel {
+        position: absolute; z-index: 6; pointer-events: none;
+        top: calc(94px + env(safe-area-inset-top, 0px));
+        right: calc(8px + env(safe-area-inset-right, 0px));
+        min-width: 154px; padding: 7px 10px 8px;
+        background: rgba(13, 24, 36, .72); color: #eef4f8;
+        border: 1px solid rgba(255,255,255,.28); border-radius: 12px;
+        backdrop-filter: blur(5px); font-variant-numeric: tabular-nums;
+      }
+      .alt-batt-panel[hidden] { display: none !important; }
+      .alt-batt-panel .ab-batt, .alt-batt-panel .ab-alt {
+        display: flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap;
+      }
+      .alt-batt-panel .ab-lbl { color: #9db8cc; font-size: .7rem; }
+      .alt-batt-panel .ab-batt { font-size: .82rem; }
+      .alt-batt-panel .ab-batt b { color: #fff; }
+      .alt-batt-panel .ab-batt b.warn-b { color: #ffb020; }
+      .alt-batt-panel .ab-batt b.bad-b { color: #ff6b5e; }
+      .alt-batt-panel .batt-bar { width: 40px; height: 11px; margin-right: 0; }
+      .alt-batt-panel .ab-alt { margin-top: 2px; }
+      .alt-batt-panel .ab-alt b { color: #fff; font-size: 1.4rem; line-height: 1.15; font-weight: 800; }
+      @media (max-width: 700px) {
+        .alt-batt-panel { min-width: 142px; padding: 6px 9px 7px; }
+        .alt-batt-panel .ab-alt b { font-size: 1.25rem; }
+      }
       .flight-hud.collapsed .hud-detail, .flight-hud.collapsed .hud-sub { display: none; }
       .flight-cam-bar button.rth-on { background: #d92c1e; border-color: #d92c1e; color: #fff; font-weight: 800; }
       @media (max-width: 900px) {
@@ -501,8 +527,9 @@
       }
       .rotate-hint {
         display: none; position: absolute; z-index: 12; pointer-events: none;
-        top: calc(112px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
-        max-width: calc(100% - 24px); white-space: nowrap;
+        top: calc(112px + env(safe-area-inset-top, 0px));
+        left: calc(8px + env(safe-area-inset-left, 0px));
+        max-width: calc(100% - 176px); text-align: center;
         background: rgba(13,24,36,.78); color: #fff; border: 1px solid rgba(255,255,255,.35);
         border-radius: 999px; padding: 5px 13px; font-size: .8rem; font-weight: 700;
         backdrop-filter: blur(4px);
@@ -610,7 +637,7 @@
       .more-group .more-lbl { flex-basis: 100%; font-size: .78rem; font-weight: 800; color: var(--muted); }
       .more-panel .sim-bar { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
       .stage-badge { max-width: calc(100% - 216px); }
-      .flight-cam-bar.collapsed button:not(#camBarToggle):not(#exitFlightBtn) { display: none; }
+      .flight-cam-bar.collapsed button:not(#camBarToggle) { display: none; }
       @media (max-width: 700px) {
         .toolbar.simple-toolbar { gap: 6px; padding: 8px 8px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .venue-full { display: none; }
@@ -662,8 +689,6 @@
                   <button type="button" data-hud-mode="sport" aria-pressed="false" title="Sport 運動模式（快）">S</button>
                   <button type="button" id="hudAtti" aria-pressed="false" title="ATTI 姿態模式：無 GPS 定位">ATTI</button>
                 </span>
-                <span><span class="lbl">電量</span><span class="batt-bar" id="hudBattBar"><i></i></span><b id="hudBatt">100%</b> <span class="lbl hud-detail">剩</span><b id="hudBattTime" class="hud-detail">--:--</b></span>
-                <span><span class="lbl">高度</span><b id="hudAlt">0.0 m</b></span>
                 <span><span class="lbl">距離</span><b id="hudDist">0 m</b></span>
                 <span class="hud-detail"><span class="lbl">水平速</span><b id="hudSpd">0.0 m/s</b></span>
                 <span class="hud-detail"><span class="lbl">垂直速</span><b id="hudVspd">0.0 m/s</b></span>
@@ -728,8 +753,8 @@
                 <div class="panel-note">模擬練習：現實飛行前查 <a href="https://drone.caa.gov.tw" target="_blank" rel="noopener">民航局遙控無人機管理資訊系統 drone.caa.gov.tw</a> 與地方政府公告禁限區域；公園不等於合法空域。</div>
               </div>
             </div>
-            <div class="flight-cam-bar" id="flightCamBar" hidden aria-label="視角與起降控制（小按鈕，可收合）">
-              <button id="camBarToggle" aria-expanded="true" title="收合／展開視角控制">視角▾</button>
+            <div class="flight-cam-bar collapsed" id="flightCamBar" hidden aria-label="視角與起降控制（小按鈕，可收合）">
+              <button id="camBarToggle" aria-expanded="false" title="收合／展開視角控制">視角▸</button>
               <button id="chaseBtn" data-cam="chase" aria-pressed="true" title="追尾視角（1）">追尾</button>
               <button id="fpvBtn" data-cam="fpv" aria-pressed="false" title="第一人稱雲台鏡頭（2）">第一人稱</button>
               <button id="topBtn" data-cam="top" aria-pressed="false" title="俯視（3）">俯視</button>
@@ -739,6 +764,10 @@
               <button id="gimbalCenterBtn" title="雲台回中（G）">雲台中</button>
               <button id="homeBtn" title="回起飛點重置">回起飛點</button>
               <button id="exitFlightBtn" title="結束飛行，回到選項列">結束飛行</button>
+            </div>
+            <div class="alt-batt-panel" id="altBattPanel" hidden aria-label="高度與電量">
+              <div class="ab-batt"><span class="ab-lbl">電量</span><span class="batt-bar" id="hudBattBar"><i></i></span><b id="hudBatt">100%</b><span class="ab-lbl">剩</span><b id="hudBattTime">--:--</b></div>
+              <div class="ab-alt"><span class="ab-lbl">高度</span><b id="hudAlt">0.0 m</b></div>
             </div>
             <div class="stick-wrap left" id="stickLWrap" hidden>
               <span class="stick-label">左搖桿 · 油門 ↑↓／偏航 ←→</span>
@@ -859,7 +888,7 @@
 
       <section class="sim-help" id="simHelp">
         <h2>飛行模擬器 · 操作說明</h2>
-        <p class="sub">進入飛行場地後，下方 HUD 顯示模式、電量與剩餘時間、高度、離起飛點距離、水平／垂直速度、航向、風速、衛星數與圖傳訊號（可收合，不擋畫面中央）；下方「更多」可切換模式、風速、安全上限與訓練目標（飛行中下方選項列會隱藏，只留搖桿與 HUD）。手機按「進入飛行」會自動全螢幕，直向請轉橫向；按右上「退出全螢幕」回到一般畫面。全部操作都是美國手 Mode 2：左搖桿＝油門＋偏航，右搖桿＝俯仰＋橫滾。</p>
+        <p class="sub">進入飛行場地後，右上角小面板顯示電量與剩餘時間、高度，下方 HUD 顯示模式、離起飛點距離、水平／垂直速度、航向、風速、衛星數與圖傳訊號（可收合，不擋畫面中央）；下方「更多」可切換模式、風速、安全上限與訓練目標（飛行中下方選項列會隱藏，只留搖桿與 HUD）。手機按「進入飛行」會自動全螢幕，直向請轉橫向；按右上「退出全螢幕」回到一般畫面。全部操作都是美國手 Mode 2：左搖桿＝油門＋偏航，右搖桿＝俯仰＋橫滾。</p>
         <div class="fly-grid">
           <div class="fly-card"><h3>飛行模式 <em>Cine / Normal / Sport</em></h3><ul>
             <li><b>Cine</b>最慢最柔、傾角小、煞車距離長，適合拍攝與術科慢飛</li>
@@ -7460,6 +7489,13 @@ three/build/three.module.js:
         var flightBtn = document.getElementById('flightBtn');
         var flightHud = document.getElementById('flightHud');
         var flightCamBar = document.getElementById('flightCamBar');
+        var altBattPanel = document.getElementById('altBattPanel');
+        // 高度電量面板排在視角列正下方：視角展開變高時自動下移，收合後回到右上，不與按鈕重疊
+        function layoutAltBattPanel() {
+          if (!altBattPanel || altBattPanel.hidden || flightCamBar.hidden) return;
+          altBattPanel.style.top = (flightCamBar.offsetTop + flightCamBar.offsetHeight + 8) + 'px';
+        }
+        window.addEventListener('resize', layoutAltBattPanel);
         var hudAlt = document.getElementById('hudAlt');
         var hudSpd = document.getElementById('hudSpd');
         var hudHdg = document.getElementById('hudHdg');
@@ -7476,18 +7512,19 @@ three/build/three.module.js:
           stage.dataset.flightCam = mode;
         }
         document.querySelectorAll('[data-cam]').forEach(function (b) {
-          b.addEventListener('click', function () { setFlightCam(b.dataset.cam); });
+          b.addEventListener('click', function () { setFlightCam(b.dataset.cam); setCamBarCollapsed(true); });
         });
         var camBarToggle = document.getElementById('camBarToggle');
         function setCamBarCollapsed(collapsed) {
           flightCamBar.classList.toggle('collapsed', collapsed);
           camBarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
           camBarToggle.textContent = collapsed ? '視角▸' : '視角▾';
+          layoutAltBattPanel();
         }
         camBarToggle.addEventListener('click', function () {
           setCamBarCollapsed(!flightCamBar.classList.contains('collapsed'));
         });
-        if (window.innerWidth <= 700) setCamBarCollapsed(true); // 手機預設收合，只留小按鈕
+        setCamBarCollapsed(true); // 桌面與手機都預設收合，只留一顆「視角」小按鈕
 
         function resetFlightPos() {
           if (activeVenue === 'caa') {
@@ -7936,6 +7973,8 @@ three/build/three.module.js:
           stage.classList.toggle('flying', on);
           flightHud.hidden = !on;
           flightCamBar.hidden = !on;
+          altBattPanel.hidden = !on;
+          if (on) layoutAltBattPanel();
           if (on) setPartsPanel(false); // 飛行畫面不顯示主要部件面板
           stageCard.classList.toggle('is-flying', on); // 飛行中下方選項列整條隱藏
           if (on) setMoreOpen(false);
