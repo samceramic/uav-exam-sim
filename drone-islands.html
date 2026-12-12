@@ -6643,16 +6643,20 @@ function updateRouteDots(){
 
 function updateFlight(dt){
  /* 操作只用手機觸控虛擬雙搖桿與電腦鍵盤（美國手 Mode 2）
-    垂直軸上推為正：左桿上推／↑ 上升、下推／↓ 下降；右桿上推／W 前進（朝機頭）、下推／S 後退 */
+    垂直軸上推為正：左桿上推／↑ 上升、下推／↓ 下降；右桿上推／W 前進（朝機頭）、下推／S 後退
+    水平軸依實飛回報反轉：左桿左推／← 左轉、右推／→ 右轉；右桿左推／A 左平移、右推／D 右平移
+    （yawIn／rollIn 為「推桿方向」：負=左、正=右；下方偏航與右向量已反號配合，強制橫向經 evX/evY 換算後一致） */
  var throttle=Math.max(-1,Math.min(1,stickL.y+(flightKeys.ArrowUp?1:0)-(flightKeys.ArrowDown?1:0)));
  var yawIn=Math.max(-1,Math.min(1,stickL.x+(flightKeys.ArrowRight?1:0)-(flightKeys.ArrowLeft?1:0)));
  var pitchIn=Math.max(-1,Math.min(1,stickR.y+(flightKeys.KeyW?1:0)-(flightKeys.KeyS?1:0)));
  var rollIn=Math.max(-1,Math.min(1,stickR.x+(flightKeys.KeyD?1:0)-(flightKeys.KeyA?1:0)));
- /* 即時方向指示：操作當下顯示上升／下降／前進／後退，與標示核對 */
+ /* 即時方向指示：操作當下顯示上升／下降／前進／後退／左轉／右轉／左移／右移，與標示核對 */
  var dirParts=[];
  if(flight.state==="flying"&&!flight.auto){
   if(throttle>0.25)dirParts.push("↑ 上升中");else if(throttle<-0.25)dirParts.push("↓ 下降中");
+  if(yawIn<-0.25)dirParts.push("← 左轉中");else if(yawIn>0.25)dirParts.push("→ 右轉中");
   if(pitchIn>0.25)dirParts.push("↑ 前進中");else if(pitchIn<-0.25)dirParts.push("↓ 後退中");
+  if(rollIn<-0.25)dirParts.push("← 左移中");else if(rollIn>0.25)dirParts.push("→ 右移中");
  }
  var dirEl=$("flightDir"),dirTxt=dirParts.join(" · ");
  if(dirEl.textContent!==dirTxt)dirEl.textContent=dirTxt;
@@ -6693,10 +6697,12 @@ function updateFlight(dt){
    }
   }
  }else{
-  /* 手動飛行：柔和加速、放開搖桿自動煞車懸停 */
-  flight.yaw-=yawIn*1.65*dt;
+  /* 手動飛行：柔和加速、放開搖桿自動煞車懸停
+     水平軸反轉（實飛回報左右相反）：偏航改加號、右向量反號，
+     左桿左推機頭向左、右推向右；右桿左推左平移、右推右平移 */
+  flight.yaw+=yawIn*1.65*dt;
   var fwdX=Math.sin(flight.yaw),fwdZ=Math.cos(flight.yaw);
-  var rightX=-Math.cos(flight.yaw),rightZ=Math.sin(flight.yaw);
+  var rightX=Math.cos(flight.yaw),rightZ=-Math.sin(flight.yaw);
   flight.vel.x+=(fwdX*pitchIn+rightX*rollIn)*34*dt;
   flight.vel.z+=(fwdZ*pitchIn+rightZ*rollIn)*34*dt;
   var damp=Math.exp(-(Math.abs(pitchIn)+Math.abs(rollIn)>0.05?0.55:1.7)*dt);
@@ -6706,9 +6712,9 @@ function updateFlight(dt){
   flight.vel.y+=(throttle*11.5-flight.vel.y)*Math.min(1,dt*3.2);
   var g0=groundInfo(flight.pos.x,flight.pos.z);
   if(g0.island&&flight.pos.y-(g0.y+DRONE_CLEAR)<7&&flight.vel.y<-4.8)flight.vel.y=-4.8;
-  /* 機身傾斜：俯仰前進機頭下壓、橫滾右移機身右傾（模型臉朝 +Z，右側為 -X） */
+  /* 機身傾斜：俯仰前進機頭下壓；橫滾傾斜跟著反轉後的平移方向（右推右移、機身向右傾） */
   inner.rotation.x+=(pitchIn*0.3-inner.rotation.x)*Math.min(1,dt*5);
-  inner.rotation.z+=(rollIn*0.3-inner.rotation.z)*Math.min(1,dt*5);
+  inner.rotation.z+=(-rollIn*0.3-inner.rotation.z)*Math.min(1,dt*5);
  }
  if(flight.state==="flying"){
   flight.pos.addScaledVector(flight.vel,dt);
