@@ -60,8 +60,8 @@
       }
       .spec-chips b { color: var(--accent); font-weight: 700; margin-right: 4px; }
 
-      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
-      @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+      /* 主要部件不再佔右側：舞台全寬，部件說明改小按鈕收合的覆蓋面板（預設隱藏） */
+      .layout { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 
       .stage-card {
         background: linear-gradient(180deg, var(--bg-sky-1), var(--bg-sky-2));
@@ -69,7 +69,7 @@
       }
       #stage { position: relative; height: 520px; touch-action: none; }
       @media (max-width: 900px) { #stage { height: 54vh; min-height: 340px; } }
-      #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      #stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
       .zoom-ctl {
         position: absolute; right: 12px; bottom: 12px; z-index: 8;
         display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -108,9 +108,18 @@
         color: var(--muted); font-size: .92rem; pointer-events: none;
       }
       #errbox {
-        display: none; position: absolute; inset: 12px; z-index: 5;
+        position: absolute; top: 12px; left: 12px; z-index: 20;
+        display: flex; align-items: center; gap: 8px;
+        max-width: min(520px, calc(100% - 24px));
         background: #fff3f0; color: #8c2b12; border: 1px solid #e8a18c; border-radius: 10px;
-        padding: 12px; font-size: .85rem; white-space: pre-wrap; overflow: auto;
+        padding: 6px 6px 6px 12px; font-size: .85rem; box-shadow: var(--shadow);
+      }
+      #errbox[hidden] { display: none; }
+      #errboxMsg { flex: 1 1 auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+      #errboxClose {
+        flex: 0 0 auto; width: 2.5rem; min-height: 2.5rem; appearance: none; cursor: pointer;
+        border: 1px solid #e8a18c; border-radius: 8px; background: transparent; color: inherit;
+        font-family: inherit; font-size: .95rem; line-height: 1; touch-action: manipulation;
       }
       .toolbar {
         display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
@@ -129,9 +138,20 @@
       .gimbal-ctl input[type="range"] { width: 110px; min-height: 2.5rem; accent-color: var(--accent); }
 
       aside.panel {
-        background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
-        padding: 14px; box-shadow: var(--shadow);
+        position: absolute; top: 48px; right: 12px; z-index: 30;
+        width: min(320px, calc(100vw - 32px)); max-height: min(70dvh, 560px); overflow-y: auto;
+        background: color-mix(in srgb, var(--panel) 96%, transparent); border: 1px solid var(--line); border-radius: 14px;
+        padding: 12px; box-shadow: var(--shadow); backdrop-filter: blur(6px);
       }
+      aside.panel[hidden] { display: none !important; }
+      .parts-toggle {
+        position: absolute; top: 12px; right: 12px; z-index: 8;
+        appearance: none; border: 1px solid var(--line); cursor: pointer; font-family: inherit;
+        background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--ink);
+        border-radius: 999px; padding: 4px 11px; font-size: .76rem; font-weight: 600; backdrop-filter: blur(4px);
+      }
+      .parts-toggle[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      #stage.flying .parts-toggle { display: none; }
       aside.panel h2 { font-size: 1rem; margin: 0 0 8px; }
       .part-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px; }
       .part-btn {
@@ -170,15 +190,19 @@
       }
       .flight-hud span { color: var(--muted); margin-right: 5px; }
       .flight-hud b { font-variant-numeric: tabular-nums; }
+      /* 視角／起降控制縮小貼邊：小膠囊按鈕橫向靠右上，可收合，不遮場地中央與搖桿 */
       .flight-cam-bar {
-        position: absolute; top: 12px; right: 12px; z-index: 6;
-        display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+        position: absolute; top: 8px; right: 8px; z-index: 6;
+        display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end;
+        max-width: min(430px, 58%);
       }
       .flight-cam-bar button {
-        appearance: none; border: 1px solid var(--line); cursor: pointer; font-family: inherit;
-        background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--ink);
-        border-radius: 9px; padding: 5px 11px; font-size: .8rem; backdrop-filter: blur(4px);
+        appearance: none; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); cursor: pointer; font-family: inherit;
+        background: color-mix(in srgb, var(--panel) 68%, transparent); color: var(--ink);
+        border-radius: 999px; padding: 3px 8px; font-size: .68rem; line-height: 1.5; backdrop-filter: blur(4px);
+        opacity: .94; white-space: nowrap;
       }
+      .flight-cam-bar.collapsed button:not(#camBarToggle) { display: none; }
       .flight-cam-bar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
       .stick-wrap {
         position: absolute; bottom: 16px; z-index: 7; text-align: center;
@@ -370,26 +394,114 @@
         margin-top: 10px; border: 1px dashed var(--accent); border-radius: 12px; padding: 10px 14px;
         font-size: .84rem; color: var(--ink); background: var(--accent-soft);
       }
+
+      /* ---------- 飛行模擬器 HUD / 控制列 ---------- */
+      #stage.caa-venue.flying .flight-hud, #stage.park-venue.flying .flight-hud { display: flex; }
+      .flight-hud {
+        top: auto; left: 50%; right: auto; transform: translateX(-50%);
+        bottom: max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        z-index: 6; flex-direction: column; align-items: center; gap: 4px;
+        width: max-content; max-width: min(680px, calc(100% - 300px));
+        pointer-events: none;
+      }
+      .flight-hud .hud-main, .flight-hud .hud-sub {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; align-items: center;
+        background: rgba(13, 24, 36, .72); color: #eef4f8; border: 1px solid rgba(255,255,255,.28);
+        border-radius: 10px; padding: 5px 10px; font-size: .76rem; backdrop-filter: blur(5px);
+        font-variant-numeric: tabular-nums; pointer-events: auto;
+      }
+      .flight-hud .hud-sub { font-size: .68rem; color: #c7d6e2; padding: 2px 9px; }
+      .flight-hud .hud-main span.lbl { color: #9db8cc; margin-right: 3px; }
+      .flight-hud .hud-main b { color: #fff; }
+      .flight-hud .hud-main .warn-b { color: #ffb020; }
+      .flight-hud .hud-main .bad-b { color: #ff6b5e; }
+      .hud-mode-btns { display: inline-flex; gap: 3px; }
+      .hud-mode-btns button, .hud-toggle {
+        appearance: none; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1);
+        color: #eef4f8; border-radius: 6px; padding: 1px 7px; font-size: .72rem; cursor: pointer;
+        font-family: inherit; min-height: 1.6rem;
+      }
+      .hud-mode-btns button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
+      .hud-mode-btns button.atti-on { background: #d92c1e; border-color: #d92c1e; color: #fff; font-weight: 800; }
+      .batt-bar { display: inline-block; width: 34px; height: 9px; border: 1px solid rgba(255,255,255,.55); border-radius: 3px; vertical-align: -1px; margin-right: 4px; overflow: hidden; }
+      .batt-bar i { display: block; height: 100%; background: #2fbf71; width: 100%; }
+      .batt-bar.low i { background: #ffb020; } .batt-bar.crit i { background: #ff5147; }
+      .hud-warn, .hud-obstacle {
+        border-radius: 8px; padding: 3px 11px; font-size: .76rem; font-weight: 700; text-align: center;
+        backdrop-filter: blur(4px); pointer-events: none; max-width: 100%;
+      }
+      .hud-warn { background: rgba(217, 44, 30, .88); color: #fff; }
+      .hud-warn.caution { background: rgba(232, 154, 4, .92); color: #221a02; }
+      .hud-warn.info { background: rgba(23, 90, 140, .88); color: #fff; }
+      .hud-obstacle { background: rgba(232, 154, 4, .92); color: #221a02; }
+      .hud-obstacle.danger { background: rgba(217, 44, 30, .92); color: #fff; }
+      .nofly-banner {
+        position: absolute; top: 8px; left: 8px; z-index: 6; max-width: min(420px, calc(100% - 170px));
+        background: rgba(190, 24, 16, .9); color: #fff; border-radius: 8px; padding: 4px 10px;
+        font-size: .68rem; font-weight: 700; line-height: 1.45; backdrop-filter: blur(4px);
+      }
+      .nofly-banner[hidden] { display: none !important; }
+      .nofly-banner a { color: #ffe1de; }
+      @media (max-width: 700px) { .nofly-banner { max-width: calc(100% - 96px); font-size: .64rem; } }
+      .flight-hud.collapsed .hud-detail, .flight-hud.collapsed .hud-sub { display: none; }
+      .flight-cam-bar button.rth-on { background: #d92c1e; border-color: #d92c1e; color: #fff; font-weight: 800; }
+      @media (max-width: 900px) {
+        .flight-hud { max-width: calc(100% - 16px); bottom: calc(146px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .flight-hud .hud-main { font-size: .7rem; gap: 3px 7px; padding: 4px 7px; }
+        .flight-cam-bar { top: 6px; right: 6px; max-width: 54%; }
+        .flight-cam-bar button { padding: 2px 6px; font-size: .64rem; }
+      }
+      .sim-bar {
+        display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+        background: var(--panel-2); border-top: 1px solid var(--line); padding: 9px 12px;
+      }
+      .sim-bar[hidden] { display: none !important; }
+      .sim-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      .sim-group .lbl { font-size: .78rem; color: var(--muted); font-weight: 700; margin-right: 1px; }
+      .sim-group input[type="range"] { width: 104px; accent-color: var(--accent); }
+      .sim-status { flex-basis: 100%; font-size: .82rem; color: var(--muted); }
+      .sim-status b { color: var(--ink); }
+      .stage-card:fullscreen .sim-bar, .stage-card.expanded .sim-bar { max-height: 30dvh; overflow-y: auto; }
+      .sim-summary {
+        position: absolute; left: 50%; top: 54px; transform: translateX(-50%); z-index: 9;
+        width: min(400px, calc(100% - 24px)); background: color-mix(in srgb, var(--panel) 94%, transparent);
+        border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow);
+        backdrop-filter: blur(5px); font-size: .86rem;
+      }
+      .sim-summary[hidden] { display: none !important; }
+      .sim-summary h3 { margin: 0 0 5px; font-size: .95rem; }
+      .sim-summary .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+      .sim-summary .grid span { color: var(--muted); }
+      .sim-summary .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .sim-summary.crash { border: 2px solid #d92c1e; width: min(440px, calc(100% - 24px)); }
+      .sim-summary.crash h3 { color: #d92c1e; font-size: 1.05rem; }
+      .sim-summary .fine-note { margin-top: 7px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+      .sim-summary .grid b.fine { color: #d92c1e; }
+      section.sim-help { margin-top: 22px; }
+      section.sim-help h2 { font-size: 1.05rem; margin: 0 0 4px; }
+      section.sim-help p.sub { margin: 0 0 12px; color: var(--muted); font-size: .86rem; }
     </style>
   </head>
   <body>
     <div class="wrap">
       <header class="top">
-        <h1>DJI Mini 5 Pro 立體模型</h1>
-        <p>以更真實的比例與材質重建：流線機身、物理塑膠與金屬質感、多層鏡頭玻璃、散熱柵格與接縫細節都已補上。拖曳旋轉、點選部件看說明，也可以摺疊機臂、讓螺旋槳轉起來。切換到飛行場地後，可選台北 101 信義區、民航局術科考場 A–G 全部科目，或有人有車的公園法規練習場地。</p>
+        <h1>DJI Mini 5 Pro 立體模型 · 飛行模擬器</h1>
+        <p>以更真實的比例與材質重建：流線機身、物理塑膠與金屬質感、多層鏡頭玻璃、散熱柵格與接縫細節都已補上。拖曳旋轉、點選部件看說明，也可以摺疊機臂、讓螺旋槳轉起來。切換到飛行場地後就是 DJI 風格模擬飛行：Cine／Normal／Sport 三種飛行模式、ATTI 姿態模式、風速與陣風、電量、避障提示與自動返航 RTH；場地可選台北 101 信義區、民航局術科考場 A–G 全部科目，或有人有車的公園法規練習場地。</p>
         <div class="spec-chips" aria-label="重點規格">
           <span><b>感測器</b>1 英吋 CMOS</span>
           <span><b>像素</b>5000 萬</span>
           <span><b>光圈</b>f/1.8 大光圈</span>
           <span><b>內建儲存</b>42GB</span>
           <span><b>機身</b>可摺疊 · 巴掌大小</span>
+          <span><b>模擬器</b>Cine / Normal / Sport · ATTI · RTH</span>
         </div>
       </header>
 
       <div class="layout">
         <div class="stage-card" id="stageCard">
           <div id="stage">
-            <div class="stage-badge"><span id="badgeName">整機總覽</span><small id="badgeSub">點任一部件或右側清單查看說明</small></div>
+            <div class="stage-badge"><span id="badgeName">整機總覽</span><small id="badgeSub">點任一部件查看說明，或按右上「部件」開啟清單</small></div>
+            <button type="button" class="parts-toggle" id="partsToggleBtn" aria-expanded="false" aria-controls="partsPanel">部件</button>
             <div class="stage-hint">拖曳旋轉 · 滾輪 / 雙指 / ＋－縮放 · 雙擊放大 · 點部件選取</div>
             <div class="zoom-ctl" role="group" aria-label="模型縮放">
               <button type="button" id="zoomInBtn" aria-label="放大模型">＋</button>
@@ -397,15 +509,46 @@
               <button type="button" id="zoomOutBtn" aria-label="縮小模型">－</button>
               <button type="button" id="zoomResetBtn" class="zoom-reset" aria-label="重置縮放與視角">重置</button>
             </div>
-            <div class="flight-hud" id="flightHud" hidden>
-              <div><span>高度</span><b id="hudAlt">0.0 m</b></div>
-              <div><span>速度</span><b id="hudSpd">0.0 m/s</b></div>
-              <div><span>航向</span><b id="hudHdg">0°</b></div>
-              <div><span>搖桿</span><b>美國手 Mode 2</b></div>
-              <div><span>場地</span><b id="hudVenue">台北 101 · 信義區</b></div>
-              <div><span>比例</span><b>1:1 真實比例 · 展開對角約 30 cm</b></div>
-              <div><span>電腦手把</span><b id="hudPad">未連接</b></div>
-              <div><span>手機遙控</span><b id="hudRemote">未連接</b></div>
+            <div class="flight-hud" id="flightHud" hidden aria-label="飛行 HUD">
+              <div class="hud-warn" id="hudWarn" hidden aria-live="polite"></div>
+              <div class="hud-obstacle" id="hudObstacle" hidden aria-live="polite"></div>
+              <div class="hud-main">
+                <span class="hud-mode-btns" role="group" aria-label="飛行模式">
+                  <button type="button" data-hud-mode="cine" aria-pressed="false" title="Cine 電影模式（慢、柔）">C</button>
+                  <button type="button" data-hud-mode="normal" aria-pressed="true" title="Normal 一般模式">N</button>
+                  <button type="button" data-hud-mode="sport" aria-pressed="false" title="Sport 運動模式（快）">S</button>
+                  <button type="button" id="hudAtti" aria-pressed="false" title="ATTI 姿態模式：無 GPS 定位">ATTI</button>
+                </span>
+                <span><span class="lbl">電量</span><span class="batt-bar" id="hudBattBar"><i></i></span><b id="hudBatt">100%</b> <span class="lbl hud-detail">剩</span><b id="hudBattTime" class="hud-detail">--:--</b></span>
+                <span><span class="lbl">高度</span><b id="hudAlt">0.0 m</b></span>
+                <span><span class="lbl">距離</span><b id="hudDist">0 m</b></span>
+                <span class="hud-detail"><span class="lbl">水平速</span><b id="hudSpd">0.0 m/s</b></span>
+                <span class="hud-detail"><span class="lbl">垂直速</span><b id="hudVspd">0.0 m/s</b></span>
+                <span class="hud-detail"><span class="lbl">航向</span><b id="hudHdg">0°</b></span>
+                <span class="hud-detail"><span class="lbl">風</span><b id="hudWind">0.0 m/s</b></span>
+                <span class="hud-detail"><span class="lbl">衛星</span><b id="hudSats">18</b></span>
+                <span class="hud-detail"><span class="lbl">圖傳</span><b id="hudSignal">▰▰▰▰</b></span>
+                <span class="hud-detail"><span class="lbl">時間</span><b id="hudTime">00:00</b></span>
+                <span class="hud-detail"><span class="lbl">罰款累計</span><b id="hudFine">NT$ 0</b></span>
+                <button type="button" class="hud-toggle" id="hudToggle" aria-expanded="true">收合</button>
+              </div>
+              <div class="hud-sub">
+                <span id="hudVenue">台北 101 · 信義區</span><span>·</span><span>美國手 Mode 2</span><span>·</span>
+                <span>1:1 真實比例 · 展開對角約 30 cm</span><span>·</span>
+                <span>手把 <b id="hudPad">未連接</b></span><span>·</span><span>手機遙控 <b id="hudRemote">未連接</b></span>
+              </div>
+            </div>
+            <div class="nofly-banner" id="noFlyBanner" hidden role="alert">⚠ 現實此區為民航局公告禁止遙控無人機飛航區域，本場地僅供模擬，實際飛行前查 <a href="https://drone.caa.gov.tw" target="_blank" rel="noopener">drone.caa.gov.tw</a>。起飛即開禁航區模擬罰單 30 萬元（每趟一次）。</div>
+            <div class="sim-summary" id="simSummary" hidden role="dialog" aria-label="飛行摘要">
+              <h3 id="simSummaryTitle">飛行摘要</h3>
+              <div class="grid" id="simSummaryBody"></div>
+              <div class="fine-note" id="simSummaryNote" hidden>模擬罰單，實際裁處由主管機關依情節認定，民事賠償另計。罰款累計會保留，按「清零罰款」才歸零。</div>
+              <div class="row">
+                <button type="button" class="tbtn" id="simSummaryClose">關閉</button>
+                <button type="button" class="tbtn" id="simSummaryBattery">換電池</button>
+                <button type="button" class="tbtn" id="simSummaryReset">回起飛點</button>
+                <button type="button" class="tbtn" id="simSummaryClearFine">清零罰款</button>
+              </div>
             </div>
             <div class="exam-panel" id="examPanel" hidden>
               <div class="exam-head"><h3 id="examTitle">C 8 字水平圓</h3><span id="examTime">00:00</span><button type="button" id="examToggleBtn" aria-expanded="false" aria-controls="examDetails">詳細</button></div>
@@ -441,10 +584,16 @@
                 <div class="panel-note">模擬練習：現實飛行前查 <a href="https://drone.caa.gov.tw" target="_blank" rel="noopener">民航局遙控無人機管理資訊系統 drone.caa.gov.tw</a> 與地方政府公告禁限區域；公園不等於合法空域。</div>
               </div>
             </div>
-            <div class="flight-cam-bar" id="flightCamBar" hidden>
-              <button id="chaseBtn" aria-pressed="true">追尾視角</button>
-              <button id="fpvBtn" aria-pressed="false">第一人稱</button>
-              <button id="homeBtn">回起飛點</button>
+            <div class="flight-cam-bar" id="flightCamBar" hidden aria-label="視角與起降控制（小按鈕，可收合）">
+              <button id="camBarToggle" aria-expanded="true" title="收合／展開視角控制">視角▾</button>
+              <button id="chaseBtn" data-cam="chase" aria-pressed="true" title="追尾視角（1）">追尾</button>
+              <button id="fpvBtn" data-cam="fpv" aria-pressed="false" title="第一人稱雲台鏡頭（2）">第一人稱</button>
+              <button id="topBtn" data-cam="top" aria-pressed="false" title="俯視（3）">俯視</button>
+              <button id="followBtn" data-cam="follow" aria-pressed="false" title="跟隨視角（4）">跟隨</button>
+              <button id="takeoffBtn" title="自動起飛／自動降落（Space）">起飛</button>
+              <button id="rthBtn" aria-pressed="false" title="返航 RTH（H）">RTH</button>
+              <button id="gimbalCenterBtn" title="雲台回中（G）">雲台中</button>
+              <button id="homeBtn" title="回起飛點重置">回起飛點</button>
             </div>
             <div class="stick-wrap left" id="stickLWrap" hidden>
               <span class="stick-label">左搖桿 · 油門 ↑↓／偏航 ←→</span>
@@ -455,7 +604,12 @@
               <div class="stick-base" id="stickR" role="application" aria-label="右搖桿：上下俯仰、左右橫滾"><div class="stick-knob" id="knobR"></div></div>
             </div>
             <div class="stage-loading" id="loadMsg">模型載入中…</div>
-            <div id="errbox" role="alert"></div>
+            <div id="errbox" role="alert" hidden><span id="errboxMsg"></span><button type="button" id="errboxClose" aria-label="關閉錯誤提示">✕</button></div>
+            <aside class="panel" id="partsPanel" aria-label="部件說明" hidden>
+              <h2>主要部件（點選查看）</h2>
+              <div class="part-list" id="partList"></div>
+              <div class="detail" id="detailBox" aria-live="polite"></div>
+            </aside>
           </div>
           <div class="toolbar" aria-label="模型控制">
             <div class="group" role="group" aria-label="視角">
@@ -511,14 +665,97 @@
               <span id="gimbalVal">12°</span>
             </label>
           </div>
+          <div class="sim-bar" id="simBar" hidden aria-label="模擬器設定">
+            <div class="sim-group" role="group" aria-label="飛行模式">
+              <span class="lbl">飛行模式</span>
+              <button type="button" class="tbtn" data-sim-mode="cine" aria-pressed="false">Cine 電影</button>
+              <button type="button" class="tbtn active" data-sim-mode="normal" aria-pressed="true">Normal 一般</button>
+              <button type="button" class="tbtn" data-sim-mode="sport" aria-pressed="false">Sport 運動</button>
+              <button type="button" class="tbtn" id="attiBtn" aria-pressed="false">ATTI 姿態</button>
+            </div>
+            <div class="sim-group" role="group" aria-label="風速設定">
+              <span class="lbl">風速</span>
+              <button type="button" class="tbtn active" data-wind="0" aria-pressed="true">無風</button>
+              <button type="button" class="tbtn" data-wind="3" aria-pressed="false">微風</button>
+              <button type="button" class="tbtn" data-wind="6" aria-pressed="false">中風</button>
+              <button type="button" class="tbtn" data-wind="10" aria-pressed="false">強風</button>
+              <input type="range" id="windRange" min="0" max="12" step="0.5" value="0" aria-label="風速（公尺每秒）" />
+              <span id="windVal">0.0 m/s</span>
+              <select class="tbtn" id="windDir" aria-label="風向">
+                <option value="west" selected>西風（吹向東）</option>
+                <option value="east">東風（吹向西）</option>
+                <option value="north">北風（吹向南）</option>
+                <option value="south">南風（吹向北）</option>
+              </select>
+            </div>
+            <div class="sim-group" role="group" aria-label="安全設定">
+              <span class="lbl">安全</span>
+              <label class="lbl" for="rthAlt">返航高度</label>
+              <select class="tbtn" id="rthAlt"><option value="10">10 m</option><option value="20" selected>20 m</option><option value="30">30 m</option></select>
+              <label class="lbl" for="altLimit">高度上限</label>
+              <select class="tbtn" id="altLimit"><option value="0" selected>場地上限</option><option value="10">10 m</option><option value="20">20 m</option><option value="30">30 m</option><option value="50">50 m</option></select>
+              <label class="lbl" for="distLimit">距離上限</label>
+              <select class="tbtn" id="distLimit"><option value="0" selected>不限</option><option value="30">30 m</option><option value="50">50 m</option><option value="100">100 m</option></select>
+              <button type="button" class="tbtn" id="rthBtn2" aria-pressed="false">返航 RTH</button>
+              <button type="button" class="tbtn" id="batteryBtn">換電池</button>
+            </div>
+            <div class="sim-group" role="group" aria-label="自由飛行訓練">
+              <span class="lbl">訓練</span>
+              <select class="tbtn" id="trainingSelect" aria-label="選擇訓練目標">
+                <option value="none" selected>自由飛行</option>
+                <option value="hover">定點懸停 30 秒</option>
+                <option value="circle">繞圈一圈</option>
+                <option value="landing">精準降落</option>
+              </select>
+              <a class="tbtn" href="#simHelp" style="text-decoration:none">操作說明</a>
+            </div>
+            <div class="sim-status" id="simStatus" aria-live="polite">Normal 模式：公園 7.5 m/s、術科與 101 場地 4.25 m/s（目前調慢基準）。放桿自動煞車懸停。</div>
+          </div>
         </div>
-
-        <aside class="panel" aria-label="部件說明">
-          <h2>主要部件（點選查看）</h2>
-          <div class="part-list" id="partList"></div>
-          <div class="detail" id="detailBox" aria-live="polite"></div>
-        </aside>
       </div>
+
+      <section class="sim-help" id="simHelp">
+        <h2>飛行模擬器 · 操作說明</h2>
+        <p class="sub">進入飛行場地後，下方 HUD 顯示模式、電量與剩餘時間、高度、離起飛點距離、水平／垂直速度、航向、風速、衛星數與圖傳訊號（可收合，不擋畫面中央）；場地下方控制列可切換模式、風速、安全上限與訓練目標。全部操作都是美國手 Mode 2：左搖桿＝油門＋偏航，右搖桿＝俯仰＋橫滾。</p>
+        <div class="fly-grid">
+          <div class="fly-card"><h3>飛行模式 <em>Cine / Normal / Sport</em></h3><ul>
+            <li><b>Cine</b>最慢最柔、傾角小、煞車距離長，適合拍攝與術科慢飛</li>
+            <li><b>Normal</b>維持目前調慢基準：公園 7.5 m/s、術科與 101 場地 4.25 m/s</li>
+            <li><b>Sport</b>速度、升降與傾角明顯加大，煞車較強但仍可控；耗電較快</li>
+            <li><kbd>M</kbd> 循環切換模式；HUD 的 C／N／S 或控制列按鈕也可切</li>
+          </ul></div>
+          <div class="fly-card"><h3>飛行物理 <em>慣性 / 風 / ATTI</em></h3><ul>
+            <li>加速、減速與煞車都有慣性，機身傾角隨加速度變化，偏航也有慣性</li>
+            <li>GPS 模式放桿自動煞車懸停，並小幅修正風與 GPS 漂移（懸停時機身會微微傾斜抗風）</li>
+            <li><b>風速</b>可選無風／微風／中風／強風或滑桿 0–12 m/s，含陣風，會造成漂移；逆風耗電較快</li>
+            <li><b>ATTI 姿態模式</b>（<kbd>T</kbd>）：無 GPS 定位，放桿不會自動煞停，會隨風漂移，HUD 紅字警告</li>
+          </ul></div>
+          <div class="fly-card"><h3>鏡頭視角 <em>追尾 / FPV / 俯視 / 跟隨</em></h3><ul>
+            <li><kbd>1</kbd> 追尾、<kbd>2</kbd> 第一人稱雲台鏡頭、<kbd>3</kbd> 俯視、<kbd>4</kbd> 跟隨；<kbd>C</kbd> 循環切換，手機點右上角按鈕</li>
+            <li>第一人稱可用 <kbd>R</kbd>／<kbd>F</kbd> 調雲台俯仰、<kbd>G</kbd> 回中（工具列滑桿同步）</li>
+            <li><kbd>Space</kbd> 自動起飛／降落；<kbd>H</kbd> 返航 RTH（再按取消）</li>
+          </ul></div>
+          <div class="fly-card"><h3>安全模擬 <em>避障 / RTH / 限制</em></h3><ul>
+            <li>接近建築、樹、人、車或障礙時，HUD 顯示方向與距離：黃色注意、紅色危險</li>
+            <li><b>碰撞判定</b>：撞到人、車（停放／行駛）或物品（樹、路燈、涼亭、遊樂設施、建築等），輕碰推離警告，重撞直接<b>炸機</b>（翻滾墜落、槳葉停轉破損）並顯示結算。台北 101 場地同樣適用：行駛中車流、101 塔身與裙樓、周邊建築、行道樹、路燈、交通號誌與行人都有碰撞體，車輛撞上懸停中的無人機也算重撞</li>
+            <li><b>模擬罰單</b>（依民航局量罰標準）：逾 400 呎約 120 m 罰 30 萬元並提示廢止操作證；人群聚集／室外集會上空罰 6 萬元；未與建築物、障礙物、道路、車輛保持 30 公尺以上罰 3 萬元。撞人／撞車／撞建築／撞樹等依當時情境開單，罰款累計顯示在 HUD 與結算（與公園共用同一累計，可清零），實際裁處由主管機關依情節認定，民事賠償另計</li>
+            <li><b>台北 101 禁航區</b>：現實信義區松仁路／101 周邊為民航局公告禁止遙控無人機飛航區域，進入場地會顯示紅色警告，本場地僅供模擬，實際飛行前查 drone.caa.gov.tw。在 101 場地起飛即開禁航區飛航模擬罰單 <b>30 萬元</b>（每趟飛行一次，重置或重新起飛才再開），並提示廢止操作證、得沒入無人機；高度／人群／30 公尺違規同類每趟只開一次，HUD 警告持續顯示但不重複累加</li>
+            <li><b>RTH</b>：自動爬升到設定返航高度、飛回起飛點並降落，可中途取消</li>
+            <li>可設定高度上限與距離上限，超過會擋下並警告</li>
+            <li>低電量先警告，20% 自動返航提示並啟動 RTH（可取消）；降落後可換電池（<kbd>B</kbd>）</li>
+          </ul></div>
+          <div class="fly-card"><h3>訓練與飛行摘要</h3><ul>
+            <li>術科 A–G 的計分、違規與總結照常保留，起始機頭一律朝 P4</li>
+            <li>自由飛行訓練可選：<b>定點懸停 30 秒</b>、<b>繞圈一圈</b>、<b>精準降落</b>（以起飛點距離計分）</li>
+            <li>每次降落、墜落或結束飛行後顯示摘要：飛行時間、最高高度、最遠距離、違規次數與訓練結果</li>
+          </ul></div>
+          <div class="fly-card"><h3>操作方式 <em>鍵盤 / 手機 / 手把</em></h3><ul>
+            <li>鍵盤：<kbd>W</kbd><kbd>S</kbd> 升降、<kbd>A</kbd><kbd>D</kbd> 偏航、方向鍵或 <kbd>I</kbd><kbd>K</kbd><kbd>J</kbd><kbd>L</kbd> 俯仰／橫滾</li>
+            <li>手機：畫面左右雙虛擬搖桿（放開自動回中，左桿回中即懸停），或手機遠端遙控模式</li>
+            <li>電腦手把：Gamepad API，Mode 2 映射、中央死區 12%，連接狀態顯示在工具列與 HUD；環境不支援時降級提示，不影響其他操作</li>
+          </ul></div>
+        </div>
+      </section>
 
       <section class="fly-help">
         <h2>台北 101 場地 · 美國手（Mode 2）自由飛行</h2>
@@ -527,7 +764,7 @@
           <div class="fly-card">
             <h3>左搖桿 <em>油門 / 偏航</em></h3>
             <ul>
-              <li><b>上推</b>上升、<b>下拉</b>下降（油門不回中，推到哪停到哪）</li>
+              <li><b>上推</b>上升、<b>下拉</b>下降（放開自動回中並懸停，不會一直上升）</li>
               <li><b>左 / 右推</b>機頭左轉 / 右轉（偏航）</li>
               <li>鍵盤：<kbd>W</kbd> 上升 · <kbd>S</kbd> 下降 · <kbd>A</kbd> 左轉 · <kbd>D</kbd> 右轉</li>
             </ul>
@@ -543,7 +780,7 @@
           <div class="fly-card">
             <h3>101 場地 · 街道與車流</h3>
             <ul>
-              <li><b>台北 101</b>在場地東南側：裙樓、八段塔身、圓形飾盤與塔尖，高度上限放寬到 <b>52 m</b>，可以沿塔身上升繞行；撞到塔身會被輕輕推開</li>
+              <li><b>台北 101</b>在場地東南側：裙樓、八段塔身、圓形飾盤與塔尖，高度上限放寬到 <b>52 m</b>，可以沿塔身上升繞行；輕碰塔身推離警告，重撞塔身、車流、建築或行道樹會炸機並依民航局法規開模擬罰單。現實此區禁止飛航，本場地僅供模擬</li>
               <li><b>街道</b>信義路五段（東西向）、松智路、市府路與松仁路（南北向）組成街廓，有車道線、斑馬線與路口號誌</li>
               <li><b>車流</b>轎車、計程車與公車沿各車道持續行駛、靠右行駛，飛低時請留意車頂高度</li>
               <li>迷路時按「回起飛點」回到停機坪</li>
@@ -657,7 +894,7 @@
           </div>
           <div class="remote-card">
             <h3>手機遙控畫面</h3>
-            <p>遙控畫面是橫向雙搖桿版面：左搖桿油門不自動回中（上下推到哪停到哪、左右回中），右搖桿放開自動回中，和真實 Mode 2 遙控器相同。連線成功後桿量約每 50 毫秒送到電腦，電腦的飛行 HUD 會顯示「手機遙控：已連接」。斷線超過約 1 秒，電腦端桿量自動歸零，不會暴衝。</p>
+            <p>遙控畫面是橫向雙搖桿版面：左右搖桿放開都自動回中，左桿回中即懸停，和 DJI Mode 2 遙控器相同。連線成功後桿量約每 50 毫秒送到電腦，電腦的飛行 HUD 會顯示「手機遙控：已連接」。斷線超過約 1 秒，電腦端桿量自動歸零，不會暴衝。</p>
             <div class="row"><button class="tbtn" id="remoteStartBtn2">開啟手機遙控畫面</button></div>
           </div>
         </div>
@@ -676,7 +913,7 @@
           <button class="ro-btn" id="roExitBtn">結束遙控</button>
         </span>
       </div>
-      <div class="ro-mid">左搖桿：油門 ↑↓／偏航 ←→（油門不回中）　·　右搖桿：俯仰 ↑↓／橫滾 ←→（放開回中）<br /><span id="roValues">左 (0.00, 0.00) · 右 (0.00, 0.00)</span></div>
+      <div class="ro-mid">左搖桿：油門 ↑↓／偏航 ←→（放開回中懸停）　·　右搖桿：俯仰 ↑↓／橫滾 ←→（放開回中）<br /><span id="roValues">左 (0.00, 0.00) · 右 (0.00, 0.00)</span></div>
       <div class="ro-sticks">
         <div class="stick-wrap" style="position:static;text-align:center">
           <span class="stick-label">左搖桿 · 油門／偏航</span>
@@ -5372,11 +5609,38 @@ three/build/three.module.js:
 */
     </script>
     <script>
+      /* 錯誤提示：左上小條、可關閉、不遮擋場景。
+         「ResizeObserver loop completed / limit exceeded」是瀏覽器的良性通知
+         （回呼改了版面、通知延到下一幀），不是程式錯誤，一律不顯示。 */
+      function isBenignResizeError(msg) {
+        return /ResizeObserver loop (completed|limit exceeded)/i.test(String(msg || ''));
+      }
+      var errboxDismissed = '';
+      function showErrbox(msg) {
+        if (isBenignResizeError(msg) || msg === errboxDismissed) return;
+        var box = document.getElementById('errbox');
+        var text = document.getElementById('errboxMsg');
+        if (!box || !text) return;
+        if (text.textContent === msg && !box.hidden) return;
+        text.textContent = msg;
+        box.hidden = false;
+      }
+      function hideErrbox() {
+        var box = document.getElementById('errbox');
+        var text = document.getElementById('errboxMsg');
+        if (text) errboxDismissed = text.textContent;
+        if (box) box.hidden = true;
+      }
+      document.getElementById('errboxClose').addEventListener('click', hideErrbox);
+      window.addEventListener('error', function (e) {
+        var msg = (e && (e.message || (e.error && e.error.message))) || '';
+        if (isBenignResizeError(msg) && e.preventDefault) e.preventDefault();
+      }, true);
       function startApp() {
-        var errbox = document.getElementById('errbox');
         window.addEventListener('error', function (e) {
-          errbox.style.display = 'block';
-          errbox.textContent = '發生錯誤：' + (e.message || e.type);
+          var msg = (e && (e.message || (e.error && e.error.message))) || e.type;
+          if (isBenignResizeError(msg)) return;
+          showErrbox('發生錯誤：' + msg);
         });
 
         /* ---------- 部件資料（之後補零件圖、故障碼只需擴充這張表） ---------- */
@@ -5430,8 +5694,7 @@ three/build/three.module.js:
         try {
           renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         } catch (err) {
-          errbox.style.display = 'block';
-          errbox.textContent = '此裝置無法啟用 WebGL，模型無法顯示。';
+          showErrbox('此裝置無法啟用 WebGL，模型無法顯示。');
           return;
         }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -5441,7 +5704,7 @@ three/build/three.module.js:
         renderer.toneMappingExposure = 1.12;
         if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.useLegacyLights = false;
-        stage.appendChild(renderer.domElement);
+        stage.insertBefore(renderer.domElement, stage.firstChild);
 
         var scene = new THREE.Scene();
         var camera = new THREE.PerspectiveCamera(38, 1, 0.05, 400);
@@ -5925,8 +6188,11 @@ three/build/three.module.js:
         var ROADS_H = [-10, 18, -48];   // 東西向道路的 z（信義路五段 / 仁愛路側 / 南側道路）
         var ROADS_V = [12, -22, 48];    // 南北向道路的 x（松智路 / 市府路 / 松仁路）
         var trafficCars = [];           // {group, axis, dir, lane, speed, truck}
+        var venuePeople = [];           // 101 場地行人 {group, limbs, path, t, speed, phase}
+        var venueObstacles = [];        // 101 場地避障清單 {x,z,h,hw,hd,r,label}
         var t101Light = null;
         function buildVenue() {
+          venueObstacles = []; venuePeople = [];
           var g = new THREE.Group();
           // 城市基底
           var base = new THREE.Mesh(new THREE.PlaneGeometry(176, 176), std(0x9aa39b, 0.98, 0));
@@ -6008,6 +6274,30 @@ three/build/three.module.js:
             box(g, new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), matPoleD, tp[0], 1.7, tp[1], false);
             box(g, RB(0.34, 0.9, 0.34, 0.05), matPoleD, tp[0], 3.6, tp[1], false);
             var lamp = box(g, new THREE.SphereGeometry(0.13, 10, 8), std(tp[2], 0.4, 0, { emissive: tp[2], emissiveIntensity: 1.2 }), tp[0], 3.75, tp[1], false);
+            venueObstacles.push({ x: tp[0], z: tp[1], h: 4.1, r: 0.35, label: '交通號誌' }); // 號誌碰撞體
+          });
+          // 路燈（沿人行道，避開路口）＋碰撞體
+          var matLampHead = std(0xfff2b0, 0.35, 0, { emissive: 0xffdf6b, emissiveIntensity: 0.9 });
+          function streetLamp(x, z, armDx, armDz) {
+            box(g, new THREE.CylinderGeometry(0.06, 0.09, 4.6, 8), matPoleD, x, 2.3, z, false);
+            var arm = box(g, new THREE.CylinderGeometry(0.045, 0.045, 1.5, 6), matPoleD, x + armDx * 0.7, 4.62, z + armDz * 0.7, false);
+            arm.rotation.z = armDx ? Math.PI / 2 : 0; arm.rotation.x = armDz ? Math.PI / 2 : 0;
+            box(g, RB(0.55, 0.12, 0.28, 0.04), matLampHead, x + armDx * 1.4, 4.6, z + armDz * 1.4, false);
+            venueObstacles.push({ x: x, z: z, h: 4.7, r: 0.3, label: '路燈' });
+          }
+          ROADS_H.forEach(function (hz, ri) {
+            [-51, -17, 17, 51].forEach(function (lx, li) {
+              if (ROADS_V.some(function (vx) { return Math.abs(lx - vx) < 8; })) return; // 避開路口
+              var side = (li + ri) % 2 ? 1 : -1;
+              streetLamp(lx, hz + side * 5.2, 0, -side);
+            });
+          });
+          ROADS_V.forEach(function (vx, ri) {
+            [-51, -17, 17, 51].forEach(function (lz, li) {
+              if (ROADS_H.some(function (hz) { return Math.abs(lz - hz) < 8; })) return;
+              var side = (li + ri) % 2 ? 1 : -1;
+              streetLamp(vx + side * 5.2, lz, -side, 0);
+            });
           });
 
           // ---------- 台北 101 ----------
@@ -6064,6 +6354,7 @@ three/build/three.module.js:
             box(bg, RB(b[2], b[4], b[3], 0.08), i % 3 === 0 ? matB3 : (i % 2 ? matB2 : matB1), 0, b[4] / 2, 0);
             box(bg, new THREE.BoxGeometry(b[2] + 0.5, 0.35, b[3] + 0.5), matRoof, 0, b[4] + 0.17, 0);
             g.add(bg);
+            venueObstacles.push({ x: b[0], z: b[1], hw: b[2] / 2, hd: b[3] / 2, h: b[4], label: '建築物' });
           });
           // 行道樹（沿人行道）與公園樹
           var matTrunk = std(0x6b4a2f, 0.9, 0);
@@ -6080,6 +6371,7 @@ three/build/three.module.js:
             box(tree, new THREE.CylinderGeometry(0.11 * s, 0.15 * s, 1.1 * s, 7), matTrunk, 0, 0.55 * s, 0, false);
             box(tree, new THREE.SphereGeometry(1.05 * s, 10, 8), i % 2 ? matLeaf : matLeaf2, 0, 1.75 * s, 0);
             g.add(tree);
+            venueObstacles.push({ x: tp[0], z: tp[1], h: 2.8 * s, r: 1.0 * s, label: '行道樹' });
           });
 
           // ---------- 車流 ----------
@@ -6142,10 +6434,55 @@ three/build/three.module.js:
             else rec.group.position.set(rec.fixed, 0, rec.pos);
           });
 
+          // 行人（101 廣場繞行＋人行道往返）：碰撞體與人群上空判定用
+          var skinTones = [0xf0c8a0, 0xd9a066, 0xb87a4e, 0xf5d7b5];
+          var clothes = [0xd92c1e, 0x2470c9, 0x2fbf71, 0xe8b90f, 0x9b6cc8, 0xe67e22, 0x1f7a6d, 0xf2f5f7];
+          function venuePerson(ci) {
+            var p = new THREE.Group(); g.add(p);
+            var matSkin = std(skinTones[ci % skinTones.length], 0.65, 0);
+            var matTop = std(clothes[ci % clothes.length], 0.8, 0);
+            var matBottom = std(clothes[(ci + 3) % clothes.length], 0.85, 0);
+            box(p, new THREE.SphereGeometry(0.21, 12, 10), matSkin, 0, 1.52, 0, false);
+            var cap = box(p, new THREE.SphereGeometry(0.225, 12, 8), std(clothes[(ci + 5) % clothes.length], 0.8, 0), 0, 1.6, -0.02, false);
+            cap.scale.y = 0.62;
+            box(p, RB(0.46, 0.68, 0.3, 0.1), matTop, 0, 1.02, 0, false);
+            var limbs = [];
+            [-1, 1].forEach(function (side) {
+              var armPivot = new THREE.Group(); armPivot.position.set(side * 0.3, 1.28, 0); p.add(armPivot);
+              box(armPivot, new THREE.CylinderGeometry(0.075, 0.065, 0.62, 8), matTop, 0, -0.3, 0, false);
+              limbs.push(armPivot);
+              var legPivot = new THREE.Group(); legPivot.position.set(side * 0.14, 0.72, 0); p.add(legPivot);
+              box(legPivot, new THREE.CylinderGeometry(0.09, 0.07, 0.72, 8), matBottom, 0, -0.36, 0, false);
+              limbs.push(legPivot);
+            });
+            p.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+            return { group: p, limbs: limbs, path: null, t: 0, speed: 1.2, phase: ci * 1.37 };
+          }
+          function addVenueWalker(path, startT, speed, ci) {
+            var rec = venuePerson(ci);
+            rec.path = path; rec.t = startT; rec.speed = speed;
+            venuePeople.push(rec);
+            return rec;
+          }
+          var plazaLoop = [[18, -18], [42, -18], [42, -42], [18, -42]]; // 繞 101 裙樓廣場
+          for (var pwi = 0; pwi < 6; pwi++) addVenueWalker(plazaLoop, pwi / 6, 1.05 + (pwi % 3) * 0.18, pwi);
+          addVenueWalker([[-58, -15.2], [58, -15.2]], 0.12, 1.25, 6);   // 信義路五段人行道
+          addVenueWalker([[-58, -15.2], [58, -15.2]], 0.55, 1.1, 7);
+          addVenueWalker([[17.2, -58], [17.2, 58]], 0.3, 1.2, 8);       // 松智路人行道
+          addVenueWalker([[17.2, -58], [17.2, 58]], 0.78, 1.05, 9);
+          addVenueWalker([[-16.8, -50], [-16.8, 50]], 0.42, 1.15, 10);  // 市府路人行道
+          addVenueWalker([[42.8, -58], [42.8, 58]], 0.66, 1.2, 11);     // 松仁路人行道（101 東側）
+          venuePeople.forEach(function (rec) {
+            var pos0 = parkPathPos(rec.path, rec.t);
+            rec.group.position.set(pos0.x, 0, pos0.z);
+            rec.group.rotation.y = Math.atan2(pos0.dx, pos0.dz);
+          });
+
           // 穿越圈
           GATE_POS.forEach(function (gp, i) {
             var gate = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.09, 10, 36), std(i === 1 ? 0x2470c9 : 0xff6a13, 0.5, 0.1, { emissive: i === 1 ? 0x2470c9 : 0xff6a13, emissiveIntensity: 0.25 }));
             gate.position.set(gp[0], 2.4, gp[1]); gate.rotation.y = i * 0.7; g.add(gate);
+            venueObstacles.push({ x: gp[0], z: gp[1], h: 0.5, r: 0.3, label: '穿越圈立柱' });
             box(g, new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), matRoof, gp[0], 0.25, gp[1], false);
           });
           // 場界角柱（144m）
@@ -6180,6 +6517,18 @@ three/build/three.module.js:
           venue.visible = false;
           scene.add(venue);
           return venue;
+        }
+        function updateVenuePeople(dt, t) {
+          venuePeople.forEach(function (rec) {
+            var probe = parkPathPos(rec.path, rec.t);
+            rec.t += rec.speed * dt / Math.max(probe.total, 1);
+            var pos = parkPathPos(rec.path, rec.t);
+            rec.group.position.set(pos.x, Math.abs(Math.sin(t * rec.speed * 3.4 + rec.phase)) * 0.045, pos.z);
+            rec.group.rotation.y = Math.atan2(pos.dx, pos.dz);
+            var swing = Math.sin(t * rec.speed * 3.4 + rec.phase) * 0.55;
+            rec.limbs[0].rotation.x = swing; rec.limbs[2].rotation.x = -swing;
+            rec.limbs[1].rotation.x = -swing; rec.limbs[3].rotation.x = swing;
+          });
         }
 
         /* ---------- 民航局術科考場（45 × 33 m，2 公斤以上專業基本級） ---------- */
@@ -6726,6 +7075,14 @@ three/build/three.module.js:
         var selectedId = null;
         var highlight = null;
         var emissiveBackup = [];
+        // 主要部件面板：預設隱藏不佔畫面，按右上小按鈕或點模型部件才開啟
+        var partsPanel = document.getElementById('partsPanel');
+        var partsToggleBtn = document.getElementById('partsToggleBtn');
+        function setPartsPanel(open) {
+          partsPanel.hidden = !open;
+          partsToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        partsToggleBtn.addEventListener('click', function () { setPartsPanel(partsPanel.hidden); });
 
         PART_ORDER.forEach(function (id) {
           var btn = document.createElement('button');
@@ -6745,6 +7102,7 @@ three/build/three.module.js:
         }
         function selectPart(id, fromCanvas) {
           selectedId = id;
+          if (fromCanvas && !flightMode) setPartsPanel(true); // 點模型部件才開啟；初始化選取不開啟
           clearHighlight();
           var p = PARTS[id];
           badgeName.textContent = p.name;
@@ -6931,6 +7289,30 @@ three/build/three.module.js:
         var joyL = { x: 0, y: 0 };
         var joyR = { x: 0, y: 0 };
         var keysDown = {};
+        // 輸入閂鎖：切換場地／回起飛點時清除所有殘留桿量，且在該輸入回到中立前不接受它，
+        // 避免上一場地推著的油門（觸控／鍵盤／手把／手機遙控）帶進新場地持續爬升。
+        var latchedKeys = {};
+        var inputLatch = { touch: false, pad: false, remote: false };
+        var stickPointersDown = 0;
+        function resetFlightInputs(latchKeys) {
+          if (latchKeys !== false) {
+            Object.keys(keysDown).forEach(function (code) { if (keysDown[code]) latchedKeys[code] = true; });
+          }
+          keysDown = {};
+          joyL.x = 0; joyL.y = 0; joyR.x = 0; joyR.y = 0;
+          var knobL = document.getElementById('knobL'); if (knobL) setKnob(knobL, joyL, 35);
+          var knobR = document.getElementById('knobR'); if (knobR) setKnob(knobR, joyR, 35);
+          if (typeof remoteJoyL !== 'undefined' && remoteJoyL) {
+            remoteJoyL.x = 0; remoteJoyL.y = 0; remoteJoyR.x = 0; remoteJoyR.y = 0;
+            var knobRL = document.getElementById('knobRL'); if (knobRL) setKnob(knobRL, remoteJoyL, 35);
+            var knobRR = document.getElementById('knobRR'); if (knobRR) setKnob(knobRR, remoteJoyR, 35);
+          }
+          if (typeof padInput !== 'undefined' && padInput) { padInput.x = 0; padInput.y = 0; padInput.rx = 0; padInput.ry = 0; }
+          if (typeof remoteInput !== 'undefined' && remoteInput) {
+            remoteInput.lx = 0; remoteInput.ly = 0; remoteInput.rx = 0; remoteInput.ry = 0; remoteInput.last = 0;
+          }
+          inputLatch.touch = true; inputLatch.pad = true; inputLatch.remote = true;
+        }
         var camSmooth = null;
         var flightBtn = document.getElementById('flightBtn');
         var flightHud = document.getElementById('flightHud');
@@ -6943,13 +7325,26 @@ three/build/three.module.js:
 
         function setFlightCam(mode) {
           flightCam = mode;
-          chaseBtn.setAttribute('aria-pressed', mode === 'chase' ? 'true' : 'false');
-          fpvBtn.setAttribute('aria-pressed', mode === 'fpv' ? 'true' : 'false');
-          droneMarker.visible = flightMode && mode === 'chase';
+          document.querySelectorAll('[data-cam]').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.dataset.cam === mode ? 'true' : 'false');
+          });
+          droneMarker.visible = flightMode && mode !== 'fpv';
           camSmooth = null;
+          stage.dataset.flightCam = mode;
         }
-        chaseBtn.addEventListener('click', function () { setFlightCam('chase'); });
-        fpvBtn.addEventListener('click', function () { setFlightCam('fpv'); });
+        document.querySelectorAll('[data-cam]').forEach(function (b) {
+          b.addEventListener('click', function () { setFlightCam(b.dataset.cam); });
+        });
+        var camBarToggle = document.getElementById('camBarToggle');
+        function setCamBarCollapsed(collapsed) {
+          flightCamBar.classList.toggle('collapsed', collapsed);
+          camBarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          camBarToggle.textContent = collapsed ? '視角▸' : '視角▾';
+        }
+        camBarToggle.addEventListener('click', function () {
+          setCamBarCollapsed(!flightCamBar.classList.contains('collapsed'));
+        });
+        if (window.innerWidth <= 700) setCamBarCollapsed(true); // 手機預設收合，只留小按鈕
 
         function resetFlightPos() {
           if (activeVenue === 'caa') {
@@ -6967,6 +7362,8 @@ three/build/three.module.js:
           droneVel.set(0, 0, 0);
           drone.rotation.set(0, heading, 0);
           camSmooth = null;
+          resetFlightInputs(); // 切場地／回起飛點：桿量與按鍵歸零並閂鎖到中立，速度已清零、自動起飛/RTH 由 simOnResetPos 結束
+          if (typeof simOnResetPos === 'function') simOnResetPos();
         }
         document.getElementById('homeBtn').addEventListener('click', function () {
           resetFlightPos();
@@ -6989,10 +7386,13 @@ three/build/three.module.js:
             if (len > max && len > 0) { dx = dx / len * max; dy = dy / len * max; }
             joy.x = dx / max; joy.y = -dy / max;
             knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+            if (Math.hypot(joy.x, joy.y) < 0.08) inputLatch.touch = false; // 回到中立，解除切場地閂鎖
           }
           base.addEventListener('pointerdown', function (e) {
+            if (pid !== null) return;
             pid = e.pointerId;
-            base.setPointerCapture(pid);
+            stickPointersDown++;
+            try { base.setPointerCapture(pid); } catch (err) {}
             update(e);
             e.preventDefault();
           });
@@ -7000,6 +7400,7 @@ three/build/three.module.js:
           function release(e) {
             if (e.pointerId !== pid) return;
             pid = null;
+            stickPointersDown = Math.max(0, stickPointersDown - 1);
             var r = base.getBoundingClientRect();
             var max = r.width / 2 - 27;
             if (springX) joy.x = 0;
@@ -7008,8 +7409,10 @@ three/build/three.module.js:
           }
           base.addEventListener('pointerup', release);
           base.addEventListener('pointercancel', release);
+          base.addEventListener('lostpointercapture', release);
         }
-        setupStick('stickL', 'knobL', joyL, true, false);   // 油門不回中（Mode 2 左桿）
+        // DJI Mode 2 左桿油門是彈簧回中：放開回中懸停。若不回中，殘留 ly 會讓 tvy 持續為正一直爬升（公園爬升最快、最明顯）。
+        setupStick('stickL', 'knobL', joyL, true, true);
         setupStick('stickR', 'knobR', joyR, true, true);
 
         /* ---------- 全螢幕設定 ---------- */
@@ -7210,8 +7613,8 @@ three/build/three.module.js:
         }
         document.getElementById('hostCopyBtn').addEventListener('click', function () { copyText('hostOffer'); });
         document.getElementById('remoteCopyBtn').addEventListener('click', function () { copyText('remoteAnswer'); });
-        // 遙控畫面雙搖桿（與主畫面同一套 setupStick，Mode 2：左桿油門不回中）
-        setupStick('stickRL', 'knobRL', remoteJoyL, true, false);
+        // 遙控畫面雙搖桿（與主畫面同一套 setupStick，Mode 2：左右桿放開都回中，左桿回中懸停）
+        setupStick('stickRL', 'knobRL', remoteJoyL, true, true);
         setupStick('stickRR', 'knobRR', remoteJoyR, true, true);
         var remoteOverlay = document.getElementById('remoteOverlay');
         var roValues = document.getElementById('roValues');
@@ -7224,6 +7627,12 @@ three/build/three.module.js:
           if (on) { openBc(); if (!sendTimer) sendTimer = setInterval(sendRemoteSticks, 50); }
           else {
             remoteJoyL.x = 0; remoteJoyL.y = 0; remoteJoyR.x = 0; remoteJoyR.y = 0;
+            setKnob(document.getElementById('knobRL'), remoteJoyL, 35);
+            setKnob(document.getElementById('knobRR'), remoteJoyR, 35);
+            // 結束遙控前先送一包歸零桿量，電腦端不必等逾時才停下爬升
+            var zeroPayload = { type: 'sticks', from: bcId, lx: 0, ly: 0, rx: 0, ry: 0 };
+            if (bc) { try { bc.postMessage(zeroPayload); } catch (e) {} }
+            if (rtcDc && rtcDc.readyState === 'open') { try { rtcDc.send(JSON.stringify(zeroPayload)); } catch (e) {} }
             if (sendTimer) { clearInterval(sendTimer); sendTimer = null; }
           }
         }
@@ -7242,11 +7651,14 @@ three/build/three.module.js:
 
         window.addEventListener('keydown', function (e) {
           if (e.code === 'Escape' && expandedFallback) setExpandedFallback(false);
-          keysDown[e.code] = true;
+          // 切場地當下還按著的鍵先閂鎖：repeat 事件不算新輸入，放開後再按才生效
+          if (!latchedKeys[e.code]) keysDown[e.code] = true;
           if (flightMode && (e.code.indexOf('Arrow') === 0 || e.code === 'Space')) e.preventDefault();
+          if (flightMode && typeof simKey === 'function') simKey(e);
         });
-        window.addEventListener('keyup', function (e) { keysDown[e.code] = false; });
-        window.addEventListener('blur', function () { keysDown = {}; });
+        window.addEventListener('keyup', function (e) { keysDown[e.code] = false; delete latchedKeys[e.code]; });
+        window.addEventListener('blur', function () { resetFlightInputs(false); });
+        document.addEventListener('visibilitychange', function () { if (document.hidden) resetFlightInputs(false); });
 
         function setFlight(on) {
           flightMode = on;
@@ -7262,6 +7674,8 @@ three/build/three.module.js:
           stage.classList.toggle('flying', on);
           flightHud.hidden = !on;
           flightCamBar.hidden = !on;
+          if (on) setPartsPanel(false); // 飛行畫面不顯示主要部件面板
+          document.getElementById('simBar').hidden = !on;
           document.getElementById('stickLWrap').hidden = !on;
           document.getElementById('stickRWrap').hidden = !on;
           if (on) ensureActiveVenue();
@@ -7281,14 +7695,14 @@ three/build/three.module.js:
             scene.fog = activeVenue === 'park' ? new THREE.Fog(0x8fc3e8, 130, 340) : new THREE.Fog(0x8fc3e8, 85, 230);
             resetFlightPos();
             setFlightCam('chase');
+            if (typeof simOnEnterFlight === 'function') simOnEnterFlight();
             if (activeVenue === 'caa') subjectReset();
             if (activeVenue === 'park') lawReset(false);
           } else {
+            if (typeof simOnExitFlight === 'function') simOnExitFlight();
             scene.background = null;
             scene.fog = null;
-            joyL.x = 0; joyL.y = 0; joyR.x = 0; joyR.y = 0;
-            setKnob(document.getElementById('knobL'), joyL, 35);
-            setKnob(document.getElementById('knobR'), joyR, 35);
+            resetFlightInputs(false);
             drone.position.set(0, DISPLAY_GROUND_Y, 0);
             drone.rotation.set(0, 0, 0);
             droneVel.set(0, 0, 0);
@@ -7315,6 +7729,8 @@ three/build/three.module.js:
           if (parkVenue) parkVenue.visible = on && activeVenue === 'park';
           examPanel.hidden = !(on && activeVenue === 'caa');
           parkPanel.hidden = !(on && activeVenue === 'park');
+          var noFlyBanner = document.getElementById('noFlyBanner');
+          if (noFlyBanner) noFlyBanner.hidden = !(on && activeVenue === '101'); // 101 禁航區小條警告，不擋畫面中央
           if (targetMarker) targetMarker.visible = !!(on && activeVenue === 'caa' && currentSubject !== 'A' && currentSubject !== 'C' && currentSubject !== 'G');
         }
         function setVenue(name) {
@@ -7336,6 +7752,9 @@ three/build/three.module.js:
             resetFlightPos();
             if (name === 'caa') subjectReset();
             if (name === 'park') lawReset(false);
+            if (name === '101' && typeof simSetStatus === 'function' && typeof sim !== 'undefined' && sim) {
+              simSetStatus('<b>台北 101 · 信義區</b>：現實此區為禁止遙控無人機飛航區域，本場地僅供模擬（實際飛行前查 drone.caa.gov.tw）。起飛即開禁航區模擬罰單 30 萬元（每趟一次）；撞車、撞建築、撞樹重撞會炸機並依民航局法規處罰。');
+            }
           }
         }
         venue101Btn.addEventListener('click', function () { setVenue('101'); });
@@ -7906,6 +8325,14 @@ three/build/three.module.js:
           if (!law || law.latches[kind]) return;
           law.latches[kind] = true;
           law.counts[kind]++;
+          // 違規當下直接開模擬罰單（依民航局量罰標準）
+          var fine = kind === 'height' ? { amount: 300000, item: '逾 400 呎（約 120 m）飛行，廢止操作證' }
+            : kind === 'people' ? { amount: 60000, item: '人群聚集／室外集會上空活動' }
+            : { amount: 30000, item: '未與建築物／障礙物／車輛保持 30 公尺以上距離' };
+          if (typeof simIssueTicket === 'function' && typeof sim !== 'undefined' && sim) {
+            simIssueTicket(fine.amount, fine.item, text);
+            text += '｜模擬罰單 ' + fmtFine(fine.amount);
+          }
           law.events.push(fmtTime(law.elapsed) + ' ' + text);
           lawRender();
         }
@@ -7968,30 +8395,1016 @@ three/build/three.module.js:
         }
         syncSubjectMenu();
 
+        /* ---------- 飛行模擬器（物理 / 模式 / 風 / 電量 / 避障 / RTH / 訓練） ---------- */
+        var SIM_MODES = {
+          cine:   { label: 'Cine 電影',   speedMul: 0.45, climbMul: 0.5, accelMul: 0.45, brakeMul: 0.8, tilt: 0.16, yaw: 0.7,  yawRate: 2.2, drain: 0.85 },
+          normal: { label: 'Normal 一般', speedMul: 1,    climbMul: 1,   accelMul: 1,    brakeMul: 1.6, tilt: 0.30, yaw: 1.25, yawRate: 3.5, drain: 1 },
+          sport:  { label: 'Sport 運動',  speedMul: 1.9,  climbMul: 1.8, accelMul: 1.9,  brakeMul: 1.2, tilt: 0.50, yaw: 1.9,  yawRate: 5,   drain: 1.8 }
+        };
+        var sim = {
+          mode: 'normal', atti: false,
+          windSpeed: 0, windDir: 'west', windEff: 0,
+          battery: 100, drainRate: 0.26, lowWarned: false, autoRthDone: false,
+          home: { x: 0, z: 0 }, yawVel: 0,
+          rth: { active: false, phase: '', alt: 20, auto: false },
+          auto: { phase: '' }, // takeoff | land
+          crashed: false, crashReason: '', crashSummarized: false,
+          airborne: false, flightTime: 0, maxAlt: 0, maxDist: 0, violations: 0,
+          summaryShown: false, wasAirborneHigh: false, touchVy: 0,
+          limitLatch: false, obstacleLatch: false, bounceLatch: false,
+          fineTotal: 0, tickets: [], lastCrash: null, // 模擬罰款累計：重置飛行保留，按「清零罰款」才歸零
+          law101: { noFly: false, height: false, people: false, obstacle: false, warnText: '' }, // 101 法規：同類違規每趟只開一次
+          warnCache: '', obstacleCache: '', statusCache: '',
+          training: { type: 'none', progress: 0, done: false, score: null, tx: 0, tz: 0, talt: 2, devSum: 0, devN: 0, prevAng: null, swept: 0, armed: false, result: '' }
+        };
+        var simEls = {
+          bar: document.getElementById('simBar'), status: document.getElementById('simStatus'),
+          warn: document.getElementById('hudWarn'), obstacle: document.getElementById('hudObstacle'),
+          batt: document.getElementById('hudBatt'), battBar: document.getElementById('hudBattBar'),
+          battTime: document.getElementById('hudBattTime'), dist: document.getElementById('hudDist'),
+          vspd: document.getElementById('hudVspd'), wind: document.getElementById('hudWind'),
+          sats: document.getElementById('hudSats'), signal: document.getElementById('hudSignal'),
+          time: document.getElementById('hudTime'), attiHud: document.getElementById('hudAtti'),
+          attiBtn: document.getElementById('attiBtn'), takeoffBtn: document.getElementById('takeoffBtn'),
+          summary: document.getElementById('simSummary'), summaryBody: document.getElementById('simSummaryBody'),
+          summaryTitle: document.getElementById('simSummaryTitle'),
+          summaryNote: document.getElementById('simSummaryNote'),
+          summaryReset: document.getElementById('simSummaryReset'),
+          fine: document.getElementById('hudFine'),
+          altLimit: document.getElementById('altLimit'), distLimit: document.getElementById('distLimit')
+        };
+        function simMode() { return SIM_MODES[sim.mode]; }
+        function simAlt() { return Math.max(0, drone.position.y - FLIGHT_GROUND_Y); }
+        function simHomeDist() { return Math.hypot(drone.position.x - sim.home.x, drone.position.z - sim.home.z); }
+        function simBaseSpeed() { return activeVenue === 'park' ? 7.5 : 4.25; } // Normal 基準（已調慢，不改回舊速度）
+        function simBaseClimb() { return activeVenue === 'park' ? 3.5 : 1.8; }
+        function simVenueMaxAlt() { return activeVenue === 'caa' ? 26 : (activeVenue === 'park' ? 126 : 52); }
+        function simMaxSpeed() { return simBaseSpeed() * simMode().speedMul; }
+        function simSetStatus(html) {
+          if (sim.statusCache === html) return; sim.statusCache = html;
+          if (simEls.status) simEls.status.innerHTML = html;
+        }
+        /* ---------- 模擬罰單（依民航局量罰標準表） ----------
+           逾 400 呎（約 120 m）：30 萬元並廢止操作證；人群聚集／室外集會上空：6 萬元；
+           未與建築物、障礙物、高速公路等保持 30 公尺以上及其他飛航遵守事項：3 萬元。
+           模擬罰單，實際裁處由主管機關依情節認定，民事賠償另計。 */
+        function fmtFine(n) {
+          var wan = n % 10000 === 0 ? '（' + (n / 10000) + ' 萬元）' : '';
+          return 'NT$ ' + n.toLocaleString('en-US') + wan;
+        }
+        function simSyncFineHud() {
+          if (simEls.fine) simEls.fine.textContent = 'NT$ ' + sim.fineTotal.toLocaleString('en-US');
+          stage.dataset.fineTotal = String(sim.fineTotal);
+          stage.dataset.tickets = String(sim.tickets.length);
+        }
+        function simSyncLaw101Dataset() {
+          var l = sim.law101;
+          stage.dataset.law101 = 'noFly:' + (l.noFly ? 1 : 0) + ',height:' + (l.height ? 1 : 0) +
+            ',people:' + (l.people ? 1 : 0) + ',obstacle:' + (l.obstacle ? 1 : 0);
+        }
+        function simIssueTicket(amount, item, detail) {
+          if (!amount || amount <= 0) return null;
+          var ticket = { amount: amount, item: item, detail: detail || '' };
+          sim.tickets.push(ticket);
+          sim.fineTotal += amount;
+          simSyncFineHud();
+          return ticket;
+        }
+        // 依碰撞對象與當時情境決定罰款：kind = person | car | building | object | cone
+        function simFineForCollision(kind, label, alt) {
+          if (alt > 120) return { amount: 300000, item: '逾 400 呎（約 120 m）飛行，廢止操作證' };
+          if (kind === 'person') return { amount: 60000, item: '人群聚集／室外集會上空活動（撞到' + label + '）' };
+          if (kind === 'cone') return { amount: 0, item: '術科練習場角錐，不開單' };
+          return { amount: 30000, item: '未與建築物／障礙物／車輛保持 30 公尺以上距離（撞到' + label + '）' };
+        }
+        function simClearFines() {
+          sim.fineTotal = 0; sim.tickets = [];
+          simSyncFineHud();
+          simSetStatus('<b>罰款累計已清零</b>。模擬罰單重新計算。');
+        }
+        /* ---------- 台北 101 法規罰則（比照公園，依民航局量罰標準） ----------
+           現實信義區松仁路／101 周邊為民航局公告禁止遙控無人機飛航區域：
+           101 場地起飛即開禁航區飛航罰單 30 萬元（每趟一次，重置／重新起飛才再開），
+           並提示廢止操作證、得沒入無人機。逾 400 呎 30 萬、人群上空 6 萬、
+           未遠離建築物／障礙物／道路／車輛 30 公尺以上 3 萬，與公園一致；
+           同一違規類型同一趟只開一次（市區距離判定不刷單），HUD 警告持續顯示。
+           模擬罰單，實際裁處由主管機關依情節認定，民事賠償另計。 */
+        var SIM_LAW101_FINES = {
+          noFly: { amount: 300000, item: '於禁止遙控無人機飛航區域飛航（台北 101／信義區），廢止操作證，得沒入無人機' },
+          height: { amount: 300000, item: '逾 400 呎（約 120 m）飛行，廢止操作證' },
+          people: { amount: 60000, item: '人群聚集／室外集會上空活動' },
+          obstacle: { amount: 30000, item: '未與建築物／障礙物／道路／車輛保持 30 公尺以上距離' }
+        };
+        function simLaw101ResetFlight() {
+          sim.law101 = { noFly: false, height: false, people: false, obstacle: false, warnText: '' };
+          simSyncLaw101Dataset();
+        }
+        // 純判定：目前情境違反哪些項目（不看閂鎖，方便測試）
+        function simLaw101Violations(alt, nearestPerson, peopleNear, nearestObs) {
+          var out = [];
+          if (alt > 0.4 && alt > 120) out.push('height');
+          if (alt > 0.4 && alt < 25 && (nearestPerson < 8 || peopleNear >= 3)) out.push('people');
+          if (alt > 0.4 && nearestObs < 30) out.push('obstacle');
+          return out;
+        }
+        // 開單（同類每趟一次）：已開過回傳 null，不重複累加
+        function simLaw101Ticket(kind, detail) {
+          if (sim.law101[kind]) return null;
+          sim.law101[kind] = true;
+          sim.violations++;
+          var fine = SIM_LAW101_FINES[kind];
+          var ticket = simIssueTicket(fine.amount, fine.item, detail || '');
+          simSyncLaw101Dataset();
+          simSetStatus('<b>⚠ 違規開單</b>：' + fine.item + '。模擬罰單 ' + fmtFine(fine.amount) +
+            '，累計 ' + fmtFine(sim.fineTotal) + '（本趟同類違規只開一次；模擬罰單，民事賠償另計）。');
+          return ticket;
+        }
+        // 101 場地起飛當下：禁航區飛航罰單（每趟一次）
+        function simLaw101Takeoff() {
+          if (activeVenue !== '101') return null;
+          return simLaw101Ticket('noFly', '台北 101 場地起飛：現實此區禁止飛航，本場地僅供模擬');
+        }
+        // 101 場地最近障礙物（建築／塔身／樹／路燈／號誌／車輛／道路，3D 距離；不含行人與穿越圈）
+        function simLaw101NearestObstacle() {
+          var alt = simAlt(), px = drone.position.x, pz = drone.position.z;
+          var best = { dist: 1e9, label: '' };
+          function consider(d, label) { if (d < best.dist) best = { dist: d, label: label }; }
+          var half = alt < 4.4 ? 10.2 : Math.max(2.6, 6.1 - (alt - 5.4) * 0.075);
+          consider(Math.hypot(Math.max(Math.abs(px - T101.x) - half, 0), Math.max(Math.abs(pz - T101.z) - half, 0),
+            alt > 52 ? alt - 52 : 0), '台北 101');
+          (venueObstacles || []).forEach(function (o) {
+            if (o.label === '穿越圈立柱') return;
+            var horiz;
+            if (o.hw) horiz = Math.hypot(Math.max(Math.abs(px - o.x) - o.hw, 0), Math.max(Math.abs(pz - o.z) - o.hd, 0));
+            else horiz = Math.max(0, Math.hypot(px - o.x, pz - o.z) - (o.r || 0.6));
+            consider(Math.hypot(horiz, alt > o.h ? alt - o.h : 0), o.label);
+          });
+          trafficCars.forEach(function (rec) {
+            consider(Math.hypot(px - rec.group.position.x, pz - rec.group.position.z, alt - 1.5), '行駛車輛');
+          });
+          ROADS_H.forEach(function (hz) {
+            consider(Math.hypot(Math.max(0, Math.abs(pz - hz) - 4.8), alt), '道路');
+          });
+          ROADS_V.forEach(function (vx) {
+            consider(Math.hypot(Math.max(0, Math.abs(px - vx) - 4.8), alt), '道路');
+          });
+          return best;
+        }
+        // 每幀判定（101 場地）：開單走閂鎖，HUD 警告文字持續更新
+        function simLaw101Update(alt) {
+          if (activeVenue !== '101' || alt <= 0.4 || sim.crashed) { sim.law101.warnText = ''; return; }
+          var nearestPerson = 1e9, peopleNear = 0;
+          venuePeople.forEach(function (rec) {
+            var d = Math.hypot(drone.position.x - rec.group.position.x, drone.position.z - rec.group.position.z);
+            if (d < nearestPerson) nearestPerson = d;
+            if (d < 15) peopleNear++;
+          });
+          var obs = simLaw101NearestObstacle();
+          var kinds = simLaw101Violations(alt, nearestPerson, peopleNear, obs.dist);
+          kinds.forEach(function (kind) {
+            var detail = kind === 'height' ? '高度逾 400 呎（約 120 m）：目前 ' + alt.toFixed(1) + ' m'
+              : kind === 'people' ? '人群上空／太接近人：最近的人 ' + nearestPerson.toFixed(1) + ' m'
+              : '距' + obs.label + '不足 30 m：目前 ' + obs.dist.toFixed(1) + ' m';
+            simLaw101Ticket(kind, detail);
+          });
+          if (kinds.indexOf('height') >= 0) sim.law101.warnText = '⚠ 違規：高度逾 400 呎（約 120 m），請立即下降（模擬罰單已開，本趟一次）';
+          else if (kinds.indexOf('people') >= 0) sim.law101.warnText = '⚠ 違規：人群聚集上空活動，最近的人 ' + nearestPerson.toFixed(1) + ' m（模擬罰單已開，本趟一次）';
+          else if (kinds.indexOf('obstacle') >= 0) sim.law101.warnText = '⚠ 違規：距' + obs.label + ' ' + obs.dist.toFixed(1) + ' m，未保持 30 公尺以上（模擬罰單已開，本趟一次）';
+          else sim.law101.warnText = '';
+        }
+        // 碰撞結果純判定：撞人門檻最低，車與建築次之，物品最高
+        function simCollisionOutcome(kind, impactSpeed) {
+          var crashThreshold = kind === 'person' ? 1.2 : (kind === 'car' || kind === 'building') ? 2.2 : 2.8;
+          return impactSpeed >= crashThreshold ? 'crash' : 'bounce';
+        }
+        function simModeStatus() {
+          var m = simMode();
+          simSetStatus('<b>' + m.label + '模式</b>：最高水平速度約 ' + simMaxSpeed().toFixed(1) + ' m/s' +
+            (sim.mode === 'normal' ? '（公園 7.5、術科與 101 場地 4.25 的調慢基準）' : '') +
+            (sim.atti ? '；<b>ATTI 姿態模式</b>：無 GPS 定位，放桿不會自動煞停，會隨風漂移。' : '；放桿自動煞車懸停。') +
+            (sim.windSpeed > 0 ? ' 風速 ' + sim.windSpeed.toFixed(1) + ' m/s（含陣風）。' : ''));
+        }
+        function simSyncModeUI() {
+          document.querySelectorAll('[data-sim-mode]').forEach(function (b) {
+            var on = b.dataset.simMode === sim.mode;
+            b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-hud-mode]').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.dataset.hudMode === sim.mode ? 'true' : 'false');
+          });
+          if (simEls.attiBtn) { simEls.attiBtn.classList.toggle('active', sim.atti); simEls.attiBtn.setAttribute('aria-pressed', sim.atti ? 'true' : 'false'); }
+          if (simEls.attiHud) { simEls.attiHud.classList.toggle('atti-on', sim.atti); simEls.attiHud.setAttribute('aria-pressed', sim.atti ? 'true' : 'false'); }
+          stage.dataset.simMode = sim.mode; stage.dataset.atti = sim.atti ? '1' : '0';
+        }
+        function simSetMode(m) { if (!SIM_MODES[m]) return; sim.mode = m; simSyncModeUI(); simModeStatus(); }
+        function simSetAtti(on) { sim.atti = !!on; simSyncModeUI(); simModeStatus(); }
+        function simWindVector(t) {
+          // 陣風：兩個不同頻率的波疊加，風速隨時間起伏
+          var gust = sim.windSpeed > 0 ? Math.max(0.25, 1 + 0.35 * Math.sin(t * 0.7) + 0.25 * Math.sin(t * 1.7 + 1.3)) : 0;
+          var s = sim.windSpeed * gust;
+          sim.windEff = s;
+          if (sim.windDir === 'east') return { x: -s, z: 0, speed: s };
+          if (sim.windDir === 'north') return { x: 0, z: s, speed: s };
+          if (sim.windDir === 'south') return { x: 0, z: -s, speed: s };
+          return { x: s, z: 0, speed: s }; // 西風吹向東
+        }
+        function simWindLabel() {
+          return { west: '西風', east: '東風', north: '北風', south: '南風' }[sim.windDir] || '';
+        }
+        function simResetSession() {
+          sim.flightTime = 0; sim.maxAlt = 0; sim.maxDist = 0; sim.violations = 0;
+          sim.airborne = false; sim.wasAirborneHigh = false; sim.summaryShown = false;
+          sim.limitLatch = false; sim.obstacleLatch = false; sim.autoRthDone = false; sim.lowWarned = false;
+          simLaw101ResetFlight(); // 重置／回起飛點：101 法規閂鎖清除，下一趟重新判定
+          simTrainingReset();
+        }
+        function simOnResetPos() {
+          sim.home.x = drone.position.x; sim.home.z = drone.position.z;
+          sim.rth.active = false; sim.rth.phase = ''; sim.auto.phase = '';
+          sim.crashed = false; sim.crashReason = ''; sim.crashSummarized = false; sim.yawVel = 0;
+          sim.lastCrash = null; // 罰款累計保留不清零（結算面板有「清零罰款」）
+          props.forEach(function (p) { p.prop.scale.set(1, 1, 1); }); // 換新機：槳葉恢復
+          if (simEls.summary) simEls.summary.hidden = true;
+          simResetSession(); simSyncRthUI();
+        }
+        function simOnEnterFlight() {
+          simSyncModeUI(); simModeStatus(); simSyncFineHud(); simSyncLaw101Dataset();
+          if (activeVenue === '101') {
+            simSetStatus('<b>台北 101 · 信義區</b>：現實此區為禁止遙控無人機飛航區域，本場地僅供模擬（實際飛行前查 drone.caa.gov.tw）。起飛即開禁航區模擬罰單 30 萬元（每趟一次）；撞車、撞建築、撞樹重撞會炸機並依民航局法規處罰。');
+          }
+        }
+        function simOnExitFlight() {
+          if ((sim.airborne || sim.flightTime > 4) && !sim.summaryShown) simShowSummary('飛行摘要（結束飛行）');
+          sim.rth.active = false; sim.auto.phase = ''; simSyncRthUI();
+        }
+        function simSyncRthUI() {
+          var on = sim.rth.active;
+          ['rthBtn', 'rthBtn2'].forEach(function (id) {
+            var b = document.getElementById(id); if (!b) return;
+            b.textContent = id === 'rthBtn' ? (on ? '取消RTH' : 'RTH') : (on ? '取消返航' : '返航 RTH'); // 視角列小按鈕用短字
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.classList.toggle('rth-on', on); b.classList.toggle('active', on && id === 'rthBtn2');
+          });
+          stage.dataset.rth = on ? sim.rth.phase : '';
+        }
+        function simStartRTH(auto) {
+          if (sim.crashed) { simSetStatus('已墜落，請按「回起飛點」重置後再飛。'); return; }
+          if (simAlt() < 0.5) { simSetStatus('尚未起飛：先推油門或按「自動起飛」，升空後才能返航 RTH。'); return; }
+          var sel = document.getElementById('rthAlt');
+          sim.rth.alt = Math.min(parseFloat(sel ? sel.value : 20) || 20, simVenueMaxAlt());
+          sim.rth.active = true; sim.rth.auto = !!auto; sim.auto.phase = '';
+          sim.rth.phase = simAlt() < sim.rth.alt - 0.5 ? 'climb' : 'cruise';
+          simSyncRthUI();
+          simSetStatus((auto ? '<b>低電量自動返航</b>' : '<b>返航 RTH</b>') + '：先爬升至 ' + sim.rth.alt + ' m，再飛回起飛點降落；按 H 或「取消返航」可中途取消。');
+        }
+        function simCancelRTH() {
+          if (!sim.rth.active) return;
+          sim.rth.active = false; sim.rth.phase = ''; simSyncRthUI();
+          simSetStatus('已取消返航，恢復手動操控（' + simMode().label + '模式）。');
+        }
+        function simToggleRTH() { if (sim.rth.active) simCancelRTH(); else simStartRTH(false); }
+        function simTakeoffLand() {
+          if (sim.crashed) { simSetStatus('已墜落，請按「回起飛點」重置。'); return; }
+          if (sim.rth.active) { simCancelRTH(); return; }
+          if (simAlt() < 0.4) {
+            if (sim.battery <= 5) { simSetStatus('電量過低，請先換電池再起飛。'); return; }
+            sim.auto.phase = 'takeoff';
+            simSetStatus('<b>自動起飛</b>：爬升至 ' + (activeVenue === 'caa' ? '1.6' : '2.2') + ' m 懸停。');
+          } else {
+            sim.auto.phase = 'land';
+            simSetStatus('<b>自動降落</b>：原地緩降，接地後顯示飛行摘要。');
+          }
+        }
+        function simSwapBattery() {
+          if (simAlt() > 0.4) { simSetStatus('飛行中不能換電池，請先降落。'); return; }
+          sim.battery = 100; sim.lowWarned = false; sim.autoRthDone = false;
+          simSetStatus('<b>已換上滿電電池</b>（100%）。');
+          simUpdateHud(0, elapsed);
+        }
+        function simCrash(reason, info) {
+          if (sim.crashed) return;
+          sim.crashed = true; sim.crashReason = reason; sim.violations++;
+          sim.lastCrash = info || null;
+          sim.rth.active = false; sim.auto.phase = ''; simSyncRthUI();
+          // 槳葉破損效果：一支槳縮短變形，飛行迴圈同時停轉並淡出槳影
+          if (props[0]) props[0].prop.scale.set(0.5, 1, 0.5);
+          if (props[2]) props[2].prop.scale.set(0.72, 1, 0.72);
+          var fineText = info && info.ticket ? '模擬罰單 ' + fmtFine(info.ticket.amount) + '，累計 ' + fmtFine(sim.fineTotal) + '。' : '';
+          simSetStatus('<b>💥 炸機</b>：' + reason + '。' + fineText + '落地後看結算，按「換新機再飛」重置（罰款累計保留）。');
+        }
+        function simVenueViolations() {
+          var n = 0;
+          if (activeVenue === 'park' && typeof law !== 'undefined' && law) n += law.counts.height + law.counts.people + law.counts.obstacle;
+          if (activeVenue === 'caa') {
+            if (currentSubject === 'C' && typeof exam !== 'undefined' && exam) n += exam.outCount + exam.stallCount;
+            else if (typeof subj !== 'undefined' && subj) n += subj.warnCount || 0;
+          }
+          return n;
+        }
+        function simShowSummary(title) {
+          sim.summaryShown = true;
+          var tr = sim.training;
+          var trainText = tr.type === 'none' ? '自由飛行' :
+            (tr.result || (tr.done ? '完成' : '未完成（進度 ' + Math.round(tr.progress) + (tr.type === 'circle' ? '°' : ' 秒') + '）'));
+          var rows = [
+            ['飛行時間', fmtTime(sim.flightTime)], ['最高高度', sim.maxAlt.toFixed(1) + ' m'],
+            ['最遠距離', sim.maxDist.toFixed(1) + ' m'], ['違規次數', (sim.violations + simVenueViolations()) + ' 次'],
+            ['電量剩餘', Math.max(0, sim.battery).toFixed(0) + '%'], ['訓練結果', trainText],
+            ['降落距起飛點', simHomeDist().toFixed(1) + ' m'], ['飛行模式', simMode().label + (sim.atti ? ' + ATTI' : '')]
+          ];
+          var isCrash = sim.crashed || !!sim.lastCrash;
+          if (isCrash && sim.lastCrash) {
+            var lc = sim.lastCrash;
+            rows.push(['撞到', lc.label]);
+            rows.push(['撞擊速度', lc.speed.toFixed(1) + ' m/s']);
+            rows.push(['撞擊高度', lc.alt.toFixed(1) + ' m']);
+            if (lc.ticket) {
+              rows.push(['違規項目', lc.ticket.item]);
+              rows.push(['本次罰款', fmtFine(lc.ticket.amount), 'fine']);
+            } else if (lc.fineItem) {
+              rows.push(['違規項目', lc.fineItem]);
+              rows.push(['本次罰款', 'NT$ 0（不開單）']);
+            }
+          } else if (sim.crashed) {
+            rows.push(['墜落原因', sim.crashReason]);
+          }
+          if (sim.fineTotal > 0 || sim.tickets.length) {
+            sim.tickets.slice(-6).forEach(function (tk) {
+              rows.push(['模擬罰單', tk.item + ' ' + fmtFine(tk.amount)]);
+            });
+            rows.push(['罰單張數', sim.tickets.length + ' 張']);
+            rows.push(['罰款累計', fmtFine(sim.fineTotal), 'fine']);
+          }
+          simEls.summaryTitle.textContent = isCrash ? '💥 炸機結算' : (title || '飛行摘要');
+          simEls.summary.classList.toggle('crash', isCrash);
+          if (simEls.summaryNote) simEls.summaryNote.hidden = !(sim.fineTotal > 0 || sim.tickets.length);
+          if (simEls.summaryReset) simEls.summaryReset.textContent = isCrash ? '換新機再飛（罰款累計保留）' : '回起飛點';
+          simEls.summaryBody.innerHTML = rows.map(function (r) {
+            return '<div><span>' + r[0] + '</span> <b' + (r[2] ? ' class="' + r[2] + '"' : '') + '>' + r[1] + '</b></div>';
+          }).join('');
+          simEls.summary.hidden = false;
+        }
+        function simTrainingReset() {
+          var tr = sim.training;
+          tr.progress = 0; tr.done = false; tr.score = null; tr.devSum = 0; tr.devN = 0;
+          tr.prevAng = null; tr.swept = 0; tr.armed = false; tr.result = '';
+          if (tr.type === 'hover') {
+            if (simAlt() > 0.5) { tr.tx = drone.position.x; tr.tz = drone.position.z; tr.talt = simAlt(); }
+            else { tr.tx = sim.home.x; tr.tz = sim.home.z; tr.talt = 2; }
+          }
+        }
+        function simTrainingUpdate(dt, alt) {
+          var tr = sim.training;
+          if (tr.type === 'none' || tr.done) return;
+          var hSpeed = Math.hypot(droneVel.x, droneVel.z);
+          if (tr.type === 'hover') {
+            var dev = Math.hypot(drone.position.x - tr.tx, drone.position.z - tr.tz, alt - tr.talt);
+            if (alt > 0.5 && dev < 1.5 && hSpeed < 1.2) {
+              tr.progress += dt; tr.devSum += dev; tr.devN++;
+              if (tr.progress >= 30) {
+                tr.done = true;
+                tr.score = Math.max(0, Math.round(100 - (tr.devSum / Math.max(1, tr.devN)) * 30));
+                tr.result = '定點懸停完成 · ' + tr.score + ' 分';
+                simSetStatus('<b>訓練完成</b>：定點懸停 30 秒，平均偏移 ' + (tr.devSum / Math.max(1, tr.devN)).toFixed(2) + ' m，' + tr.score + ' 分。');
+              } else if (frameCount % 20 === 0) simSetStatus('<b>定點懸停訓練</b>：保持在目標點 1.5 m 內，已累計 ' + tr.progress.toFixed(0) + ' / 30 秒（偏移 ' + dev.toFixed(2) + ' m）。');
+            } else if (frameCount % 20 === 0) simSetStatus('<b>定點懸停訓練</b>：飛到目標高度約 ' + tr.talt.toFixed(1) + ' m 並穩住，已累計 ' + tr.progress.toFixed(0) + ' / 30 秒。');
+          } else if (tr.type === 'circle') {
+            var dx = drone.position.x - sim.home.x, dz = drone.position.z - sim.home.z;
+            var radius = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
+            if (alt > 1 && radius > 5.5 && radius < 11) {
+              if (tr.prevAng !== null) {
+                var dAng = ang - tr.prevAng;
+                while (dAng > Math.PI) dAng -= Math.PI * 2;
+                while (dAng < -Math.PI) dAng += Math.PI * 2;
+                tr.swept += Math.abs(dAng); tr.devSum += Math.abs(radius - 8); tr.devN++;
+              }
+              tr.prevAng = ang; tr.progress = tr.swept * 180 / Math.PI;
+              if (tr.progress >= 360) {
+                tr.done = true;
+                tr.score = Math.max(0, Math.round(100 - (tr.devSum / Math.max(1, tr.devN)) * 18));
+                tr.result = '繞圈完成 · ' + tr.score + ' 分';
+                simSetStatus('<b>訓練完成</b>：繞起飛點一圈（半徑約 8 m），' + tr.score + ' 分。');
+              } else if (frameCount % 20 === 0) simSetStatus('<b>繞圈訓練</b>：以起飛點為圓心、半徑約 8 m 繞行，進度 ' + Math.round(tr.progress / 3.6) + '%（目前半徑 ' + radius.toFixed(1) + ' m）。');
+            } else { tr.prevAng = null; if (frameCount % 20 === 0) simSetStatus('<b>繞圈訓練</b>：先飛到離起飛點約 8 m、高度 1 m 以上再開始繞圈。'); }
+          } else if (tr.type === 'landing') {
+            if (alt > 2) tr.armed = true;
+            if (frameCount % 20 === 0) simSetStatus('<b>精準降落訓練</b>：降回起飛點，越接近中心分數越高（目前距起飛點 ' + simHomeDist().toFixed(1) + ' m）。');
+          }
+        }
+        function simNearestObstacle() {
+          var alt = simAlt(), px = drone.position.x, pz = drone.position.z;
+          var best = { dist: 1e9, label: '', kind: 'object', dx: 0, dz: 0, h: 0 };
+          function kindOf(label) {
+            if (label === '人' || label.indexOf('騎單車') === 0) return 'person';
+            if (label.indexOf('車輛') >= 0) return 'car';
+            if (label === '建築物' || label === '台北 101') return 'building';
+            if (label.indexOf('角錐') === 0) return 'cone';
+            return 'object';
+          }
+          function considerPoint(x, z, h, r, label, vx, vz) {
+            var dx = x - px, dz = z - pz;
+            var horiz = Math.max(0, Math.hypot(dx, dz) - r);
+            var vert = alt > h ? alt - h : 0;
+            var d = Math.hypot(horiz, vert);
+            if (d < best.dist) best = { dist: d, label: label, kind: kindOf(label), dx: dx, dz: dz, h: h, vx: vx || 0, vz: vz || 0 };
+          }
+          function considerBox(x, z, hw, hd, h, label) {
+            var dx = x - px, dz = z - pz;
+            var ox = Math.max(Math.abs(dx) - hw, 0), oz = Math.max(Math.abs(dz) - hd, 0);
+            var vert = alt > h ? alt - h : 0;
+            var d = Math.hypot(ox, oz, vert);
+            if (d < best.dist) best = { dist: d, label: label, kind: kindOf(label), dx: dx, dz: dz, h: h, cx: x, cz: z, hw: hw, hd: hd, vx: 0, vz: 0 };
+          }
+          if (activeVenue === '101') {
+            var half = alt < 4.4 ? 10.2 : Math.max(2.6, 6.1 - (alt - 5.4) * 0.075);
+            considerBox(T101.x, T101.z, half, half, 52, '台北 101');
+            (venueObstacles || []).forEach(function (o) {
+              if (o.hw) considerBox(o.x, o.z, o.hw, o.hd, o.h, o.label);
+              else considerPoint(o.x, o.z, o.h, o.r || 0.6, o.label);
+            });
+            trafficCars.forEach(function (rec) {
+              // 帶車速：車輛撞上懸停中的無人機也算重撞（相對速度判定）
+              considerPoint(rec.group.position.x, rec.group.position.z, rec.truck ? 1.7 : 1.4, 1.9, '行駛車輛',
+                rec.axis === 'h' ? rec.dir * rec.speed : 0, rec.axis === 'v' ? rec.dir * rec.speed : 0);
+            });
+            venuePeople.forEach(function (rec) {
+              considerPoint(rec.group.position.x, rec.group.position.z, 1.7, 0.45, '人');
+            });
+          } else if (activeVenue === 'park') {
+            parkObstacles.forEach(function (o) {
+              var r = o.label === '涼亭' ? 2.6 : (o.label === '遊樂設施' || o.label === '運動場設施' || o.label === '建築物') ? 2.2 : o.label === '樹木' ? 1.2 : 0.8;
+              considerPoint(o.x, o.z, o.h, r, o.label);
+            });
+            var wp = new THREE.Vector3();
+            parkPeople.forEach(function (rec) {
+              rec.group.getWorldPosition(wp);
+              considerPoint(wp.x, wp.z, 1.7, 0.45, '人');
+            });
+            parkCars.forEach(function (rec) {
+              considerPoint(rec.group.position.x, rec.group.position.z, 1.5, 1.9, rec.moving ? '行駛車輛' : '停放車輛',
+                rec.moving ? rec.dir * rec.speed : 0, 0);
+            });
+            if (parkAnimated.cyclist) {
+              considerPoint(parkAnimated.cyclist.group.position.x, parkAnimated.cyclist.group.position.z, 1.7, 0.6, '騎單車的人');
+            }
+          } else {
+            EXAM.cones.forEach(function (id) { var p = EXAM.points[id]; considerPoint(p[0], p[1], 0.9, 0.4, '角錐 ' + id); });
+            [[-30, -22], [30, -22], [-32, 14], [32, 16], [-26, 24], [27, 25], [0, -27]].forEach(function (tp) {
+              considerPoint(tp[0], tp[1], 3.8, 1.4, '樹木');
+            });
+          }
+          // 相對方向（以機頭為前方）
+          var fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
+          var f = best.dx * fwdX + best.dz * fwdZ;
+          var r = best.dx * (-fwdZ) + best.dz * fwdX;
+          var ang = Math.atan2(r, f) * 180 / Math.PI, a = Math.abs(ang), dir;
+          if (a < 30) dir = '前方 ↑';
+          else if (a < 75) dir = (ang > 0 ? '右前方 ↗' : '左前方 ↖');
+          else if (a < 120) dir = (ang > 0 ? '右側 →' : '左側 ←');
+          else if (a < 165) dir = (ang > 0 ? '右後方 ↘' : '左後方 ↙');
+          else dir = '後方 ↓';
+          best.dir = dir;
+          return best;
+        }
+        function simSetWarn(text, cls) {
+          var key = (cls || '') + '|' + text;
+          if (sim.warnCache === key) return; sim.warnCache = key;
+          if (!text) { simEls.warn.hidden = true; return; }
+          simEls.warn.hidden = false;
+          simEls.warn.textContent = text;
+          simEls.warn.className = 'hud-warn' + (cls ? ' ' + cls : '');
+        }
+        function simUpdateHud(dt, t) {
+          var alt = simAlt(), dist = simHomeDist();
+          stage.dataset.battery = Math.max(0, sim.battery).toFixed(0);
+          stage.dataset.crashed = sim.crashed ? '1' : '0';
+          stage.dataset.alt = alt.toFixed(2);
+          stage.dataset.homeDist = dist.toFixed(2);
+          if (dt > 0 && typeof frameCount !== 'undefined' && frameCount % 3 !== 0) return;
+          var hSpeed = Math.hypot(droneVel.x, droneVel.z);
+          hudAlt.textContent = alt.toFixed(1) + ' m';
+          hudSpd.textContent = hSpeed.toFixed(1) + ' m/s';
+          hudHdg.textContent = Math.round(((-heading * 180 / Math.PI) % 360 + 360) % 360) + '°';
+          if (simEls.dist) simEls.dist.textContent = dist.toFixed(0) + ' m';
+          if (simEls.vspd) simEls.vspd.textContent = (droneVel.y >= 0 ? '+' : '') + droneVel.y.toFixed(1) + ' m/s';
+          var batt = Math.max(0, sim.battery);
+          if (simEls.batt) {
+            simEls.batt.textContent = batt.toFixed(0) + '%';
+            simEls.batt.className = batt <= 10 ? 'bad-b' : (batt <= 30 ? 'warn-b' : '');
+          }
+          if (simEls.battBar) {
+            simEls.battBar.className = 'batt-bar' + (batt <= 10 ? ' crit' : (batt <= 30 ? ' low' : ''));
+            simEls.battBar.firstChild.style.width = batt.toFixed(0) + '%';
+          }
+          if (simEls.battTime) {
+            var remain = sim.drainRate > 0.001 ? batt / sim.drainRate : 0;
+            simEls.battTime.textContent = batt <= 0 ? '00:00' : fmtTime(Math.min(remain, 5999));
+          }
+          if (simEls.wind) simEls.wind.textContent = sim.windSpeed > 0 ? (sim.windEff.toFixed(1) + ' m/s ' + simWindLabel()) : '無風';
+          if (simEls.sats) simEls.sats.textContent = sim.atti ? '— ATTI' : String(17 + Math.round(Math.sin(t * 0.11) * 2));
+          if (simEls.signal) {
+            var bars = dist < 30 ? 4 : (dist < 70 ? 3 : (dist < 120 ? 2 : 1));
+            simEls.signal.textContent = '▰'.repeat(bars) + '▱'.repeat(4 - bars);
+          }
+          if (simEls.time) simEls.time.textContent = fmtTime(sim.flightTime);
+          if (simEls.takeoffBtn) simEls.takeoffBtn.textContent = sim.rth.active ? '取消RTH' : (alt > 0.4 ? '降落' : '起飛');
+        }
+        function simStep(dt, lx, ly, rx, ry, t) {
+          if (Math.abs(ly) < 0.04) ly = 0; // 油門中立死區：微小殘留桿量不造成緩慢爬升
+          var m = simMode();
+          var alt = simAlt();
+          var wind = simWindVector(t);
+          var prevVx = droneVel.x, prevVz = droneVel.z;
+          var stickMag = Math.min(1, Math.hypot(rx, ry));
+
+          if (sim.crashed) {
+            if (alt > 0.01) {
+              droneVel.y -= 9.8 * dt;
+              drone.position.y += droneVel.y * dt;
+              drone.position.x += droneVel.x * dt; drone.position.z += droneVel.z * dt;
+              drone.rotation.x += dt * 2.4; drone.rotation.z += dt * 1.7;
+              if (drone.position.y <= FLIGHT_GROUND_Y) {
+                drone.position.y = FLIGHT_GROUND_Y; droneVel.set(0, 0, 0);
+                drone.rotation.x = 0.5; drone.rotation.z = 0.35;
+              }
+            } else if (!sim.crashSummarized) {
+              sim.crashSummarized = true; sim.airborne = false;
+              simShowSummary('飛行摘要（墜落）');
+            }
+            simSetWarn('⚠ 已墜落：' + sim.crashReason + '，按「回起飛點」重置', '');
+            simUpdateHud(dt, t);
+            return { fwdX: Math.sin(heading), fwdZ: Math.cos(heading) };
+          }
+
+          /* --- 電量 --- */
+          var hSpeed0 = Math.hypot(droneVel.x, droneVel.z);
+          var headwind = hSpeed0 > 0.5 ? Math.max(0, -(wind.x * droneVel.x + wind.z * droneVel.z) / hSpeed0) : 0;
+          var drain = alt > 0.3
+            ? 0.26 * m.drain * (1 + (hSpeed0 / Math.max(1, simMaxSpeed())) * 0.5 + Math.max(0, droneVel.y) * 0.25 + headwind * 0.04)
+            : 0.015;
+          sim.drainRate += (drain - sim.drainRate) * Math.min(1, dt * 2);
+          sim.battery = Math.max(0, sim.battery - drain * dt);
+          if (sim.battery <= 0 && alt > 0.4) simCrash('電量耗盡，動力停止');
+          if (sim.battery <= 30 && alt > 0.4 && !sim.lowWarned) {
+            sim.lowWarned = true;
+            simSetStatus('<b>低電量警告</b>：電量 ' + sim.battery.toFixed(0) + '%，請準備返航或降落。');
+          }
+          if (sim.battery <= 20 && alt > 0.4 && !sim.autoRthDone && !sim.rth.active) {
+            sim.autoRthDone = true;
+            if (activeVenue === 'caa') simSetStatus('<b>低電量自動返航提示</b>：電量 20%，術科練習中不自動啟動，請按 H 返航或自行降落。');
+            else simStartRTH(true);
+          }
+
+          /* --- 目標速度（手動 / RTH / 自動起降） --- */
+          var maxSpeed = simMaxSpeed();
+          var maxClimb = simBaseClimb() * m.climbMul;
+          var tvx = null, tvz = null, tvy = ly * maxClimb;
+          var autoPhase = sim.rth.active ? ('rth-' + sim.rth.phase) : sim.auto.phase;
+          if (sim.rth.active) {
+            var dxh = sim.home.x - drone.position.x, dzh = sim.home.z - drone.position.z;
+            var distHome = Math.hypot(dxh, dzh);
+            if (sim.rth.phase === 'climb') {
+              tvx = 0; tvz = 0; tvy = Math.max(0, Math.min(maxClimb, (sim.rth.alt - alt) * 0.8));
+              if (alt >= sim.rth.alt - 0.4 || alt >= simVenueMaxAlt() - 0.2) { sim.rth.phase = 'cruise'; simSyncRthUI(); }
+            } else if (sim.rth.phase === 'cruise') {
+              var cruiseSpeed = Math.min(maxSpeed, Math.max(1.2, distHome * 0.45));
+              tvx = distHome > 0.01 ? dxh / distHome * cruiseSpeed : 0;
+              tvz = distHome > 0.01 ? dzh / distHome * cruiseSpeed : 0;
+              tvy = Math.max(-1, Math.min(1, (sim.rth.alt - alt) * 0.6));
+              var desiredHeading = Math.atan2(dxh, dzh);
+              var dh = desiredHeading - heading;
+              while (dh > Math.PI) dh -= Math.PI * 2;
+              while (dh < -Math.PI) dh += Math.PI * 2;
+              var turn = Math.max(-1.1 * dt, Math.min(1.1 * dt, dh));
+              heading += turn; sim.yawVel = dt > 0 ? -turn / dt : 0;
+              if (distHome < 0.7) { sim.rth.phase = 'descend'; simSyncRthUI(); }
+            } else { // descend
+              tvx = dxh * 0.7; tvz = dzh * 0.7; tvy = alt > 3 ? -1.4 : -0.8;
+            }
+          } else if (sim.auto.phase === 'takeoff') {
+            var targetAlt = activeVenue === 'caa' ? 1.6 : 2.2;
+            tvx = 0; tvz = 0;
+            if (alt >= targetAlt - 0.08) {
+              sim.auto.phase = ''; tvy = 0; // 到位當幀就停，不再多推一幀上升
+              simSetStatus('<b>自動起飛完成</b>：懸停於 ' + targetAlt + ' m，可開始操控。');
+            } else {
+              tvy = Math.max(0.25, Math.min(maxClimb, (targetAlt - alt) * 1.1));
+            }
+          } else if (sim.auto.phase === 'land') {
+            tvx = 0; tvz = 0; tvy = alt > 3 ? -1.4 : -0.8;
+          }
+
+          /* --- 偏航慣性 --- */
+          if (!sim.rth.active || sim.rth.phase !== 'cruise') {
+            var grounded = alt < 0.05 && ly <= 0.1 && !autoPhase;
+            var targetYawVel = lx * m.yaw * (grounded ? 0.3 : 1);
+            sim.yawVel += (targetYawVel - sim.yawVel) * Math.min(1, dt * m.yawRate);
+            heading -= sim.yawVel * dt;
+          }
+          var fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
+          var rightX = -fwdZ, rightZ = fwdX;
+
+          /* --- 水平物理：慣性 / 煞車 / 風 / GPS 漂移 / ATTI --- */
+          var accelBase = (activeVenue === 'park' ? 5 : 3) * m.accelMul;
+          var windAccelK = sim.atti ? 0.55 : 0.22;
+          var windAx = alt > 0.3 ? wind.x * windAccelK : 0;
+          var windAz = alt > 0.3 ? wind.z * windAccelK : 0;
+          var gpsAx = 0, gpsAz = 0;
+          if (!sim.atti && alt > 0.3) { // GPS 小幅隨機漂移，飛控持續修正
+            gpsAx = Math.sin(t * 0.9 + 1.7) * 0.07 + Math.sin(t * 2.3) * 0.03;
+            gpsAz = Math.cos(t * 0.8 + 0.4) * 0.07 + Math.cos(t * 1.9) * 0.03;
+          }
+          var thrustAx = 0, thrustAz = 0;
+          if (tvx !== null) {
+            // 自動飛行（RTH / 起降）：以加速度上限逼近目標速度
+            var dvx = tvx - droneVel.x, dvz = tvz - droneVel.z;
+            var dvLen = Math.hypot(dvx, dvz), maxDv = accelBase * 1.3 * dt;
+            if (dvLen > maxDv && dvLen > 0) { dvx = dvx / dvLen * maxDv; dvz = dvz / dvLen * maxDv; }
+            thrustAx = dt > 0 ? dvx / dt : 0; thrustAz = dt > 0 ? dvz / dt : 0;
+            droneVel.x += dvx + (windAx + gpsAx) * dt * 0.4;
+            droneVel.z += dvz + (windAz + gpsAz) * dt * 0.4;
+          } else if (sim.atti && alt > 0.3) {
+            // ATTI：搖桿直接給加速度，放桿不煞停，只有微弱阻力，風直接推著漂移
+            thrustAx = (fwdX * ry + rightX * rx) * accelBase * 1.15;
+            thrustAz = (fwdZ * ry + rightZ * rx) * accelBase * 1.15;
+            droneVel.x += (thrustAx + windAx) * dt;
+            droneVel.z += (thrustAz + windAz) * dt;
+            var drag = Math.exp(-0.12 * dt);
+            droneVel.x *= drag; droneVel.z *= drag;
+            var sp = Math.hypot(droneVel.x, droneVel.z), cap = maxSpeed * 1.5;
+            if (sp > cap) { droneVel.x *= cap / sp; droneVel.z *= cap / sp; }
+          } else {
+            // GPS：目標速度 + 加速度上限；放桿時以煞車加速度停下懸停
+            var gtvx = (fwdX * ry + rightX * rx) * maxSpeed;
+            var gtvz = (fwdZ * ry + rightZ * rx) * maxSpeed;
+            if (alt < 0.05 && ly <= 0.1) { gtvx = 0; gtvz = 0; } // 地面不滑行，先起飛
+            var accelLimit = stickMag < 0.05 ? accelBase * m.brakeMul : accelBase;
+            var gdvx = gtvx - droneVel.x, gdvz = gtvz - droneVel.z;
+            var gdvLen = Math.hypot(gdvx, gdvz), gMaxDv = accelLimit * dt;
+            if (gdvLen > gMaxDv && gdvLen > 0) { gdvx = gdvx / gdvLen * gMaxDv; gdvz = gdvz / gdvLen * gMaxDv; }
+            thrustAx = dt > 0 ? gdvx / dt : 0; thrustAz = dt > 0 ? gdvz / dt : 0;
+            droneVel.x += gdvx + (windAx + gpsAx) * dt;
+            droneVel.z += gdvz + (windAz + gpsAz) * dt;
+            if (alt < 0.05 && ly <= 0.1) { var gf = Math.exp(-7 * dt); droneVel.x *= gf; droneVel.z *= gf; }
+          }
+
+          /* --- 垂直物理 --- */
+          if (alt < 0.05 && tvy <= 0 && !autoPhase) { droneVel.y = 0; }
+          else {
+            var vAccel = (activeVenue === 'park' ? 4.5 : 2.6) * m.accelMul * (sim.atti ? 0.7 : 1);
+            var dvy = tvy - droneVel.y, maxDvy = vAccel * dt;
+            droneVel.y += Math.max(-maxDvy, Math.min(maxDvy, dvy));
+            // 風與 GPS 漂移只作用於水平軸；垂直軸由高度保持控制，
+            // 無輸入時 tvy=0、vy 以 vAccel 收斂到 0 懸停（ATTI 亦同，只是收斂較慢），不累積上升。
+          }
+
+          var prevAlt = alt, prevVy = droneVel.y;
+          drone.position.x += droneVel.x * dt;
+          drone.position.z += droneVel.z * dt;
+          drone.position.y += droneVel.y * dt;
+
+          /* --- 場地邊界與使用者上限 --- */
+          var userAltLimit = parseFloat((simEls.altLimit || {}).value || 0) || 0;
+          var altCap = userAltLimit > 0 ? Math.min(userAltLimit, simVenueMaxAlt()) : simVenueMaxAlt();
+          if (activeVenue === 'caa') {
+            drone.position.x = THREE.MathUtils.clamp(drone.position.x, -31, 31);
+            drone.position.z = THREE.MathUtils.clamp(drone.position.z, -25, 25);
+          } else if (activeVenue === 'park') {
+            drone.position.x = THREE.MathUtils.clamp(drone.position.x, -118, 118);
+            drone.position.z = THREE.MathUtils.clamp(drone.position.z, -94, 94);
+          } else {
+            drone.position.x = THREE.MathUtils.clamp(drone.position.x, -71, 71);
+            drone.position.z = THREE.MathUtils.clamp(drone.position.z, -71, 71);
+          }
+          var hitAltLimit = false;
+          if (drone.position.y > FLIGHT_GROUND_Y + altCap) {
+            drone.position.y = FLIGHT_GROUND_Y + altCap;
+            if (droneVel.y > 0) droneVel.y = 0;
+            hitAltLimit = userAltLimit > 0;
+          }
+          var userDistLimit = parseFloat((simEls.distLimit || {}).value || 0) || 0;
+          var hitDistLimit = false;
+          if (userDistLimit > 0) {
+            var ddx = drone.position.x - sim.home.x, ddz = drone.position.z - sim.home.z;
+            var dd = Math.hypot(ddx, ddz);
+            if (dd > userDistLimit && dd > 0) {
+              drone.position.x = sim.home.x + ddx / dd * userDistLimit;
+              drone.position.z = sim.home.z + ddz / dd * userDistLimit;
+              var radial = (droneVel.x * ddx + droneVel.z * ddz) / dd;
+              if (radial > 0) { droneVel.x -= radial * ddx / dd; droneVel.z -= radial * ddz / dd; }
+              hitDistLimit = true;
+            }
+          }
+          if ((hitAltLimit || hitDistLimit) && !sim.limitLatch) { sim.limitLatch = true; sim.violations++; }
+          if (!hitAltLimit && !hitDistLimit) sim.limitLatch = false;
+
+          // 台北 101 塔身碰撞改走下方統一碰撞判定：輕碰推離、重撞炸機（不再只有推離）
+
+          /* --- 接地 / 起飛 / 降落事件 --- */
+          alt = simAlt();
+          if (sim.airborne && alt < 2 && droneVel.y < sim.touchVy) sim.touchVy = droneVel.y;
+          var landedNow = false;
+          if (drone.position.y <= FLIGHT_GROUND_Y) {
+            drone.position.y = FLIGHT_GROUND_Y; alt = 0;
+            if (sim.airborne && prevAlt > 0.005) {
+              landedNow = true;
+              if (sim.touchVy < -3.2) simCrash('下降速度過快（' + Math.abs(sim.touchVy).toFixed(1) + ' m/s）重落地');
+            }
+            if (droneVel.y < 0) droneVel.y = 0;
+          }
+          if (alt > 0.4 && !sim.airborne) {
+            sim.airborne = true; sim.summaryShown = false; sim.touchVy = 0;
+            if (sim.flightTime === 0) { sim.maxAlt = 0; sim.maxDist = 0; }
+            simLaw101Takeoff(); // 101 場地起飛：禁航區模擬罰單 30 萬（每趟一次）
+          }
+          if (alt > 2) sim.wasAirborneHigh = true;
+          if (sim.airborne) {
+            sim.flightTime += dt;
+            if (alt > sim.maxAlt) sim.maxAlt = alt;
+            var hd = simHomeDist(); if (hd > sim.maxDist) sim.maxDist = hd;
+          }
+          if (landedNow && sim.airborne && !sim.crashed) {
+            sim.airborne = false;
+            var wasRth = sim.rth.active, wasAutoLand = sim.auto.phase === 'land';
+            if (sim.rth.active) { sim.rth.active = false; sim.rth.phase = ''; simSyncRthUI(); }
+            if (sim.auto.phase === 'land') sim.auto.phase = '';
+            var tr = sim.training;
+            if (tr.type === 'landing' && tr.armed) {
+              tr.done = true;
+              tr.score = Math.max(0, Math.round(100 - simHomeDist() * 12));
+              tr.result = '精準降落 ' + tr.score + ' 分（距起飛點 ' + simHomeDist().toFixed(1) + ' m）';
+            }
+            if (sim.flightTime > 4 || wasRth || wasAutoLand) {
+              simShowSummary(wasRth ? '飛行摘要（返航完成）' : '飛行摘要（已降落）');
+            }
+            sim.flightTime = 0; sim.wasAirborneHigh = false;
+            simLaw101ResetFlight(); // 已降落：下一趟重新起飛才再開禁航區／違規罰單
+          }
+
+          /* --- 避障提示與碰撞判定 --- */
+          var obs = simNearestObstacle();
+          var obsText = '', obsCls = '';
+          // 術科考場角錐是航線目標：只提示不計模擬違規，門檻也較近，避免干擾 A–G 判定
+          var obsWarnDist = activeVenue === 'caa' ? 2 : 6;
+          var obsDangerDist = activeVenue === 'caa' ? 1 : 2.5;
+          if (alt > 0.3 && obs.dist < obsWarnDist) {
+            obsText = (obs.dist < obsDangerDist ? '⚠ 避障危險：' : '避障注意：') + obs.dir + ' ' + obs.label + ' ' + obs.dist.toFixed(1) + ' m';
+            obsCls = obs.dist < obsDangerDist ? 'danger' : '';
+            if (obs.dist < obsDangerDist && activeVenue !== 'caa' && !sim.obstacleLatch) { sim.obstacleLatch = true; sim.violations++; }
+          }
+          if (obs.dist > 4) sim.obstacleLatch = false;
+          var obsKey = obsCls + '|' + obsText;
+          if (sim.obstacleCache !== obsKey) {
+            sim.obstacleCache = obsKey;
+            simEls.obstacle.hidden = !obsText;
+            simEls.obstacle.textContent = obsText;
+            simEls.obstacle.className = 'hud-obstacle' + (obsCls ? ' ' + obsCls : '');
+          }
+          stage.dataset.obstacleDist = obs.dist > 900 ? '' : obs.dist.toFixed(2);
+          /* 碰撞判定：人 / 車 / 建築 / 物品 / 角錐，依撞擊速度分輕碰與重撞炸機。
+             撞人門檻最低（≥1.2 m/s 炸機），車與建築 ≥2.2，物品 ≥2.8；輕碰推離並依情境開單。 */
+          var hSpeedNow = Math.hypot(droneVel.x, droneVel.z);
+          // 相對撞擊速度（含行駛車輛車速）：車撞懸停無人機、無人機撞車/建築/樹都依此分輕碰與炸機
+          var impactSpeed = Math.hypot(droneVel.x - (obs.vx || 0), droneVel.y, droneVel.z - (obs.vz || 0));
+          if (alt > 0.3 && obs.dist < 0.18 && !sim.crashed) {
+            if (simCollisionOutcome(obs.kind, impactSpeed) === 'crash') {
+              var fine = simFineForCollision(obs.kind, obs.label, alt);
+              var ticket = simIssueTicket(fine.amount, fine.item, '撞到' + obs.label + '，撞擊速度 ' + impactSpeed.toFixed(1) + ' m/s，高度 ' + alt.toFixed(1) + ' m');
+              var crashLabel = obs.kind === 'person' ? '⚠ 撞到人！' : '撞上' + obs.label;
+              simCrash(crashLabel + '（撞擊速度 ' + impactSpeed.toFixed(1) + ' m/s）', {
+                label: obs.label, kind: obs.kind, speed: impactSpeed, alt: alt,
+                ticket: ticket, fineItem: fine.item
+              });
+            } else if (!sim.bounceLatch) {
+              sim.bounceLatch = true;
+              sim.violations++;
+              var od = Math.hypot(obs.dx, obs.dz) || 1;
+              droneVel.x = -obs.dx / od * 0.9; droneVel.z = -obs.dz / od * 0.9;
+              if (droneVel.y < 0.3) droneVel.y = 0.3;
+              var lightFine = simFineForCollision(obs.kind, obs.label, alt);
+              var lightTicket = simIssueTicket(lightFine.amount, lightFine.item, '輕碰' + obs.label);
+              simSetStatus('<b>' + (obs.kind === 'person' ? '⚠ 輕碰到人！' : '輕碰' + obs.label) + '</b>：已推離，請拉開距離。' +
+                (lightTicket ? '模擬罰單 ' + fmtFine(lightTicket.amount) + '，累計 ' + fmtFine(sim.fineTotal) + '。' : ''));
+            }
+          }
+          if (obs.dist > 0.8) sim.bounceLatch = false;
+          /* 輕碰建築／101 塔身推離：碰撞判定後才把機身推出牆面並消掉向內速度，
+             貼牆慢推不會累積速度變炸機；高速撞牆已在上方先判定炸機。 */
+          if (!sim.crashed && obs.hw && alt < obs.h) {
+            var bdx = drone.position.x - obs.cx, bdz = drone.position.z - obs.cz;
+            if (Math.abs(bdx) < obs.hw && Math.abs(bdz) < obs.hd) {
+              if (obs.hw - Math.abs(bdx) < obs.hd - Math.abs(bdz)) {
+                drone.position.x = obs.cx + (bdx >= 0 ? obs.hw : -obs.hw);
+                if ((bdx >= 0 && droneVel.x < 0) || (bdx < 0 && droneVel.x > 0)) droneVel.x = 0;
+              } else {
+                drone.position.z = obs.cz + (bdz >= 0 ? obs.hd : -obs.hd);
+                if ((bdz >= 0 && droneVel.z < 0) || (bdz < 0 && droneVel.z > 0)) droneVel.z = 0;
+              }
+            }
+          }
+          simLaw101Update(alt); // 101 法規判定（高度／人群／30 公尺，每趟同類只開一次）
+
+          /* --- 機身傾角：隨實際加速度（含抗風修正） --- */
+          var actualAx = dt > 0 ? (droneVel.x - prevVx) / dt : 0;
+          var actualAz = dt > 0 ? (droneVel.z - prevVz) / dt : 0;
+          var tiltAx = thrustAx !== 0 || thrustAz !== 0 ? thrustAx : actualAx;
+          var tiltAz = thrustAx !== 0 || thrustAz !== 0 ? thrustAz : actualAz;
+          // GPS 懸停抗風：淨加速度接近 0，但推力傾角要抵銷風
+          if (!sim.atti && stickMag < 0.05 && alt > 0.3) { tiltAx -= windAx * 2.2; tiltAz -= windAz * 2.2; }
+          var aF = tiltAx * fwdX + tiltAz * fwdZ;
+          var aR = tiltAx * rightX + tiltAz * rightZ;
+          var targetPitch = THREE.MathUtils.clamp(aF * 0.05, -m.tilt, m.tilt);
+          var targetRoll = THREE.MathUtils.clamp(aR * 0.05, -m.tilt, m.tilt);
+          drone.rotation.y = heading;
+          var tiltBlend = Math.min(1, dt * 6);
+          drone.rotation.x += (targetPitch - drone.rotation.x) * tiltBlend;
+          drone.rotation.z += (targetRoll - drone.rotation.z) * tiltBlend;
+
+          simTrainingUpdate(dt, alt);
+
+          /* --- 警告列（優先序） --- */
+          if (sim.battery <= 10 && alt > 0.4) simSetWarn('⚠ 電量危險 ' + sim.battery.toFixed(0) + '%：請立即降落或返航', '');
+          else if (sim.rth.active) simSetWarn('返航 RTH ' + (sim.rth.phase === 'climb' ? '爬升至 ' + sim.rth.alt + ' m' : sim.rth.phase === 'cruise' ? '飛回起飛點' : '降落中') + '（按 H 取消）', 'info');
+          else if (activeVenue === '101' && sim.law101.warnText) simSetWarn(sim.law101.warnText, '');
+          else if (sim.atti && alt > 0.3) simSetWarn('⚠ ATTI 姿態模式：無 GPS 定位，放桿不會自動煞停，會隨風漂移', '');
+          else if (hitAltLimit) simSetWarn('⚠ 已達高度上限 ' + altCap + ' m', 'caution');
+          else if (hitDistLimit) simSetWarn('⚠ 已達距離上限 ' + userDistLimit + ' m', 'caution');
+          else if (sim.battery <= 30 && alt > 0.4) simSetWarn('⚠ 低電量 ' + sim.battery.toFixed(0) + '%，剩餘約 ' + fmtTime(sim.drainRate > 0 ? sim.battery / sim.drainRate : 0), 'caution');
+          else if (sim.windEff > 8 && alt > 0.4) simSetWarn('⚠ 強風 ' + sim.windEff.toFixed(1) + ' m/s（含陣風），注意漂移與耗電', 'caution');
+          else if (sim.atti) simSetWarn('ATTI 姿態模式已開啟：無 GPS 定位', 'caution');
+          else simSetWarn('', '');
+
+          simUpdateHud(dt, t);
+          return { fwdX: fwdX, fwdZ: fwdZ };
+        }
+        function simCamera(dt, t, fwdX, fwdZ) {
+          camera.up.set(0, 1, 0);
+          if (flightCam === 'fpv') {
+            var gimbalDeg = parseFloat(gimbalRange.value) || 0;
+            var pitch = THREE.MathUtils.degToRad(gimbalDeg) + drone.rotation.x * 0.7;
+            camera.position.set(
+              drone.position.x + fwdX * 0.22,
+              drone.position.y + 0.02,
+              drone.position.z + fwdZ * 0.22
+            );
+            camera.lookAt(
+              drone.position.x + fwdX * Math.cos(pitch) * 10,
+              drone.position.y - Math.sin(pitch) * 10,
+              drone.position.z + fwdZ * Math.cos(pitch) * 10
+            );
+            camSmooth = null;
+          } else if (flightCam === 'top') {
+            var h = Math.max(7, simAlt() * 0.55 + 6);
+            var desiredTop = new THREE.Vector3(drone.position.x - fwdX * 0.6, drone.position.y + h, drone.position.z - fwdZ * 0.6);
+            if (!camSmooth) { camSmooth = desiredTop.clone(); camera.position.copy(camSmooth); }
+            camSmooth.lerp(desiredTop, Math.min(1, dt * 5));
+            camera.position.copy(camSmooth);
+            camera.up.set(fwdX, 0, fwdZ); // 機頭朝畫面上方
+            camera.lookAt(drone.position.x, drone.position.y, drone.position.z);
+          } else if (flightCam === 'follow') {
+            var ang = heading + 2.35;
+            var desiredFollow = new THREE.Vector3(
+              drone.position.x + Math.sin(ang) * 4.2,
+              drone.position.y + 1.6,
+              drone.position.z + Math.cos(ang) * 4.2
+            );
+            if (!camSmooth) { camSmooth = desiredFollow.clone(); camera.position.copy(camSmooth); }
+            camSmooth.lerp(desiredFollow, Math.min(1, dt * 3.2));
+            camera.position.copy(camSmooth);
+            camera.lookAt(drone.position.x, drone.position.y + 0.1, drone.position.z);
+          } else {
+            var desired = new THREE.Vector3(
+              drone.position.x - fwdX * 1.7,
+              drone.position.y + 0.65,
+              drone.position.z - fwdZ * 1.7
+            );
+            if (!camSmooth) { camSmooth = desired.clone(); camera.position.copy(camSmooth); }
+            camSmooth.lerp(desired, Math.min(1, dt * 6.5));
+            camera.position.copy(camSmooth);
+            camera.lookAt(drone.position.x + fwdX * 1.4, drone.position.y + 0.12, drone.position.z + fwdZ * 1.4);
+          }
+          stage.dataset.flightCam = flightCam;
+        }
+        function simKey(e) {
+          var tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          if (e.code === 'Digit1') setFlightCam('chase');
+          else if (e.code === 'Digit2') setFlightCam('fpv');
+          else if (e.code === 'Digit3') setFlightCam('top');
+          else if (e.code === 'Digit4') setFlightCam('follow');
+          else if (e.code === 'KeyC') {
+            var order = ['chase', 'fpv', 'top', 'follow'];
+            setFlightCam(order[(order.indexOf(flightCam) + 1) % order.length]);
+          }
+          else if (e.code === 'KeyM') {
+            var modes = ['cine', 'normal', 'sport'];
+            simSetMode(modes[(modes.indexOf(sim.mode) + 1) % modes.length]);
+          }
+          else if (e.code === 'KeyT') simSetAtti(!sim.atti);
+          else if (e.code === 'KeyH') simToggleRTH();
+          else if (e.code === 'KeyB') simSwapBattery();
+          else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) simTakeoffLand(); }
+          else if (e.code === 'KeyR' || e.code === 'KeyF') {
+            var stepDeg = e.code === 'KeyR' ? -4 : 4; // R 雲台抬起、F 雲台下俯
+            gimbalRange.value = String(THREE.MathUtils.clamp((parseFloat(gimbalRange.value) || 0) + stepDeg, -25, 65));
+            applyGimbal();
+          }
+          else if (e.code === 'KeyG') { gimbalRange.value = '0'; applyGimbal(); simSetStatus('雲台已回中（0°）。'); }
+        }
+        /* --- 模擬器 UI 接線 --- */
+        document.querySelectorAll('[data-sim-mode]').forEach(function (b) {
+          b.addEventListener('click', function () { simSetMode(b.dataset.simMode); });
+        });
+        document.querySelectorAll('[data-hud-mode]').forEach(function (b) {
+          b.addEventListener('click', function () { simSetMode(b.dataset.hudMode); });
+        });
+        if (simEls.attiBtn) simEls.attiBtn.addEventListener('click', function () { simSetAtti(!sim.atti); });
+        if (simEls.attiHud) simEls.attiHud.addEventListener('click', function () { simSetAtti(!sim.atti); });
+        (function wireWind() {
+          var range = document.getElementById('windRange'), val = document.getElementById('windVal'), dir = document.getElementById('windDir');
+          function syncWind(fromPreset) {
+            sim.windSpeed = parseFloat(range.value) || 0;
+            val.textContent = sim.windSpeed.toFixed(1) + ' m/s';
+            document.querySelectorAll('[data-wind]').forEach(function (b) {
+              var on = Math.abs(parseFloat(b.dataset.wind) - sim.windSpeed) < 0.01;
+              b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            stage.dataset.wind = String(sim.windSpeed);
+            if (!fromPreset) simModeStatus();
+          }
+          document.querySelectorAll('[data-wind]').forEach(function (b) {
+            b.addEventListener('click', function () { range.value = b.dataset.wind; syncWind(false); });
+          });
+          range.addEventListener('input', function () { syncWind(false); });
+          dir.addEventListener('change', function () { sim.windDir = dir.value; simModeStatus(); });
+          syncWind(true);
+        })();
+        document.getElementById('rthBtn').addEventListener('click', simToggleRTH);
+        document.getElementById('rthBtn2').addEventListener('click', simToggleRTH);
+        document.getElementById('batteryBtn').addEventListener('click', simSwapBattery);
+        simEls.takeoffBtn.addEventListener('click', simTakeoffLand);
+        document.getElementById('gimbalCenterBtn').addEventListener('click', function () {
+          gimbalRange.value = '0'; applyGimbal(); simSetStatus('雲台已回中（0°）。第一人稱可用 R／F 調俯仰。');
+        });
+        document.getElementById('trainingSelect').addEventListener('change', function (e) {
+          sim.training.type = e.target.value;
+          simTrainingReset();
+          if (sim.training.type === 'hover') simSetStatus('<b>定點懸停訓練</b>：在目標點 1.5 m 內穩住累計 30 秒。');
+          else if (sim.training.type === 'circle') simSetStatus('<b>繞圈訓練</b>：以起飛點為圓心、半徑約 8 m 繞一圈。');
+          else if (sim.training.type === 'landing') simSetStatus('<b>精準降落訓練</b>：先升到 2 m 以上，再降回起飛點中心計分。');
+          else simModeStatus();
+        });
+        document.getElementById('hudToggle').addEventListener('click', function () {
+          var collapsed = flightHud.classList.toggle('collapsed');
+          this.textContent = collapsed ? '展開' : '收合';
+          this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        });
+        document.getElementById('simSummaryClose').addEventListener('click', function () { simEls.summary.hidden = true; });
+        document.getElementById('simSummaryBattery').addEventListener('click', simSwapBattery);
+        document.getElementById('simSummaryReset').addEventListener('click', function () { resetFlightPos(); });
+        document.getElementById('simSummaryClearFine').addEventListener('click', function () {
+          simClearFines();
+          if (!simEls.summary.hidden) simShowSummary(simEls.summaryTitle.textContent);
+        });
+        simSyncModeUI(); simSyncRthUI();
+
         function clamp1(v) { return Math.max(-1, Math.min(1, v)); }
 
         selectPart('gimbal', false);
 
         /* ---------- 尺寸與主迴圈 ---------- */
-        function resize() {
+        /* ResizeObserver 回呼內不直接改尺寸，只排程到下一幀套用，
+           避免 setSize 改 canvas 版面又觸發 ResizeObserver 形成 loop。
+           canvas 版面尺寸由 CSS 100% 決定（setSize 第三參數 false 不寫 style），
+           尺寸與 pixelRatio 都未變就不重設 renderer。 */
+        var resizeQueued = false;
+        function applyResize() {
+          resizeQueued = false;
           var w = stage.clientWidth, h = stage.clientHeight;
           if (!w || !h) return;
-          if (resize._w === w && resize._h === h && resize._init) return;
-          resize._w = w; resize._h = h;
-          renderer.setSize(w, h);
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (applyResize._w === w && applyResize._h === h && applyResize._dpr === dpr && applyResize._init) return;
+          var first = !applyResize._init;
+          applyResize._w = w; applyResize._h = h; applyResize._dpr = dpr; applyResize._init = true;
+          renderer.setPixelRatio(dpr);
+          renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          if (!resize._init) {
-            resize._init = true;
+          if (first) {
             var s0 = viewScale();
             if (s0 !== 1) camera.position.multiplyScalar(s0);
           }
           updateZoomLevel();
         }
+        function resize() {
+          if (resizeQueued) return;
+          resizeQueued = true;
+          requestAnimationFrame(applyResize);
+        }
         window.addEventListener('resize', resize);
         window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
         if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
-        resize();
+        applyResize();
 
         var lastNow = performance.now();
         var elapsed = 0;
@@ -8019,49 +9432,28 @@ three/build/three.module.js:
             if (flightMode) {
               /* 美國手 Mode 2：左桿油門/偏航、右桿俯仰/橫滾（觸控 + 鍵盤 + 手把 + 手機遙控合併） */
               if (remoteInput.last && Date.now() - remoteInput.last > 900) { remoteInput.lx = 0; remoteInput.ly = 0; remoteInput.rx = 0; remoteInput.ry = 0; }
-              var lx = clamp1(joyL.x + padInput.x + remoteInput.lx + (keysDown.KeyA ? -1 : 0) + (keysDown.KeyD ? 1 : 0));
-              var ly = clamp1(joyL.y + padInput.y + remoteInput.ly + (keysDown.KeyW ? 1 : 0) + (keysDown.KeyS ? -1 : 0));
-              var rx = clamp1(joyR.x + padInput.rx + remoteInput.rx + (keysDown.ArrowLeft || keysDown.KeyJ ? -1 : 0) + (keysDown.ArrowRight || keysDown.KeyL ? 1 : 0));
-              var ry = clamp1(joyR.y + padInput.ry + remoteInput.ry + (keysDown.ArrowUp || keysDown.KeyI ? 1 : 0) + (keysDown.ArrowDown || keysDown.KeyK ? -1 : 0));
-              heading -= lx * 1.7 * dt;
-              var fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
-              var speedScale = activeVenue === 'park' ? 15 : 8.5;
-              var tvx = (fwdX * ry + (-fwdZ) * rx) * speedScale;
-              var tvz = (fwdZ * ry + (fwdX) * rx) * speedScale;
-              var tvy = ly * (activeVenue === 'park' ? 7 : 3.6);
-              var blend = Math.min(1, dt * 3.2);
-              droneVel.x += (tvx - droneVel.x) * blend;
-              droneVel.z += (tvz - droneVel.z) * blend;
-              droneVel.y += (tvy - droneVel.y) * Math.min(1, dt * 4);
-              drone.position.x += droneVel.x * dt;
-              drone.position.z += droneVel.z * dt;
-              drone.position.y += droneVel.y * dt;
-              if (activeVenue === 'caa') {
-                drone.position.x = THREE.MathUtils.clamp(drone.position.x, -31, 31);
-                drone.position.z = THREE.MathUtils.clamp(drone.position.z, -25, 25);
-                drone.position.y = THREE.MathUtils.clamp(drone.position.y, FLIGHT_GROUND_Y, 26);
-              } else if (activeVenue === 'park') {
-                drone.position.x = THREE.MathUtils.clamp(drone.position.x, -118, 118);
-                drone.position.z = THREE.MathUtils.clamp(drone.position.z, -94, 94);
-                drone.position.y = THREE.MathUtils.clamp(drone.position.y, FLIGHT_GROUND_Y, 126);
-              } else {
-                drone.position.x = THREE.MathUtils.clamp(drone.position.x, -71, 71);
-                drone.position.z = THREE.MathUtils.clamp(drone.position.z, -71, 71);
-                drone.position.y = THREE.MathUtils.clamp(drone.position.y, FLIGHT_GROUND_Y, 52);
+              // 輸入閂鎖：切場地／重置後，該來源回到中立前一律視為 0，避免殘留油門持續爬升
+              var tLx = joyL.x, tLy = joyL.y, tRx = joyR.x, tRy = joyR.y;
+              if (inputLatch.touch) {
+                if (stickPointersDown === 0 && Math.hypot(joyL.x, joyL.y) < 0.08 && Math.hypot(joyR.x, joyR.y) < 0.08) inputLatch.touch = false;
+                else { tLx = 0; tLy = 0; tRx = 0; tRy = 0; }
               }
-              // 台北 101 碰撞：裙樓與塔身推離
-              (function () {
-                if (activeVenue !== '101') return;
-                var dx = drone.position.x - T101.x, dz = drone.position.z - T101.z;
-                var ay = drone.position.y;
-                var half = null;
-                if (ay < 4.4) half = 10.2; else if (ay < 46) half = Math.max(2.6, 6.1 - (ay - 5.4) * 0.075);
-                if (half !== null && Math.abs(dx) < half && Math.abs(dz) < half) {
-                  if (half - Math.abs(dx) < half - Math.abs(dz)) drone.position.x = T101.x + (dx >= 0 ? half : -half);
-                  else drone.position.z = T101.z + (dz >= 0 ? half : -half);
-                }
-              })();
-              // 車流更新（僅 101 場地）
+              var pLx = padInput.x, pLy = padInput.y, pRx = padInput.rx, pRy = padInput.ry;
+              if (inputLatch.pad) {
+                if (Math.hypot(padInput.x, padInput.y) < 0.08 && Math.hypot(padInput.rx, padInput.ry) < 0.08) inputLatch.pad = false;
+                else { pLx = 0; pLy = 0; pRx = 0; pRy = 0; }
+              }
+              var rLx = remoteInput.lx, rLy = remoteInput.ly, rRx = remoteInput.rx, rRy = remoteInput.ry;
+              if (inputLatch.remote) {
+                // 必須收到重置後的新桿量且為中立才解除；舊遙控頁持續送殘留 ly 時一直擋下
+                if (remoteInput.last && Math.hypot(remoteInput.lx, remoteInput.ly) < 0.08 && Math.hypot(remoteInput.rx, remoteInput.ry) < 0.08) inputLatch.remote = false;
+                else { rLx = 0; rLy = 0; rRx = 0; rRy = 0; }
+              }
+              var lx = clamp1(tLx + pLx + rLx + (keysDown.KeyA ? -1 : 0) + (keysDown.KeyD ? 1 : 0));
+              var ly = clamp1(tLy + pLy + rLy + (keysDown.KeyW ? 1 : 0) + (keysDown.KeyS ? -1 : 0));
+              var rx = clamp1(tRx + pRx + rRx + (keysDown.ArrowLeft || keysDown.KeyJ ? -1 : 0) + (keysDown.ArrowRight || keysDown.KeyL ? 1 : 0));
+              var ry = clamp1(tRy + pRy + rRy + (keysDown.ArrowUp || keysDown.KeyI ? 1 : 0) + (keysDown.ArrowDown || keysDown.KeyK ? -1 : 0));
+              /* 模擬器物理：慣性 / 煞車 / 風 / ATTI / 電量 / 避障 / RTH（Normal 維持調慢基準） */
               if (activeVenue === '101') {
                 trafficCars.forEach(function (rec) {
                   rec.pos += rec.dir * rec.speed * dt;
@@ -8070,16 +9462,15 @@ three/build/three.module.js:
                   else rec.group.position.set(rec.fixed, 0, rec.pos);
                 });
                 if (t101Light) t101Light.material.emissiveIntensity = (Math.sin(t * 2.4) > 0 ? 1.8 : 0.15);
+                updateVenuePeople(dt, t);
               }
-              if (drone.position.y <= FLIGHT_GROUND_Y && droneVel.y < 0) droneVel.y = 0;
-              drone.rotation.y = heading;
-              var tiltBlend = Math.min(1, dt * 6);
-              drone.rotation.x += ((ry * 0.3) - drone.rotation.x) * tiltBlend;
-              drone.rotation.z += ((rx * 0.3) - drone.rotation.z) * tiltBlend;
+              var simOut = simStep(dt, lx, ly, rx, ry, t);
+              var fwdX = simOut.fwdX, fwdZ = simOut.fwdZ;
 
               props.forEach(function (p) {
-                p.prop.rotation.y += dt * (34 + Math.abs(ly) * 14) * p.dir;
-                p.blur.material.opacity += (0.13 - p.blur.material.opacity) * Math.min(1, dt * 6);
+                if (!sim.crashed) p.prop.rotation.y += dt * (34 + Math.abs(ly) * 14) * p.dir; // 炸機後槳葉停轉
+                var blurTarget = sim.crashed ? 0 : 0.13;
+                p.blur.material.opacity += (blurTarget - p.blur.material.opacity) * Math.min(1, dt * 6);
               });
 
               blobShadow.position.x = drone.position.x;
@@ -8089,43 +9480,14 @@ three/build/three.module.js:
               blobShadow.scale.set(bScale, bScale, 1);
               blobShadow.material.opacity = 0.32 * bScale;
               // 定位標記跟隨：地面光圈在機身正下方，箭頭懸在機身上方約 0.3 m
-              droneMarker.visible = flightCam === 'chase';
+              droneMarker.visible = flightCam !== 'fpv';
               droneMarker.position.set(drone.position.x, 0, drone.position.z);
               var pulse = 1 + Math.sin(t * 4) * 0.09;
               markerRing.scale.set(pulse, pulse, 1);
               markerRing.material.opacity = 0.72 + Math.sin(t * 4) * 0.18;
               markerChevron.position.y = drone.position.y + 0.3 + Math.sin(t * 3) * 0.04;
 
-              if (flightCam === 'fpv') {
-                camera.position.set(
-                  drone.position.x + fwdX * 0.22,
-                  drone.position.y + 0.02,
-                  drone.position.z + fwdZ * 0.22
-                );
-                camera.lookAt(
-                  drone.position.x + fwdX * 10,
-                  drone.position.y - drone.rotation.x * 6,
-                  drone.position.z + fwdZ * 10
-                );
-                camSmooth = null;
-              } else {
-                // 追尾鏡頭拉近：機身僅約 0.3 m，鏡頭在機尾後約 1.7 m、上方 0.65 m，
-                // 機身在畫面中仍清楚可見，同時看得到周邊場地
-                var desired = new THREE.Vector3(
-                  drone.position.x - fwdX * 1.7,
-                  drone.position.y + 0.65,
-                  drone.position.z - fwdZ * 1.7
-                );
-                if (!camSmooth) { camSmooth = desired.clone(); camera.position.copy(camSmooth); }
-                camSmooth.lerp(desired, Math.min(1, dt * 6.5));
-                camera.position.copy(camSmooth);
-                camera.lookAt(drone.position.x + fwdX * 1.4, drone.position.y + 0.12, drone.position.z + fwdZ * 1.4);
-              }
-
-              hudAlt.textContent = altNow.toFixed(1) + ' m';
-              hudSpd.textContent = Math.sqrt(droneVel.x * droneVel.x + droneVel.z * droneVel.z).toFixed(1) + ' m/s';
-              var hdgDeg = Math.round(((-heading * 180 / Math.PI) % 360 + 360) % 360);
-              hudHdg.textContent = hdgDeg + '°';
+              simCamera(dt, t, fwdX, fwdZ);
               if (activeVenue === 'caa') examUpdate(dt);
               if (activeVenue === 'park') { updatePark(dt, t); lawUpdate(dt); }
             } else {
@@ -8163,8 +9525,7 @@ three/build/three.module.js:
             }
             renderer.render(scene, camera);
           } catch (err) {
-            errbox.style.display = 'block';
-            errbox.textContent = '渲染錯誤：' + err.message;
+            showErrbox('渲染錯誤：' + err.message);
           }
         }
         animate();
@@ -8174,9 +9535,7 @@ three/build/three.module.js:
           var lm = document.getElementById('loadMsg');
           if (lm) lm.style.display = 'none';
           if (window.THREE) { startApp(); return; }
-          var e = document.getElementById('errbox');
-          e.style.display = 'block';
-          e.textContent = '3D 引擎載入失敗，請重新整理頁面再試一次。';
+          showErrbox('3D 引擎載入失敗，請重新整理頁面再試一次。');
         }
         // Defer heavy scene build until after DOMContentLoaded so the page
         // itself finishes loading first (single-file inline engine).
