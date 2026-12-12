@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DJI 飛行｜台元科技園區</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -396,6 +396,149 @@ body:has(#modeHelp:not([hidden])) .navbar,body:has(#modeHelp:not([hidden])) .fsi
   .fside{top:8px}
 }
 
+/* ===== 手機介面縮小＋全畫面操作：只修介面大小與全螢幕，其它不動 ===== */
+/* 真全螢幕／頁內全畫面時不再扣底部保留高度，畫面真正填滿 */
+html:fullscreen body,body.pseudo-full{--bottom-padding:0px}
+.fig.fly:fullscreen,.fig.fly:-webkit-full-screen{width:100%!important;height:100%!important;min-height:0;border-radius:0;border:0}
+html:fullscreen .fig.fly,html:-webkit-full-screen .fig.fly{height:100dvh!important}
+/* iPhone Safari 等不支援元素全螢幕時，頁內全畫面填滿整個視窗（含搜尋列） */
+body.pseudo-full{overflow:hidden}
+body.pseudo-full .fig.fly{position:fixed;inset:0;width:100dvw;height:100dvh!important;z-index:60}
+body.pseudo-full .navbar{z-index:70}
+@media(max-width:700px){
+  /* 左上 HUD 壓扁：數字一排排緊、按鈕固定 4 欄 2 列，「切換步行／全螢幕」排最前面先按得到 */
+  .fhud{left:8px;top:8px;width:calc(100% - 108px);padding:6px 8px;border-radius:11px}
+  .fhud .ft{font-size:12px;gap:5px}
+  .fmode2{font-size:10px;padding:1px 6px}
+  .fhud .fstate{font-size:11px}
+  .fstats{margin-top:4px;gap:1px 6px}
+  .fstats b{font-size:13px}
+  .fstats span{font-size:9px}
+  .fbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+  .fbtns button{min-height:36px;padding:0 2px;font-size:12px;white-space:nowrap;border-radius:8px}
+  #fWalk{order:-2}
+  #fFull{order:-1}
+  #fCam{font-size:0}
+  #fCam::after{content:"鏡頭";font-size:12px}
+  /* 右上小地圖縮小，建物資訊卡維持可讀寬度、往左展開 */
+  .fside{right:8px;top:8px;width:84px}
+  #fMini{width:84px;height:74px;border-radius:9px}
+  .finfo{width:min(230px,calc(100vw - 24px));justify-self:end}
+  /* 搖桿縮小一點，中央畫面留更多 */
+  .stick{width:92px;height:92px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #stickL{left:10px}#stickR{right:10px}
+  .stick .knob{width:46px;height:46px}
+  .stick .slab{top:-34px;font-size:10px}
+  .stick .slab b{font-size:11px}
+  /* 搜尋列縮窄、貼近搖桿上方，不擋中央 */
+  body.flymode .navbar{right:8px;bottom:calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(224px,calc(100% - 16px));padding:4px;border-radius:11px}
+  body.flymode .dest input{min-height:38px;font-size:14px}
+  body.flymode .sug{bottom:50px}
+  .fwarn{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:calc(100% - 16px);white-space:normal;text-align:center}
+  /* 操作說明不再蓋住 HUD：限高可捲，開始按鈕整排好按 */
+  #modeHelp{bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:calc(100dvh - 356px);min-height:0;padding:10px 12px;border-radius:13px}
+  #modeHelp .mhclose{width:100%;min-height:44px}
+}
+/* 手機橫放（矮畫面）：HUD 再壓成一條，數字與按鈕各一列 */
+@media(max-height:500px){
+  .fhud{left:8px;top:8px;width:min(520px,calc(100% - 112px));padding:6px 8px;border-radius:11px}
+  .fhud .ft{font-size:12px;gap:5px}
+  .fmode2{font-size:10px;padding:1px 6px}
+  .fhud .fstate{font-size:11px}
+  .fstats{grid-template-columns:repeat(8,auto);margin-top:3px;gap:0 10px}
+  .fstats b{font-size:12px}
+  .fstats span{font-size:9px}
+  .fbtns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:5px}
+  .fbtns button{min-height:34px;padding:0 2px;font-size:11.5px;white-space:nowrap;border-radius:8px}
+  #fWalk{order:-2}
+  #fFull{order:-1}
+  #fCam{font-size:0}
+  #fCam::after{content:"鏡頭";font-size:11.5px}
+  .fside{right:8px;top:8px;width:84px}
+  #fMini{width:84px;height:74px;border-radius:9px}
+  .finfo{width:min(230px,calc(100vw - 24px));justify-self:end;max-height:52dvh}
+  .stick{width:84px;height:84px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #stickL{left:10px}#stickR{right:10px}
+  .stick .knob{width:42px;height:42px}
+  .stick .slab{top:-32px;font-size:10px}
+  .stick .slab b{font-size:11px}
+  body.flymode .navbar{right:8px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(224px,calc(100% - 16px));padding:4px;border-radius:11px}
+  body.flymode .dest input{min-height:36px;font-size:14px}
+  body.flymode .sug{bottom:48px}
+  .fhelp{display:none}
+  .fwarn{top:auto;bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12px}
+  #modeHelp{bottom:calc(130px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:calc(100dvh - 241px);min-height:0;padding:10px 12px;border-radius:13px}
+  #modeHelp .mhclose{width:100%;min-height:42px}
+}
+
+/* ===== 簡化成手機介面（所有寬度同一套）：只收合介面，飛行／步行邏輯不動 ===== */
+/* 底部長說明段落移除，操作說明收在「更多」裡 */
+.fhelp{display:none!important}
+/* 左上小 HUD：只留狀態＋高度／速度／電量／模式＋一排常用按鈕 */
+.fhud{left:8px;top:8px;width:min(300px,calc(100% - 108px));padding:7px 9px;border-radius:13px}
+.fhud .fname,.fhud .fmode2{display:none}
+.fhud .ft{font-size:12px;gap:6px;flex-wrap:nowrap}
+.fhud .fstate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fstats{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px;gap:1px 6px}
+.fstats b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fstats span{font-size:9px;white-space:nowrap}
+.fstats>div:nth-child(3),.fstats>div:nth-child(5),.fstats>div:nth-child(6),.fstats>div:nth-child(7){display:none}
+.fhud.open .fstats>div{display:block}
+.fbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+.fbtns button{min-height:38px;padding:0 2px;font-size:11.5px;white-space:nowrap;border-radius:9px;overflow:hidden}
+#fWalk{order:-4}#fTake{order:-3}#fFull{order:-2}#fMore{order:-1}
+#fCam{font-size:0}#fCam::after{content:"鏡頭";font-size:11.5px}
+.fbtns button.sec{display:none}
+.fhud.open .fbtns button.sec{display:block}
+#fMore.on{background:#ff7a00;border-color:#ff7a00}
+/* 右上小地圖縮小，建物資訊卡維持可讀 */
+.fside{right:8px;top:8px;width:84px}
+#fMini{width:84px;height:74px;border-radius:10px}
+/* 建物資訊改底部中央小卡，不蓋左上 HUD 按鈕 */
+.finfo{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(320px,calc(100vw - 24px));font-size:12px;line-height:1.45;padding:8px 10px;max-height:27dvh}
+.finfo b{font-size:14px}
+/* 雙搖桿手機尺寸，標籤改一行小膠囊 */
+.stick{width:96px;height:96px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stickL{left:12px}#stickR{right:12px}
+.stick .knob{width:48px;height:48px}
+.stick .slab{top:-25px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;font-size:10px;line-height:1.4;background:rgba(10,16,22,.55);padding:2px 8px;border-radius:999px}
+.stick .slab b{display:inline;font-size:10px}
+/* 搜尋改底部中央小膠囊，夾在雙搖桿中間，不擋畫面 */
+body.flymode .navbar{left:50%;right:auto;transform:translateX(-50%);top:auto;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(230px,calc(100% - 224px));min-width:118px;padding:3px;border-radius:999px}
+body.flymode .dest{grid-template-columns:20px minmax(0,1fr) auto;gap:5px;border-radius:999px;padding:0 4px 0 8px}
+body.flymode .dest .pin{width:20px;height:20px;font-size:11px}
+body.flymode .dest input{min-height:38px;font-size:14px}
+body.flymode .dest .x{width:32px;min-height:32px}
+body.flymode .sug{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(-50%);
+  width:min(320px,calc(100vw - 24px));max-height:46dvh;animation:none}
+/* 警告改搖桿上方小膠囊，不蓋 HUD */
+.fwarn{top:118px;bottom:auto;
+  max-width:calc(100% - 24px);white-space:normal;text-align:center;font-size:12px}
+/* 操作說明改底部小面板（不再一開就蓋住畫面，從「更多」開啟） */
+#modeHelp{left:8px;right:8px;transform:none;width:auto;
+  bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-height:min(56dvh,calc(100dvh - 190px));min-height:0;overflow:auto;padding:12px 14px;border-radius:16px}
+@media(min-width:701px){#modeHelp{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100% - 24px))}}
+#modeHelp h2{font-size:15px}
+#modeHelp p{font-size:12.5px}
+.mhgrid{gap:8px}
+.mhstick{padding:8px 10px}.mhstick b{font-size:12.5px}.mhstick ul{font-size:12px;padding-left:16px}
+#modeHelp .mhclose{width:100%;min-height:44px}
+/* 手機橫放：HUD 拉寬一條，搖桿再小一點 */
+@media(max-height:500px){
+  .fhud{width:min(430px,calc(100% - 108px))}
+  .stick{width:84px;height:84px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .stick .knob{width:42px;height:42px}
+  body.flymode .navbar{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .fwarn{top:114px}
+  .finfo{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:36dvh}
+  #modeHelp{bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:calc(100dvh - 150px)}
+}
+
 </style>
 </head>
 <body class="flymode">
@@ -408,7 +551,7 @@ body:has(#modeHelp:not([hidden])) .navbar,body:has(#modeHelp:not([hidden])) .fsi
 <div class="navbar" role="group" aria-label="路線規劃">
   <div class="dest" id="destBox">
     <span class="pin z" id="qPin" aria-hidden="true">終</span>
-    <input id="toQ" type="text" autocomplete="off" enterkeyhint="go" placeholder="搜尋公司、棟別或店家，設為飛行目的地" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="目的地">
+    <input id="toQ" type="text" autocomplete="off" enterkeyhint="go" placeholder="搜尋目的地" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="目的地">
     <button id="toX" class="x" aria-label="清除" hidden>×</button>
   </div>
   <ul class="sug" id="sug" role="listbox" hidden></ul>
@@ -442,7 +585,7 @@ body:has(#modeHelp:not([hidden])) .navbar,body:has(#modeHelp:not([hidden])) .fsi
   <button id="flyBtn" hidden>✈ DJI Mini 5 Pro 飛行</button>
   <div id="flyUI">
     <div class="fhud">
-      <div class="ft"><span class="dot" id="fDot"></span>DJI Mini 5 Pro <span class="fmode2">美國手 Mode 2</span><span class="fstate" id="fState">飛行中 · H 點上空懸停</span></div>
+      <div class="ft"><span class="dot" id="fDot"></span><span class="fname">DJI Mini 5 Pro</span> <span class="fmode2">美國手 Mode 2</span><span class="fstate" id="fState">飛行中 · H 點上空懸停</span></div>
       <div class="fstats">
         <div><b id="fAlt">0.0</b><span>高度 m</span></div>
         <div><b id="fSpd">0.0</b><span>速度 m/s</span></div>
@@ -455,22 +598,23 @@ body:has(#modeHelp:not([hidden])) .navbar,body:has(#modeHelp:not([hidden])) .fsi
       </div>
       <div class="fbtns">
         <button id="fTake" class="pri">降落</button>
-        <button id="fRth">返航 H</button>
-        <button id="fCam" class="on" aria-label="鏡頭：追蹤跟隨">鏡頭：追蹤跟隨</button>
+        <button id="fRth" class="sec">返航 H</button>
+        <button id="fCam" class="on sec" aria-label="鏡頭：追蹤跟隨">鏡頭：追蹤跟隨</button>
         <button id="fWalk" aria-label="切換步行／飛行畫面">切換步行</button>
-        <button id="fMode">模式</button>
-        <button id="fReset">重置</button>
+        <button id="fMode" class="sec">模式</button>
+        <button id="fReset" class="sec">重置</button>
         <button id="fFull">⛶ 全螢幕</button>
-        <button id="fExit" aria-expanded="true">操作說明</button>
+        <button id="fExit" class="sec" aria-expanded="false">操作說明</button>
+        <button id="fMore" aria-expanded="false" aria-label="更多功能">更多</button>
       </div>
     </div>
     <div class="fside"><canvas id="fMini" width="344" height="304" aria-label="園區小地圖：建物、目的地與無人機位置"></canvas><div class="finfo" id="fInfo" hidden></div></div>
     <div class="fwarn" id="fWarn" hidden></div>
-    <div class="stick" id="stickL" aria-label="左搖桿（美國手）：上下油門升降，左右偏航轉向"><span class="slab"><b>左桿 · 油門／偏航</b><span>↑↓ 升降　←→ 轉向</span></span><span class="knob"></span></div>
-    <div class="stick" id="stickR" aria-label="右搖桿（美國手）：上下俯仰前後，左右橫滾側移"><span class="slab"><b>右桿 · 俯仰／橫滾</b><span>↑↓ 前後　←→ 左右</span></span><span class="knob"></span></div>
+    <div class="stick" id="stickL" aria-label="左搖桿（美國手）：上下油門升降，左右偏航轉向"><span class="slab"><b>左桿</b> <span>↑↓升降 ←→轉向</span></span><span class="knob"></span></div>
+    <div class="stick" id="stickR" aria-label="右搖桿（美國手）：上下俯仰前後，左右橫滾側移"><span class="slab"><b>右桿</b> <span>↑↓前後 ←→左右</span></span><span class="knob"></span></div>
     <div class="fhelp">美國手 Mode 2 — 左桿（WASD）：W 上升、S 下降（只垂直）、A/D 轉向（只轉機頭）；右桿（方向鍵）：↑↓ 前進後退（只水平、高度不變）、←→ 左右側移 · 按鍵操作時虛擬搖桿同步動作 · 鏡頭追蹤跟隨隨機頭轉，拖曳畫面任意角度視角，滾輪／捏合調跟隨距離、雙擊回機尾 · T 降落／取消自動 · H 返航 · M 模式 · G 飛往目的地</div>
   </div>
-  <div id="modeHelp" role="dialog" aria-label="美國手 Mode 2 操作說明">
+  <div id="modeHelp" hidden role="dialog" aria-label="美國手 Mode 2 操作說明">
       <h2>美國手 Mode 2 · 台元科技園區</h2>
       <p>開場已在園區草地 H 點上空懸停，直接就能飛，在各棟之間飛行。搜尋公司、棟別或店家可設為目的地（紅色光柱），點選或飛靠近建物會顯示門牌、樓層與該層廠商；穿過橘色穿越圈共 7 個。</p>
       <div class="mhgrid">
@@ -1103,7 +1247,7 @@ function sugPick(i){const x=sugL[i];if(!x||x.hd)return;const v=x.v,who=pf;$('toQ
   if(who==='to'){const b=placeOf(v).b;if(b)focus=b;toast('目的地已標示紅色光柱，按 G 飛過去，或點資訊卡「飛往此棟」',4200)}}
 function destFloor(){if(!hasDest)return 0;const v=$('nTo').value,k=v[0],id=v.slice(2);if(k==='c'){const c=coBy(id);return c?flNum(c.floor)||0:0}if(k==='s')return flNum(ST[+id].addr)||0;if(k==='f')return flNum(FAC[+id].fl)||0;return 0}
 function navUI(){const editingFrom=pf==='from';$('qPin').textContent=editingFrom?'起':'終';$('qPin').className='pin '+(editingFrom?'a':'z');
-  $('toQ').placeholder=editingFrom?'從哪裡出發？':'搜尋公司、棟別或店家，設為飛行目的地';
+  $('toQ').placeholder=editingFrom?'從哪裡出發？':'搜尋目的地';
   if(document.activeElement!==$('toQ'))$('toQ').value=editingFrom?'':(hasDest?shortL($('nTo').value):'');
   $('toX').hidden=!$('toQ').value&&!hasDest;$('fromBtn').textContent=shortL($('nFrom').value);
   $('rBar').hidden=!hasDest;$('nGo').hidden=!PLANR;
@@ -1613,12 +1757,12 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     document.querySelector('.fhelp').textContent=on?
       '步行模式 — 從起點出發：W／↑ 前進、S／↓ 後退、A／D 轉向、←／→ 側移；左桿上下前後、左右轉向，右桿上下前後、左右側移，按鍵時虛擬搖桿同步動作 · 鏡頭追蹤跟隨隨面向轉，拖曳畫面任意角度，滾輪／捏合調距離、雙擊回身後 · T 回起點 · H 把目前位置設為起點 · M 步速 · G 步行前往終點 · P 切換飛行':
       FHELP0;
-    $('stickL').querySelector('.slab').innerHTML=on?'<b>左桿 · 前進／轉向</b><span>↑↓ 前後　←→ 轉向</span>':SLAB0.L;
-    $('stickR').querySelector('.slab').innerHTML=on?'<b>右桿 · 前進／側移</b><span>↑↓ 前後　←→ 側移</span>':SLAB0.R;
+    $('stickL').querySelector('.slab').innerHTML=on?'<b>左桿</b> <span>↑↓前後 ←→轉向</span>':SLAB0.L;
+    $('stickR').querySelector('.slab').innerHTML=on?'<b>右桿</b> <span>↑↓前後 ←→側移</span>':SLAB0.R;
     const labs=on?['距終點 m','步行速度 m/s','距起點 m','步數','面向方位','模式','步行時間','起點']:STAT0;
     document.querySelectorAll('.fstats span').forEach((e,i)=>e.textContent=labs[i]);
     FL.snap=true;FL.infoKey='';
-    $('toQ').placeholder=on?'搜尋公司、棟別或店家，設為步行終點':'搜尋公司、棟別或店家，設為飛行目的地';
+    $('toQ').placeholder=on?'搜尋終點':'搜尋目的地';
     $('mhClose').textContent=on?'開始步行':'開始飛行';
     if(on){PERSON.position.copy(FL.walkPos);PERSON.rotation.y=-FL.walkYaw;
       fWarn('步行模式：從起點「'+FL.startLab+'」出發，W／↑ 前進、A／D 轉向、←／→ 側移，拖曳畫面任意角度',5200)}
@@ -1711,10 +1855,28 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
   $('fCam').onclick=()=>{FL.trackDist=48;FL.camYaw=FL.yaw;FL.freeYaw=0;FL.freeEl=Math.atan2(20,48);FL.snap=true;fWarn(FL.walk?'追蹤跟隨：鏡頭回到身後，拖曳畫面可任意角度':'追蹤跟隨：鏡頭回到機尾後方，拖曳畫面可任意角度',2200)};
   $('fReset').onclick=resetFlight;$('fExit').onclick=()=>{const h=$('modeHelp');h.hidden=!h.hidden;$('fExit').setAttribute('aria-expanded',String(!h.hidden))};
   $('mhClose').onclick=()=>{$('modeHelp').hidden=true;$('fExit').setAttribute('aria-expanded','false')};
-  $('fFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();
-    else{const r=fig.requestFullscreen&&fig.requestFullscreen();if(r&&r.catch)r.catch(()=>fWarn('此環境不支援全螢幕，已用大畫面顯示'))}}
-    catch(e){fWarn('此環境不支援全螢幕，已用大畫面顯示')}};
-  document.addEventListener('fullscreenchange',()=>setTimeout(resize,60));
+  // 手機介面：次要功能收在「更多」，按了才展開，畫面平常保持乾淨
+  $('fMore').onclick=()=>{const h=document.querySelector('.fhud'),on=h.classList.toggle('open');
+    $('fMore').textContent=on?'收合':'更多';$('fMore').classList.toggle('on',on);
+    $('fMore').setAttribute('aria-expanded',String(on))};
+  $('fExit').addEventListener('click',()=>{if(!$('modeHelp').hidden&&document.querySelector('.fhud').classList.contains('open'))$('fMore').click()});
+  // 全畫面：對整個頁面（documentElement）進全螢幕，搜尋列與 HUD 都在畫面內一起操作；
+  // iPhone Safari／沙盒環境不支援原生全螢幕時，改頁內全畫面填滿視窗，功能照常。
+  const fullBtn=$('fFull');
+  const syncFull=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains('pseudo-full');
+    fullBtn.textContent=on?'⛶ 離開':'⛶ 全螢幕';setTimeout(resize,60)};
+  const pseudoFull=on=>{document.body.classList.toggle('pseudo-full',on);if(on)window.scrollTo({top:0});syncFull()};
+  fullBtn.onclick=()=>{
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+    if(document.body.classList.contains('pseudo-full')){pseudoFull(false);return}
+    const root=document.documentElement,req=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(!req){pseudoFull(true);fWarn('此裝置不支援原生全螢幕，已改用全畫面顯示，操作照常',3200);return}
+    const plain=()=>{try{const r=req.call(root);if(r&&r.catch)r.catch(()=>pseudoFull(true))}catch(e){pseudoFull(true)}};
+    try{const r=req.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(plain)}
+    catch(e){plain()}};
+  document.addEventListener('fullscreenchange',syncFull);
+  document.addEventListener('webkitfullscreenchange',syncFull);
   function setupStick(id,obj){const elx=$(id),knob=elx.querySelector('.knob');let pid=null;
     const paint=(x,y)=>{const r=elx.clientWidth/2-30;
       knob.style.transform=`translate(calc(-50% + ${x*r}px),calc(-50% + ${y*r}px))`};
@@ -1736,7 +1898,8 @@ function make3D(el){const TH=THREE,FH=4.2,K=1.4,M=(x,y)=>[(x-340)*K,(y-300)*K];
     else if(e.code==='KeyT')takeToggle();else if(e.code==='KeyH')rth();
     else if(e.code==='KeyM')cycleMode();
     else if(e.code==='KeyG'){const b=FL.pinB||destBld()||focus;if(b)gotoBld(b);else fWarn('先搜尋公司／棟別，或點選一棟建物，再按 G 飛過去')}
-    else if(e.code==='Escape'&&!document.fullscreenElement){$('modeHelp').hidden=true;$('fExit').setAttribute('aria-expanded','false')}});
+    else if(e.code==='Escape'&&!document.fullscreenElement){if(document.body.classList.contains('pseudo-full'))pseudoFull(false);
+      $('modeHelp').hidden=true;$('fExit').setAttribute('aria-expanded','false')}});
   document.addEventListener('keyup',e=>{FL.keys[e.code]=false});
   // never let a stuck key/stick keep driving the drone (e.g. W held while alt-tabbing)
   const clearInputs=()=>{FL.keys={};try{$('stickL')._reset();$('stickR')._reset()}catch(e){}};
