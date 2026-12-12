@@ -104,8 +104,10 @@
         padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
       }
       .stage-loading {
-        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-        color: var(--muted); font-size: .92rem; pointer-events: none;
+        position: absolute; left: 12px; bottom: 42px; z-index: 5; pointer-events: none;
+        color: var(--muted); font-size: .82rem;
+        background: color-mix(in srgb, var(--panel) 78%, transparent);
+        border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px;
       }
       #errbox {
         position: absolute; top: 12px; left: 12px; z-index: 20;
@@ -586,12 +588,6 @@
       .zoom-ctl { right: calc(12px + env(safe-area-inset-right, 0px)); }
       #errbox { top: calc(62px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); }
       .sim-summary { top: calc(62px + env(safe-area-inset-top, 0px)); }
-      .hud-fs-btn {
-        appearance: none; border: 1px solid var(--accent); background: var(--accent); color: #fff;
-        border-radius: 8px; padding: 6px 12px; font-size: .8rem; font-weight: 800; cursor: pointer;
-        font-family: inherit; min-height: 2.5rem; white-space: nowrap;
-        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-      }
       /* 簡單選項列：一排大按鈕 */
       .toolbar.simple-toolbar {
         display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch;
@@ -617,7 +613,6 @@
         touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       }
       #flightBtn { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
-      #fullscreenBtn { background: var(--panel); border: 2px solid var(--accent); color: var(--accent); }
       #moreBtn { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); }
       #moreBtn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
       .subject-row {
@@ -648,6 +643,15 @@
         .stick-wrap.right { right: calc(10px + env(safe-area-inset-right, 0px)); }
         .exam-panel { top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); }
       }
+      /* 中央保持乾淨：矮螢幕橫向時 HUD（含警告條）貼底部邊緣、夾在左右搖桿之間，不浮到畫面中間 */
+      @media (orientation: landscape) and (max-height: 560px) {
+        .flight-hud {
+          bottom: calc(6px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+          max-width: min(640px, calc(100% - 308px));
+        }
+        .flight-hud .hud-main { font-size: .68rem; gap: 2px 7px; padding: 3px 8px; }
+        .flight-hud .hud-sub { font-size: .62rem; padding: 1px 8px; }
+      }
     </style>
   </head>
   <body>
@@ -670,7 +674,7 @@
           <div id="stage">
             <div class="stage-badge"><span id="badgeName">整機總覽</span><small id="badgeSub">點任一部件查看說明，或按右上「部件」開啟清單</small></div>
             <button type="button" class="parts-toggle" id="partsToggleBtn" aria-expanded="false" aria-controls="partsPanel">部件</button>
-            <button type="button" class="stage-fs-btn fs-toggle-btn" id="stageFsBtn" aria-pressed="false">⛶ 全螢幕</button>
+            <button type="button" class="stage-fs-btn fs-toggle-btn" id="stageFsBtn" aria-pressed="false" aria-label="全螢幕切換（畫面上方，進入與退出都按這顆）">⛶ 全螢幕</button>
             <div class="rotate-hint" id="rotateHint" aria-hidden="true">📱 請轉橫向，畫面更大</div>
             <div class="stage-hint">拖曳旋轉 · 滾輪 / 雙指 / ＋－縮放 · 雙擊放大 · 點部件選取</div>
             <div class="zoom-ctl" role="group" aria-label="模型縮放">
@@ -699,7 +703,6 @@
                 <span class="hud-detail"><span class="lbl">時間</span><b id="hudTime">00:00</b></span>
                 <span class="hud-detail"><span class="lbl">罰款累計</span><b id="hudFine">NT$ 0</b></span>
                 <button type="button" class="hud-toggle" id="hudToggle" aria-expanded="true">收合</button>
-                <button type="button" class="hud-fs-btn fs-toggle-btn" id="hudFullscreenBtn" aria-pressed="false">⛶ 全螢幕</button>
               </div>
               <div class="hud-sub">
                 <span id="hudVenue">台北 101 · 信義區</span><span>·</span><span>美國手 Mode 2</span><span>·</span>
@@ -792,7 +795,6 @@
               <button class="venue-btn" id="venueParkBtn" aria-pressed="false" aria-label="場地：公園法規練習">公園</button>
             </div>
             <button class="big-btn" id="flightBtn" aria-pressed="false">進入飛行</button>
-            <button class="big-btn fs-toggle-btn" id="fullscreenBtn" aria-pressed="false">⛶ 全螢幕</button>
             <button class="big-btn" id="moreBtn" aria-expanded="false" aria-controls="morePanel">更多 ▾</button>
           </div>
           <div class="subject-row" id="subjectRow" hidden>
@@ -931,7 +933,7 @@
 
       <section class="fly-help">
         <h2>台北 101 場地 · 美國手（Mode 2）自由飛行</h2>
-        <p class="sub">按上方「進入飛行場地」就會切換到台北 101 場景：101 大樓本體（含裙樓、八段式塔身與塔尖）、信義區棋盤式街道、持續行駛的車流、周邊高樓與三座穿越圈，場地範圍約 144 × 144 公尺。飛行時無人機以 <b>1:1 真實比例</b>顯示（展開對角約 30 公分），與場地同為公尺比例，不再放大；追尾鏡頭會拉近跟隨，地面有影子與橘色定位光圈標記位置，模型檢視模式則維持放大尺寸方便看部件。起飛點在市府路旁的停機坪，用雙搖桿、鍵盤、電腦手把（Gamepad）或手機遙控自由飛行，鏡頭會自動跟在機尾，也可以切換第一人稱；手機按「進入飛行」會自動全螢幕（直向請轉橫向），也可以按右上或下方「全螢幕」放大到整個螢幕飛，按「退出全螢幕」回到一般畫面。</p>
+        <p class="sub">按上方「進入飛行場地」就會切換到台北 101 場景：101 大樓本體（含裙樓、八段式塔身與塔尖）、信義區棋盤式街道、持續行駛的車流、周邊高樓與三座穿越圈，場地範圍約 144 × 144 公尺。飛行時無人機以 <b>1:1 真實比例</b>顯示（展開對角約 30 公分），與場地同為公尺比例，不再放大；追尾鏡頭會拉近跟隨，地面有影子與橘色定位光圈標記位置，模型檢視模式則維持放大尺寸方便看部件。起飛點在市府路旁的停機坪，用雙搖桿、鍵盤、電腦手把（Gamepad）或手機遙控自由飛行，鏡頭會自動跟在機尾，也可以切換第一人稱；手機按「進入飛行」會自動全螢幕（直向請轉橫向），也可以按畫面上方右上的「全螢幕」放大到整個螢幕飛，再按同一顆「退出全螢幕」回到一般畫面（畫面中央不放任何顯示）。</p>
         <div class="fly-grid">
           <div class="fly-card">
             <h3>左搖桿 <em>油門 / 偏航</em></h3>
@@ -1022,7 +1024,7 @@
           <div class="remote-card">
             <h3>全螢幕顯示 ＋ 電腦手把（Gamepad API）</h3>
             <ul>
-              <li><b>全螢幕：</b>按工具列「全螢幕顯示」，3D 模型與 101 飛行場地會放大到整個螢幕；再按一次或按 <kbd>Esc</kbd> 退出。模型檢視和飛行模式都能用。</li>
+              <li><b>全螢幕：</b>按畫面上方右上的「全螢幕」，3D 模型與 101 飛行場地會放大到整個螢幕；再按同一顆「退出全螢幕」或按 <kbd>Esc</kbd> 退出。模型檢視和飛行模式都能用，畫面中央不放任何顯示。</li>
               <li><b>手把連接：</b>把 USB／藍牙手把接上電腦，按任意鍵或搖桿後狀態會變成「手把：已連接」，飛行 HUD 也會同步顯示。狀態目前：<span class="remote-status" id="gamepadStatusText">未連接</span></li>
               <li><b>手把映射（Mode 2）：</b>左搖桿上下＝油門升降、左右＝偏航轉向；右搖桿上下＝俯仰前後、左右＝橫滾平移。中央死區 12%，避免搖桿漂移。</li>
             </ul>
@@ -7600,9 +7602,8 @@ three/build/three.module.js:
            iframe 權限也可能擋住原生全螢幕。作法：先試原生 requestFullscreen（含 webkit 前綴），
            不支援／被拒／靜默無反應就立刻改用頁內全螢幕（.expanded 固定填滿 visualViewport、
            隱藏下方選項列與頁面其他內容、鎖定捲動）。觸控裝置進入飛行時自動進入頁內全螢幕，
-           不用再找按鈕；右上與 HUD 都有大顆「退出全螢幕」可回一般畫面。桌面維持原生 + Esc。 */
+           不用再找按鈕；進入／退出全螢幕統一只有畫面上方右上那一顆（視角鈕與高度電量面板排在它下方），HUD 與下方選項列不再重複放。桌面維持原生 + Esc。 */
         var stageCard = document.getElementById('stageCard');
-        var fullscreenBtn = document.getElementById('fullscreenBtn');
         var expandedFallback = false;   // 頁內全螢幕中
         var fsWanted = false;           // 使用者目前想要全螢幕（擋下遲到的原生失敗回呼）
         var fsToken = 0;                // 每次進／出遞增，讓舊的逾時備援失效
