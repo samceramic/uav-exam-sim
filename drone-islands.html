@@ -677,11 +677,12 @@ body.flight #intro,body.flight #timeline,body.flight #helper,body.flight #dayBtn
 #flightTakeoff{background:#2a9d8f;color:#fff;font-size:16px;font-weight:900;border-radius:999px;padding:13px 30px;box-shadow:0 12px 28px rgba(6,35,45,.4);border:2px solid rgba(255,255,255,.6)}
 #flightTakeoff.land{background:#f28c5a}
 #flightMode{background:rgba(255,90,138,.92);color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:6px 14px;box-shadow:0 8px 20px rgba(6,35,45,.35);white-space:nowrap}
-.stick .dir{position:absolute;color:rgba(255,255,255,.85);font-size:13px;font-weight:900;z-index:1;text-shadow:0 1px 6px rgba(6,35,45,.8)}
-.stick .dirU{left:50%;top:5px;transform:translateX(-50%)}
-.stick .dirD{left:50%;bottom:5px;transform:translateX(-50%)}
-.stick .dirL{left:7px;top:50%;transform:translateY(-50%)}
-.stick .dirR{right:7px;top:50%;transform:translateY(-50%)}
+.stick .dir{position:absolute;color:#fff;font-size:13px;font-weight:900;z-index:2;text-shadow:0 1px 6px rgba(6,35,45,.9);display:flex;align-items:center;gap:1px;line-height:1;pointer-events:none}
+.stick .dir i{font-style:normal;font-size:10.5px;font-weight:900;background:rgba(10,38,48,.55);border-radius:999px;padding:2px 5px}
+.stick .dirU{left:50%;top:4px;transform:translateX(-50%);flex-direction:column;gap:0}
+.stick .dirD{left:50%;bottom:4px;transform:translateX(-50%);flex-direction:column;gap:0}
+.stick .dirL{left:4px;top:50%;transform:translateY(-50%);flex-direction:column;gap:0}
+.stick .dirR{right:4px;top:50%;transform:translateY(-50%);flex-direction:column;gap:0}
 #flightKeys{color:#fff;font-size:11.5px;font-weight:800;text-shadow:0 2px 8px rgba(6,35,45,.85);white-space:nowrap}
 @media (max-width:760px){
  .stick{width:116px;height:116px;bottom:calc(46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1106,9 +1107,9 @@ body.flight #intro,body.flight #timeline,body.flight #helper,body.flight #dayBtn
     <div id="flightBtns"><button id="flightExit">退出飛行</button><button id="flightRth">自動返航</button></div>
   </div>
   <div id="flightToast" role="status"></div>
-  <div class="stick" id="stickL" aria-label="美國手 Mode 2 左搖桿：油門升降與偏航轉向"><span class="dir dirU">↑</span><span class="dir dirD">↓</span><span class="dir dirL">←</span><span class="dir dirR">→</span><div class="knob"></div><span class="stickLab">左桿 · 油門↑↓ 偏航←→</span></div>
-  <div class="stick" id="stickR" aria-label="美國手 Mode 2 右搖桿：俯仰前後與橫滾左右"><span class="dir dirU">↑</span><span class="dir dirD">↓</span><span class="dir dirL">←</span><span class="dir dirR">→</span><div class="knob"></div><span class="stickLab">右桿 · 俯仰↑↓ 橫滾←→</span></div>
-  <div id="flightCenter"><span id="flightMode">美國手 Mode 2 · 左桿油門＋偏航 · 右桿俯仰＋橫滾</span><button id="flightTakeoff">起飛</button><span id="flightKeys">手機觸控雙搖桿 · 電腦鍵盤（美國手 Mode 2）：左桿 ↑↓ 油門、←→ 偏航 · 右桿 W/S 俯仰、A/D 橫滾 · 空白鍵起降 · Esc 退出</span></div>
+  <div class="stick" id="stickL" aria-label="美國手 Mode 2 左搖桿：上上升、下下降、左左轉、右右轉"><span class="dir dirU">↑<i>上升</i></span><span class="dir dirD"><i>下降</i>↓</span><span class="dir dirL">←<i>左轉</i></span><span class="dir dirR"><i>右轉</i>→</span><div class="knob"></div><span class="stickLab">左桿 · 油門↑↓ 偏航←→</span></div>
+  <div class="stick" id="stickR" aria-label="美國手 Mode 2 右搖桿：上前進、下後退、左左平移、右右平移"><span class="dir dirU">↑<i>前進</i></span><span class="dir dirD"><i>後退</i>↓</span><span class="dir dirL">←<i>左移</i></span><span class="dir dirR"><i>右移</i>→</span><div class="knob"></div><span class="stickLab">右桿 · 俯仰↑↓ 橫滾←→</span></div>
+  <div id="flightCenter"><span id="flightMode">美國手 Mode 2 · 左桿油門＋偏航 · 右桿俯仰＋橫滾</span><button id="flightTakeoff">起飛</button><span id="flightKeys">手機觸控雙搖桿 · 電腦鍵盤（美國手 Mode 2）：左桿 ↑上升 ↓下降 ←左轉 →右轉 · 右桿 W前進 S後退 A左移 D右移 · 空白鍵起降 · Esc 退出</span></div>
 </div>
 <div id="err"></div>
 
@@ -6055,7 +6056,7 @@ function startRTH(reason){
  if(flight.auto&&flight.auto.mode==="rth")return;
  flight.state="flying";
  var distHome0=Math.hypot(homePad.x-flight.pos.x,homePad.z-flight.pos.z);
- flight.auto={mode:"rth",phase:distHome0<9?"descend":(flight.pos.y<24?"climb":"cruise")};
+ flight.auto={mode:"rth",phase:distHome0<2.4?"descend":(flight.pos.y<24?"climb":"cruise")};
  setHelperMood("wow");
  showFlightToast(reason||"自動返航：小幫手在前面帶路",3800);
  syncFlightBtn();
@@ -6098,6 +6099,7 @@ function startFlight(){
  helperClosePanels();infoEl.classList.add("hidden");hideDroneTag();
  helperOpen(false);
  flightActive=true;document.body.classList.add("flight");
+ resetFlightInputs();
  parkPlayerDrone();
  var fwdX=Math.sin(flight.yaw),fwdZ=Math.cos(flight.yaw);
  camera.position.set(flight.pos.x-fwdX*36,flight.pos.y+15,flight.pos.z-fwdZ*36);
@@ -6112,7 +6114,7 @@ function exitFlight(){
  flightActive=false;document.body.classList.remove("flight");
  parkPlayerDrone();guideRing.visible=false;
  routeDots.forEach(function(d){d.visible=false;});
- flightKeys={};stickL.x=stickL.y=stickR.x=stickR.y=0;
+ resetFlightInputs();
  flyTo(new THREE.Vector3(4,2,18),innerWidth/innerHeight<0.8?420:282,0.99,0.06,1.5);
  setHelperMood("happy");
 }
@@ -6127,6 +6129,11 @@ $("flightTakeoff").addEventListener("click",function(){
  if(flight.state==="landed")flightTakeoff();else flightLand();
 });
 /* 虛擬雙搖桿（手機觸控＋滑鼠拖曳） */
+var stickResets=[];
+function resetFlightInputs(){
+ flightKeys={};
+ stickResets.forEach(function(f){f();});
+}
 function bindStick(elId,state){
  var el=$(elId),knob=el.querySelector(".knob"),pid=null;
  function setKnob(dx,dy){
@@ -6151,6 +6158,7 @@ function bindStick(elId,state){
  }
  el.addEventListener("pointerup",end);
  el.addEventListener("pointercancel",end);
+ stickResets.push(function(){pid=null;state.x=0;state.y=0;setKnob(0,0);});
 }
 bindStick("stickL",stickL);bindStick("stickR",stickR);
 /* 鍵盤 Mode 2：WASD 右手、方向鍵左手 */
@@ -6169,6 +6177,11 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("keyup",function(e){
  if(flightKeys[e.code])delete flightKeys[e.code];
 },true);
+/* 切換視窗／切到背景時放開所有輸入，避免卡鍵續飛 */
+window.addEventListener("blur",resetFlightInputs);
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)resetFlightInputs();
+});
 
 /* 航線光點：飛行時引導到最近未打卡停機坪 */
 var routeDots=[];
@@ -6254,8 +6267,9 @@ function updateFlight(dt){
   flight.vel.y+=(throttle*11.5-flight.vel.y)*Math.min(1,dt*3.2);
   var g0=groundInfo(flight.pos.x,flight.pos.z);
   if(g0.island&&flight.pos.y-(g0.y+DRONE_CLEAR)<7&&flight.vel.y<-4.8)flight.vel.y=-4.8;
+  /* 機身傾斜：俯仰前進機頭下壓、橫滾右移機身右傾（模型臉朝 +Z，右側為 -X） */
   inner.rotation.x+=(pitchIn*0.3-inner.rotation.x)*Math.min(1,dt*5);
-  inner.rotation.z+=(-rollIn*0.3-inner.rotation.z)*Math.min(1,dt*5);
+  inner.rotation.z+=(rollIn*0.3-inner.rotation.z)*Math.min(1,dt*5);
  }
  if(flight.state==="flying"){
   flight.pos.addScaledVector(flight.vel,dt);
