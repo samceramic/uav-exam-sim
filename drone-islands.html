@@ -2934,6 +2934,11 @@ function pickTarget(cx,cy){
 }
 function pickAt(cx,cy){
  var t=pickTarget(cx,cy);
+ /* 飛行中點島嶼＝選為自動飛行目的地（不開資訊卡） */
+ if(flightActive&&t&&(t.kind==="island"||(t.kind==="obj"&&t.info&&t.info.island))){
+  if(window.__autoNavSelectIsland)window.__autoNavSelectIsland(t.kind==="island"?t.index:t.info.island);
+  return;
+ }
  if(t&&t.kind==="helper"){helperOpen(true);renderHelper();setHelperMood("cheer");return;}
  if(t&&t.kind==="player"){if(!flightActive)startFlight();return;}
  if(t&&(t.kind==="mile"||t.kind==="app"||t.kind==="police"||t.kind==="obj")){
@@ -6396,7 +6401,7 @@ function syncFlightBtn(){
  if(flight.auto){b.textContent="自動飛行中（點我接手）";b.classList.remove("land");}
  else if(flight.state==="landed"){b.textContent="起飛";b.classList.remove("land");}
  else{b.textContent="降落";b.classList.add("land");}
- $("flightState").textContent=flight.auto?(flight.auto.mode==="rth"?"自動返航中":"自動起降中"):
+ $("flightState").textContent=flight.auto?(flight.auto.mode==="rth"?"自動返航中":flight.auto.mode==="goto"?"自動飛往目的地":"自動起降中"):
   (flight.state==="landed"?"停在停機坪":"飛行中 · 小幫手陪飛");
 }
 function renderBadgeDots(){
@@ -6773,7 +6778,9 @@ function updateFlight(dt){
    }else if(flight.vel.y<-8.5||horiz>14.5){
     flight.pos.y=floorY+1.2;flight.vel.y=4;
     startRTH("撞到"+g.island.name+"了！自動返航檢查一下，不炸機");
-   }else if(flight.auto&&flight.auto.mode==="takeoff"){
+   }else if(flight.auto&&(flight.auto.mode==="takeoff"||
+     (flight.auto.mode==="goto"&&flight.auto.phase!=="descend"))){
+    /* 自動起飛爬升／巡航階段貼地不算降落（下降階段才交給 landDrone） */
     flight.pos.y=floorY+0.05;
    }else if(flight.auto&&flight.auto.mode==="rth"&&g.island.id!=="H6"){
     flight.pos.y=floorY+0.6;flight.vel.y=3.5;
@@ -7765,8 +7772,12 @@ function predictedStars(){
  return Math.max(1,s);
 }
 function updateHud(extra){
- if(!quest){hud.classList.remove("show");return;}
+ if(!quest){hud.classList.remove("show");window.__questCurrentGoal=null;return;}
  var q=QUESTS[quest.idx],g=quest.goals[quest.goalIdx];
+ /* 供自動飛行選「任務目標」：目前目標座標＋禁航區（唯讀快照） */
+ window.__questCurrentGoal=g?{x:g.x,y:g.y,z:g.z,r:g.r,type:g.type,label:g.label,
+  island:q.island,goalIdx:quest.goalIdx,goalCount:quest.goals.length,
+  red:quest.red?{x:quest.red.x,z:quest.red.z,r:quest.red.r}:null}:null;
  hud.classList.add("show");
  $q("questHudTitle").textContent="第 "+(quest.idx+1)+" 關 · "+islandById[q.island].name+"「"+q.title+"」 小幫手任務";
  $q("questHudGoal").textContent=g?("目標 "+(quest.goalIdx+1)+"/"+quest.goals.length+"："+g.label):"任務完成";
@@ -7944,6 +7955,341 @@ window.__questState=function(){
  return{progress:progress.slice(),totalStars:totalStars(),rank:rankName(),
   active:quest?{idx:quest.idx,goalIdx:quest.goalIdx,violations:quest.violations}:null,
   unlocked:QUESTS.map(function(_,i){return isUnlocked(i);})};
+};
+})();
+</script>
+<!-- ============ 自動飛行到目的地：選島嶼停機坪／任務目標，自動起飛巡航降落 ============ -->
+<style>
+#flightAutoBtn{background:#2a9d8f!important;color:#fff!important;border-color:#7fe0c8!important}
+#autoNavPanel{position:absolute;right:10px;top:calc(196px + env(safe-area-inset-top,0px));width:min(296px,66vw);
+ max-height:calc(100dvh - 230px);display:none;flex-direction:column;pointer-events:auto;
+ background:rgba(10,38,48,.9);color:#eef8f7;border:2px solid rgba(127,224,200,.75);border-radius:18px;
+ padding:11px 12px;backdrop-filter:blur(12px);box-shadow:0 14px 34px rgba(6,35,45,.45);z-index:5}
+#autoNavPanel.open{display:flex}
+#autoNavHead{display:flex;align-items:center;gap:8px}
+#autoNavHead b{font-size:15.5px;flex:1}
+#autoNavClose{width:32px;height:32px;min-height:32px;border-radius:50%;background:rgba(255,90,138,.92);
+ color:#fff;font-weight:900;font-size:14px;border:1px solid rgba(255,255,255,.5)}
+#autoNavHint{font-size:11.5px;line-height:1.55;color:#bcd6cf;font-weight:700;margin-top:4px}
+#autoNavList{overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;
+ touch-action:pan-y;overscroll-behavior:contain;padding-right:2px}
+.autoDest{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:44px;
+ background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:13px;
+ padding:7px 10px;color:#eef8f7}
+.autoDest:hover{background:rgba(127,224,200,.18)}
+.autoDest.sel{background:rgba(42,157,143,.5);border-color:#7fe0c8}
+.autoDest .adMain{flex:1;min-width:0}
+.autoDest .adMain b{display:block;font-size:13.5px;line-height:1.3}
+.autoDest .adMain small{display:block;font-size:11px;color:#bcd6cf;font-weight:700}
+.autoDest .adDist{flex:none;font-size:12px;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums}
+.autoDest.questDest{border-color:rgba(255,209,102,.8);background:rgba(122,74,158,.45)}
+.autoDest.questDest.sel{background:rgba(122,74,158,.85);border-color:#ffd166}
+#autoNavArrival{display:flex;gap:6px;margin-top:9px}
+#autoNavArrival button{flex:1;border-radius:999px;padding:8px 6px;font-size:12.5px;font-weight:900;
+ background:rgba(255,255,255,.12);color:#dcefe9;border:1px solid rgba(255,255,255,.3)}
+#autoNavArrival button.sel{background:#ffd166;color:#17323c;border-color:#ffd166}
+#autoNavArrival button:disabled{opacity:.45}
+#autoNavGo{margin-top:9px;width:100%;border-radius:999px;padding:12px 8px;font-size:15px;font-weight:900;flex:none;
+ background:#2a9d8f;color:#fff;border:2px solid rgba(255,255,255,.55);box-shadow:0 10px 24px rgba(6,35,45,.4)}
+#autoNavGo:disabled{opacity:.5}
+#autoNavProg{display:none;margin-top:9px}
+#autoNavPanel.flying #autoNavProg{display:block}
+#autoNavPanel.flying #autoNavList,#autoNavPanel.flying #autoNavArrival,
+#autoNavPanel.flying #autoNavGo,#autoNavPanel.flying #autoNavHint{display:none}
+#autoNavPhase{font-size:13.5px;font-weight:900;color:#7fe0c8}
+#autoNavDist{font-size:12.5px;font-weight:800;color:#dcefe9;margin-top:2px;font-variant-numeric:tabular-nums}
+#autoNavBar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:8px;overflow:hidden}
+#autoNavBarFill{height:100%;width:0;background:#2a9d8f;border-radius:99px;transition:width .3s ease}
+#autoNavCancel{margin-top:10px;width:100%;border-radius:999px;padding:11px;font-size:14.5px;font-weight:900;
+ background:#ff5a8a;color:#fff;border:1px solid rgba(255,255,255,.5)}
+@media (max-width:760px){
+ #autoNavPanel{top:calc(178px + env(safe-area-inset-top,0px));width:min(272px,64vw);max-height:calc(100dvh - 400px)}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #autoNavPanel{top:calc(150px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 168px);width:min(280px,42vw)}
+}
+body.fl #autoNavPanel{top:calc(150px + env(safe-area-inset-top,0px));max-height:calc(100vw - 168px);width:min(280px,42vh)}
+@media (prefers-reduced-motion:reduce){#autoNavBarFill{transition:none}}
+</style>
+<script>
+/* ============ 自動飛行到目的地（飛行練習＋冒險闖關共用） ============
+   選目的地：點畫面上的島嶼、清單選停機坪、或冒險闖關的目前任務目標。
+   按「自動飛往」：自動起飛 → 爬升安全高度（避開島上建築；有禁航區飛到它上方）
+   → 直飛目的地 → 精準降落停機坪或懸停。推搖桿／按方向鍵／點取消，立即手動接管。
+   美國手 Mode 2 對應完全不動。 */
+(function(){
+"use strict";
+var $a=function(id){return document.getElementById(id);};
+var CRUISE_Y=36; /* 安全巡航高度：高於各島建築（自動返航巡航 31 亦安全） */
+
+var btn=document.createElement("button");
+btn.id="flightAutoBtn";btn.textContent="自動飛往 ▾";
+btn.setAttribute("aria-label","開啟自動飛行目的地選單");
+var btns=$a("flightBtns");
+btns.insertBefore(btn,$a("flightFs"));
+
+var panel=document.createElement("div");
+panel.id="autoNavPanel";
+panel.setAttribute("aria-label","自動飛行目的地");
+panel.innerHTML=
+ '<div id="autoNavHead"><b>自動飛往目的地</b><button id="autoNavClose" aria-label="關閉目的地選單">✕</button></div>'+
+ '<div id="autoNavHint">點畫面上的島嶼，或從清單選停機坪'+
+ '（冒險闖關可選目前任務目標）。自動起飛、爬升安全高度、直飛到目的地；'+
+ '飛行中推搖桿或按方向鍵，立即換你接手。</div>'+
+ '<div id="autoNavList"></div>'+
+ '<div id="autoNavArrival"><button id="autoArrLand">到達降落停機坪</button>'+
+ '<button id="autoArrHover">到達懸停</button></div>'+
+ '<button id="autoNavGo" disabled>先選目的地</button>'+
+ '<div id="autoNavProg"><div id="autoNavPhase"></div><div id="autoNavDist"></div>'+
+ '<div id="autoNavBar"><div id="autoNavBarFill"></div></div>'+
+ '<button id="autoNavCancel">取消自動飛行，我接手</button></div>';
+$a("flightHud").appendChild(panel);
+
+var sel=null;        /* 已選目的地 */
+var arrival="land";  /* land | hover（任務目標依目標類型固定） */
+var nav=null;        /* 進行中的自動飛行狀態 */
+
+/* 目的地航線＋標記 */
+var routeGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+var routeLine=new THREE.Line(routeGeo,new THREE.LineBasicMaterial({color:0x5ad2ff,transparent:true,opacity:0.9,depthTest:false}));
+routeLine.renderOrder=8;routeLine.visible=false;routeLine.frustumCulled=false;scene.add(routeLine);
+var destMark=new THREE.Mesh(new THREE.TorusGeometry(3.4,0.3,8,40),
+ new THREE.MeshBasicMaterial({color:0x5ad2ff,transparent:true,opacity:0.95,depthTest:false}));
+destMark.rotation.x=Math.PI/2;destMark.renderOrder=8;destMark.visible=false;scene.add(destMark);
+
+function distM(x,z){return Math.max(0,Math.round(Math.hypot(flight.pos.x-x,flight.pos.z-z)*2));}
+function questGoal(){
+ var g=window.__questCurrentGoal;
+ return (document.body.classList.contains("quest-active")&&g)?g:null;
+}
+function padDest(id){
+ var p=pads[id];
+ return{kind:"pad",island:id,name:islandById[id].name+"停機坪",x:p.x,z:p.z,padY:p.y};
+}
+function questDest(){
+ var g=questGoal();if(!g)return null;
+ return{kind:"quest",island:g.island,name:"任務目標："+g.label,x:g.x,z:g.z,
+  goalY:g.y,goalType:g.type,red:g.red||null};
+}
+function arrivalMode(){
+ if(sel&&sel.kind==="quest")return sel.goalType==="land"?"land":"hover";
+ return arrival;
+}
+function arrivalY(){
+ if(!sel)return 0;
+ if(arrivalMode()==="land")return (sel.kind==="quest"?pads[sel.island].y:sel.padY)+DRONE_CLEAR;
+ return sel.kind==="quest"?sel.goalY:(sel.padY+13);
+}
+
+function renderList(){
+ var list=$a("autoNavList");list.innerHTML="";
+ var qd=questDest();
+ if(qd){
+  var qb=document.createElement("button");
+  qb.className="autoDest questDest"+(sel&&sel.kind==="quest"?" sel":"");
+  qb.innerHTML='<span class="adMain"><b>★ 目前任務目標</b><small>'+qd.name.replace("任務目標：","")+
+   (qd.goalType==="land"?" · 自動精準降落":" · 自動飛到光圈懸停")+'</small></span>'+
+   '<span class="adDist">'+distM(qd.x,qd.z)+' m</span>';
+  qb.addEventListener("click",function(){sel=questDest();renderList();syncPanel();});
+  list.appendChild(qb);
+ }
+ padList.slice().sort(function(a,b){
+  return Math.hypot(flight.pos.x-a.x,flight.pos.z-a.z)-Math.hypot(flight.pos.x-b.x,flight.pos.z-b.z);
+ }).forEach(function(p){
+  var b=document.createElement("button");
+  b.className="autoDest"+(sel&&sel.kind==="pad"&&sel.island===p.id?" sel":"");
+  b.innerHTML='<span class="adMain"><b>'+p.island.name+'停機坪</b><small>'+
+   (flight.badges[p.id]?"徽章已收集":"降落打卡收集徽章")+'</small></span>'+
+   '<span class="adDist">'+distM(p.x,p.z)+' m</span>';
+  b.addEventListener("click",function(){sel=padDest(p.id);renderList();syncPanel();});
+  list.appendChild(b);
+ });
+}
+function syncPanel(){
+ var go=$a("autoNavGo"),land=$a("autoArrLand"),hov=$a("autoArrHover");
+ var fixed=sel&&sel.kind==="quest";
+ land.disabled=!!fixed;hov.disabled=!!fixed;
+ land.classList.toggle("sel",arrivalMode()==="land");
+ hov.classList.toggle("sel",arrivalMode()==="hover");
+ if(nav){go.disabled=true;return;}
+ go.disabled=!sel;
+ go.textContent=sel?("自動飛往："+sel.name):"先選目的地";
+}
+function openPanel(){
+ if(!flightActive)return;
+ renderList();syncPanel();
+ panel.classList.add("open");
+}
+function closePanel(){panel.classList.remove("open");}
+btn.addEventListener("click",function(){
+ if(panel.classList.contains("open")&&!nav)closePanel();else openPanel();
+});
+$a("autoNavClose").addEventListener("click",closePanel);
+$a("autoArrLand").addEventListener("click",function(){arrival="land";syncPanel();});
+$a("autoArrHover").addEventListener("click",function(){arrival="hover";syncPanel();});
+
+/* 飛行中點島嶼選目的地（pickAt 呼叫） */
+window.__autoNavSelectIsland=function(id){
+ if(nav){showFlightToast("自動飛行中，先取消才能換目的地",2600);return;}
+ sel=padDest(id);
+ openPanel();
+ showFlightToast("目的地："+sel.name+"，按「自動飛往」出發",3000);
+};
+
+function segmentHitsCircle(x1,z1,x2,z2,cx,cz,r){
+ var dx=x2-x1,dz=z2-z1,len2=dx*dx+dz*dz;
+ var t=len2?Math.max(0,Math.min(1,((cx-x1)*dx+(cz-z1)*dz)/len2)):0;
+ return Math.hypot(x1+dx*t-cx,z1+dz*t-cz)<r;
+}
+function remainingPath(){
+ if(!nav)return 0;
+ var horiz=Math.hypot(nav.x-flight.pos.x,nav.z-flight.pos.z);
+ if(nav.phase==="climb")return Math.max(0,nav.cruiseY-flight.pos.y)+horiz+Math.max(0,nav.cruiseY-nav.arrY);
+ if(nav.phase==="cruise")return horiz+Math.max(0,nav.cruiseY-nav.arrY);
+ return horiz+Math.abs(flight.pos.y-nav.arrY);
+}
+function startAuto(){
+ if(!sel||nav)return;
+ if(sel.kind==="quest"){var fresh=questDest();if(!fresh){showFlightToast("任務目標已更新，請重新選",3000);renderList();return;}sel=fresh;}
+ var arrY=arrivalY();
+ var cruiseY=Math.max(CRUISE_Y,flight.pos.y,arrY+8);
+ /* 航線穿過禁航區：爬到禁航區上方（44）再通過，不違規 */
+ if(sel.red&&segmentHitsCircle(flight.pos.x,flight.pos.z,sel.x,sel.z,sel.red.x,sel.red.z,sel.red.r+2))
+  cruiseY=Math.max(cruiseY,47);
+ cruiseY=Math.min(cruiseY,62);
+ var wasLanded=flight.state==="landed";
+ flight.state="flying";
+ if(wasLanded&&flight.landedIsland==="H6")collectBadge("H6",true);
+ nav={name:sel.name,x:sel.x,z:sel.z,arrY:arrY,mode:arrivalMode(),
+  cruiseY:cruiseY,phase:"climb",startedAt:elapsed,total:1};
+ nav.total=Math.max(1,remainingPath());
+ flight.auto={mode:"goto",phase:nav.phase};
+ if(wasLanded){flight.pos.y+=0.35;flight.vel.y=Math.max(flight.vel.y,5);}
+ panel.classList.add("flying");panel.classList.add("open");
+ routeLine.visible=true;destMark.visible=true;
+ destMark.position.set(sel.x,arrY,sel.z);
+ setHelperMood("cheer");
+ showFlightToast((wasLanded?"自動起飛，":"")+"自動飛往"+sel.name+"：爬升安全高度後直飛，推桿可隨時接手",4200);
+ syncFlightBtn();syncPanel();updateProg();
+}
+$a("autoNavGo").addEventListener("click",startAuto);
+
+function endNavUI(){
+ nav=null;
+ panel.classList.remove("flying");
+ routeLine.visible=false;destMark.visible=false;
+ renderList();syncPanel();
+}
+function cancelNav(reason){
+ if(!nav)return;
+ if(flight.auto&&flight.auto.mode==="goto")flight.auto=null;
+ endNavUI();
+ showFlightToast(reason||"已取消自動飛行，你接手了：左桿油門偏航、右桿俯仰橫滾",3200);
+ syncFlightBtn();
+}
+$a("autoNavCancel").addEventListener("click",function(){cancelNav();});
+
+var PHASE_TXT={climb:"自動起飛 · 爬升安全高度",cruise:"巡航直飛目的地",descend:"抵達上空 · 下降對準"};
+function updateProg(){
+ if(!nav)return;
+ var remain=remainingPath();
+ var pct=Math.max(0,Math.min(100,Math.round((1-remain/nav.total)*100)));
+ $a("autoNavPhase").textContent=PHASE_TXT[nav.phase]+" → "+nav.name;
+ $a("autoNavDist").textContent="距離約 "+Math.round(remain*2)+" 公尺 · 進度 "+pct+"%"+
+  (nav.mode==="land"?" · 到達精準降落":" · 到達懸停");
+ $a("autoNavBarFill").style.width=pct+"%";
+}
+
+var lastT=performance.now();
+function navTick(){
+ requestAnimationFrame(navTick);
+ var now=performance.now(),dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
+ if(!flightActive){
+  if(nav){nav=null;panel.classList.remove("flying");}
+  panel.classList.remove("open");
+  routeLine.visible=false;destMark.visible=false;
+  return;
+ }
+ if(!nav){
+  /* 選了目的地先顯示標記，確認飛去哪 */
+  if(sel&&panel.classList.contains("open")){
+   destMark.visible=true;
+   destMark.position.set(sel.x,arrivalY(),sel.z);
+   var s0=1+Math.sin(elapsed*4.5)*0.1;destMark.scale.set(s0,s0,1);
+  }else destMark.visible=false;
+  return;
+ }
+ /* 手動推桿立即接管（起飛後 0.4 秒寬限，避免點按鈕的觸控誤判） */
+ var stickMag=Math.max(Math.abs(stickL.x),Math.abs(stickL.y),Math.abs(stickR.x),Math.abs(stickR.y));
+ if(elapsed-nav.startedAt>0.4&&stickMag>0.28){cancelNav();return;}
+ /* 鍵盤／起飛鈕已取消 auto，或碰撞觸發返航：同步結束導航 */
+ if(!flight.auto||flight.auto.mode!=="goto"){
+  if(flight.state==="landed"){
+   var nm=nav.name;endNavUI();
+   showFlightToast("已抵達"+nm+"，精準降落完成",4200);setHelperMood("cheer");
+  }else if(flight.auto&&flight.auto.mode==="rth"){
+   endNavUI();showFlightToast("自動飛行中斷，小幫手帶你自動返航",3600);
+  }else{
+   endNavUI();showFlightToast("已取消自動飛行，你接手了",3000);
+  }
+  syncFlightBtn();return;
+ }
+ flight.auto.phase=nav.phase;
+ var dx=nav.x-flight.pos.x,dz=nav.z-flight.pos.z;
+ var horiz=Math.hypot(dx,dz);
+ var k=Math.min(1,dt*2.0);
+ if(nav.phase==="climb"){
+  flight.vel.x*=Math.exp(-2.2*dt);flight.vel.z*=Math.exp(-2.2*dt);
+  flight.vel.y+=((nav.cruiseY-flight.pos.y)*0.9-flight.vel.y)*Math.min(1,dt*3);
+  if(flight.vel.y>10)flight.vel.y=10;
+  if(flight.pos.y>=nav.cruiseY-0.6)nav.phase=horiz<2.6?"descend":"cruise";
+ }else if(nav.phase==="cruise"){
+  var targetYaw=Math.atan2(dx,dz);
+  var yd=((targetYaw-flight.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+  flight.yaw+=yd*Math.min(1,dt*2.2);
+  var sp=Math.min(38,7+horiz*0.55);
+  flight.vel.x+=((horiz>0.1?dx/horiz*sp:0)-flight.vel.x)*Math.min(1,dt*1.8);
+  flight.vel.z+=((horiz>0.1?dz/horiz*sp:0)-flight.vel.z)*Math.min(1,dt*1.8);
+  flight.vel.y+=((nav.cruiseY-flight.pos.y)*0.7-flight.vel.y)*k;
+  if(horiz<2.6)nav.phase="descend";
+ }else{ /* descend：對準中心緩降，降落交給既有 landDrone 判定打卡／過關 */
+  flight.vel.x+=(dx*0.85-flight.vel.x)*Math.min(1,dt*2.4);
+  flight.vel.z+=(dz*0.85-flight.vel.z)*Math.min(1,dt*2.4);
+  if(nav.mode==="land"){
+   flight.vel.y+=(-5.4-flight.vel.y)*Math.min(1,dt*3.2);
+  }else{
+   flight.vel.y+=((nav.arrY-flight.pos.y)*0.9-flight.vel.y)*Math.min(1,dt*3);
+   if(horiz<1.4&&Math.abs(flight.pos.y-nav.arrY)<1.1&&Math.hypot(flight.vel.x,flight.vel.z)<3){
+    var nm2=nav.name;
+    flight.auto=null;flight.vel.set(0,0,0);
+    endNavUI();
+    showFlightToast("已抵達"+nm2+"，懸停中——推桿接手，或再選下一個目的地",4600);
+    setHelperMood("cheer");syncFlightBtn();return;
+   }
+  }
+ }
+ /* 機身傾斜跟著速度，畫面看得出在飛 */
+ var inner=playerDrone.userData.inner;
+ var fwdSp=flight.vel.x*Math.sin(flight.yaw)+flight.vel.z*Math.cos(flight.yaw);
+ var rightSp=flight.vel.x*-Math.cos(flight.yaw)+flight.vel.z*Math.sin(flight.yaw);
+ inner.rotation.x+=(Math.max(-0.32,Math.min(0.32,fwdSp*0.012))-inner.rotation.x)*Math.min(1,dt*4);
+ inner.rotation.z+=(Math.max(-0.32,Math.min(0.32,rightSp*0.012))-inner.rotation.z)*Math.min(1,dt*4);
+ /* 航線與目的地標記 */
+ var pts=routeGeo.attributes.position;
+ pts.setXYZ(0,flight.pos.x,flight.pos.y,flight.pos.z);
+ pts.setXYZ(1,nav.x,nav.arrY,nav.z);
+ pts.needsUpdate=true;
+ var s=1+Math.sin(elapsed*4.5)*0.12;destMark.scale.set(s,s,1);
+ updateProg();
+}
+requestAnimationFrame(navTick);
+
+/* 供測試與上層檢查：自動飛行狀態唯讀快照 */
+window.__autoNavState=function(){
+ return{selected:sel?sel.name:null,arrival:arrivalMode(),
+  nav:nav?{name:nav.name,phase:nav.phase,mode:nav.mode,
+   remainM:Math.round(remainingPath()*2)}:null,
+  panelOpen:panel.classList.contains("open")};
 };
 })();
 </script>
