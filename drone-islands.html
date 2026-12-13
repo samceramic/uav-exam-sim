@@ -954,6 +954,7 @@ body.fl #rotateBtn{left:calc(10px + env(safe-area-inset-top,0px));bottom:10px}
     <button class="entry e2" data-entry="openApps"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><b>產業應用</b><small>看用途與必備證照</small></button>
     <button class="entry e3" data-entry="openReg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M7 6l-2.5 6a3.5 3.5 0 0 0 5 0L7 6zm10 0l-2.5 6a3.5 3.5 0 0 0 5 0L17 6zM12 6H7m5 0h5"/></svg><b>考照法規</b><small>證照、科目、考場</small></button>
     <button class="entry e4" data-entry="openNews"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a7 7 0 0 1 14 0zM3 13h18M7 17h10M9 21h6M12 7.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7L9.5 9.4l1.7-.2z"/></svg><b>警察新聞島</b><small>罰款、事故新聞</small></button>
+    <button class="entry e6" data-entry="openQuest"><svg class="qStar" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg><span><b>冒險闖關</b><small>任務 · 星星 · 解鎖 · 徽章，依序闖 12 島</small></span></button>
     <button class="entry e5" data-entry="openFlight"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.6 5.7c-.5 1-1.8 1.3-2.7.6L16.5 13h-9l-2.4 2.3c-.9.7-2.2.4-2.7-.6A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18" cy="14" r=".6" fill="currentColor"/></svg><span><b>自己飛一趟</b><small>飛行練習島出發，操作無人機飛各島停機坪打卡</small></span></button>
   </nav>
   <button id="moreBtn" aria-expanded="false" aria-controls="morePanel">更多功能 ▾</button>
@@ -991,6 +992,7 @@ body.fl #rotateBtn{left:calc(10px + env(safe-area-inset-top,0px));bottom:10px}
     <button class="btn ghost" id="openApps">產業應用</button>
     <button class="btn ghost" id="openReg">法規考照</button>
     <button class="btn ghost" id="openNews">警察新聞島</button>
+    <button class="btn ghost" id="openQuest">冒險闖關</button>
     <button class="btn ghost" id="openFlight">飛行練習島</button>
   </div>
   <p id="creditNote">曾義昌資料整合制作</p>
@@ -7446,6 +7448,503 @@ animate();
  var f=document.getElementById('flightRotate');
  if(f)f.addEventListener('click',function(){setForceLandscape(!window.__fl);});
  syncRotateBtns();
+})();
+</script>
+<!-- ============ 冒險闖關版：點選入口才開啟任務模式，不點維持原學習頁 ============ -->
+<style>
+.entry.e6{grid-column:1/-1;min-height:62px;background:#7a4a9e;color:#f7ecff;flex-direction:row;align-items:center;gap:12px}
+.entry.e6 b{font-size:17px}
+.entry.e6 small{display:block}
+.entry.e6 .qStar{color:#ffd166;flex:none}
+@media (max-width:760px){.entry.e6{min-height:54px}}
+@media (orientation:landscape) and (max-height:500px){.entry.e6{min-height:46px}.entry.e6 b{font-size:15px}}
+body.fl .entry.e6{min-height:46px}
+body.fl .entry.e6 b{font-size:15px}
+
+/* 任務地圖：總覽（星星／徽章／階級）＋12 關依序解鎖 */
+#questMap{position:fixed;left:14px;top:14px;width:min(448px,calc(100vw - 28px));max-height:calc(100dvh - 28px);border-radius:22px;padding:18px;z-index:44;display:none;flex-direction:column}
+#questMap.open{display:flex}
+#questMap h2{margin:0;font-family:"Noto Serif TC",serif;font-size:23px;letter-spacing:.04em}
+#questMap h2 span{color:#ffd166}
+#closeQuest{position:absolute;right:10px;top:10px;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,90,138,.92);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:16px;font-weight:900}
+#questSummary{margin-top:12px;background:rgba(255,209,102,.13);border:1px solid rgba(255,209,102,.5);border-radius:16px;padding:11px 14px}
+#questSummary .qsTop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#questRank{font-family:"Noto Serif TC",serif;font-size:20px;font-weight:900;color:#ffd166}
+#questStarsTotal{font-size:14px;font-weight:900}
+#questBadgeTotal{font-size:12.5px;font-weight:800;color:#bcd6cf}
+#questBar{height:9px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:9px;overflow:hidden}
+#questBarFill{height:100%;width:0;background:#ffd166;border-radius:99px;transition:width .5s ease}
+#questSummary small{display:block;margin-top:7px;font-size:11px;color:#bcd6cf;font-weight:700}
+#questBadgeWall{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.qBadge{font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;background:rgba(255,255,255,.1);color:rgba(238,248,247,.45);border:1px solid rgba(255,255,255,.18)}
+.qBadge.got{background:#ffd166;color:#17323c;border-color:#ffd166}
+.qBadge.cert.got{background:#2a9d8f;color:#eafff8;border-color:#2a9d8f}
+#questList{overflow-y:auto;margin-top:12px;display:flex;flex-direction:column;gap:7px;padding-right:2px;touch-action:pan-y;overscroll-behavior:contain}
+.questRow{display:flex;align-items:center;gap:11px;text-align:left;width:100%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:10px 12px;color:#eef8f7;min-height:58px}
+.questRow:hover:not(:disabled){background:rgba(255,209,102,.18);border-color:rgba(255,209,102,.65)}
+.questRow:disabled{opacity:.48;cursor:not-allowed}
+.questRow .qNum{flex:none;width:34px;height:34px;border-radius:50%;background:#7a4a9e;color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.45)}
+.questRow.done .qNum{background:#2a9d8f}
+.questRow.next{border-color:#ffd166;background:rgba(255,209,102,.16)}
+.questRow.next .qNum{background:#ffd166;color:#17323c}
+.questRow .qMain{flex:1;min-width:0}
+.questRow .qMain b{display:block;font-size:15px;line-height:1.3}
+.questRow .qMain small{display:block;font-size:11.5px;line-height:1.45;color:#bcd6cf;font-weight:700;margin-top:1px}
+.questRow .qSide{flex:none;text-align:right}
+.questRow .qStars{color:#ffd166;font-size:15px;letter-spacing:2px;line-height:1.2}
+.questRow .qStars .dim{color:rgba(255,255,255,.28)}
+.questRow .qLock{font-size:11px;font-weight:900;color:#bcd6cf}
+.questRow .qGo{font-size:11.5px;font-weight:900;color:#ffd166}
+#questHow{margin-top:11px;font-size:12px;line-height:1.7;color:#dcefe9;background:rgba(255,255,255,.07);border-radius:13px;padding:9px 12px}
+#questHow b{color:#ffd166}
+body.quest-open #rotateBtn,body.quest-open #dayBtn,body.quest-open #droneHint{display:none!important}
+@media (max-width:760px){
+ #questMap{left:0;right:0;top:auto;bottom:0;width:auto;max-height:74dvh;border-radius:22px 22px 0 0;padding:15px 15px calc(15px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #questMap h2{font-size:20px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #questMap{left:0;top:0;bottom:0;width:min(500px,62vw);max-height:100dvh;border-radius:0 22px 22px 0;padding:13px 15px}
+ #questMap h2{font-size:19px}
+ #questHow{display:none}
+}
+body.fl #questMap{left:0;top:0;bottom:0;width:min(500px,62vh);max-height:100vw;border-radius:0 22px 22px 0;padding:13px 15px}
+body.fl #questHow{display:none}
+
+/* 任務 HUD：飛行畫面上方中央，不擋搖桿 */
+#questHud{position:absolute;left:10px;top:calc(118px + env(safe-area-inset-top,0px));width:max-content;max-width:min(440px,58vw);text-align:left;pointer-events:none;background:rgba(58,32,86,.86);color:#f7ecff;border:2px solid rgba(255,209,102,.75);border-radius:18px;padding:8px 18px 9px;backdrop-filter:blur(10px);box-shadow:0 12px 30px rgba(6,35,45,.4);display:none}
+#questHud.show{display:block}
+#questHud.warn{background:rgba(140,43,43,.92);border-color:#ff8a70}
+#questHudTitle{font-size:12px;font-weight:900;letter-spacing:.1em;color:#ffd166}
+#questHudGoal{font-size:17px;font-weight:900;line-height:1.35;margin-top:1px}
+#questHudMeta{font-size:12px;font-weight:800;color:#e3d4f5;margin-top:2px;font-variant-numeric:tabular-nums}
+#questHudMeta .qWarnTxt{color:#ffb3a0}
+@media (max-width:760px){
+ #questHud{top:calc(112px + env(safe-area-inset-top,0px));padding:7px 13px 8px;max-width:60vw}
+ #questHudGoal{font-size:15px}
+ #questHudTitle{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #questHud{top:calc(92px + env(safe-area-inset-top,0px));padding:6px 15px 7px}
+ #questHudGoal{font-size:15px}
+}
+body.fl #questHud{top:calc(92px + env(safe-area-inset-top,0px));padding:6px 15px 7px}
+body.fl #questHudGoal{font-size:15px}
+body.quest-active #flightToast{top:37%}
+@media (orientation:landscape) and (max-height:500px){body.quest-active #flightToast{top:48%}}
+body.fl.quest-active #flightToast{top:48%}
+
+/* 過關結算 */
+#questDone{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(10,30,40,.45);padding:16px}
+#questDone.open{display:flex}
+#questDoneCard{width:min(420px,94vw);max-height:calc(100dvh - 32px);overflow-y:auto;border-radius:24px;padding:22px 22px 18px;text-align:center;background:rgba(24,44,58,.94);color:#eef8f7;border:2px solid rgba(255,209,102,.7);box-shadow:0 24px 60px rgba(6,35,45,.55);backdrop-filter:blur(14px)}
+#questDoneCard .qdKicker{font-size:12px;font-weight:900;letter-spacing:.18em;color:#ffd166}
+#questDoneCard h2{font-family:"Noto Serif TC",serif;font-size:26px;margin:6px 0 2px}
+#questDoneStars{font-size:52px;line-height:1.15;color:#ffd166;letter-spacing:8px;text-shadow:0 4px 18px rgba(255,183,3,.45)}
+#questDoneStars .dim{color:rgba(255,255,255,.22);text-shadow:none}
+#questDoneBadge{display:inline-block;margin-top:8px;background:#ffd166;color:#17323c;font-weight:900;font-size:14px;border-radius:999px;padding:7px 16px}
+#questDoneInfo{margin-top:12px;font-size:13.5px;line-height:1.8;color:#dcefe9}
+#questDoneInfo b{color:#ffd166}
+#questDoneBtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#questDoneBtns button{border-radius:999px;padding:13px 18px;font-size:15.5px;font-weight:900}
+#questNextBtn{background:#2a9d8f;color:#fff}
+#questNextBtn:hover{background:#35b8a7}
+#questReplayBtn{background:rgba(255,255,255,.13);color:#eef8f7;border:1px solid rgba(255,255,255,.3)}
+#questMapBtn{background:#7a4a9e;color:#fff}
+@media (prefers-reduced-motion:reduce){#questBarFill{transition:none}}
+</style>
+
+<section id="questMap" class="glass" aria-label="冒險闖關任務地圖">
+  <button id="closeQuest" aria-label="關閉冒險闖關">✕</button>
+  <h2>冒險<span>闖關</span></h2>
+  <div id="questSummary">
+    <div class="qsTop"><span id="questRank">新手</span><span id="questStarsTotal">★ 0 / 36</span><span id="questBadgeTotal">徽章 0 / 15</span></div>
+    <div id="questBar"><div id="questBarFill"></div></div>
+    <div id="questBadgeWall" aria-label="徽章牆"></div>
+    <small>星星與徽章只保留本次開啟；依序過關解鎖下一座島。</small>
+  </div>
+  <div id="questList"></div>
+  <p id="questHow"><b>小幫手出任務：</b>點一關就飛到那座島出發，照上方目標飛金色光圈、懸停拍照、噴田、繞 8 字、避開紅色禁航區，最後精準降落停機坪。完成給 1–3 星：太慢、碰撞、違規都會扣星。操作美國手 Mode 2 不變。</p>
+</section>
+
+<div id="questDone" role="dialog" aria-label="過關結算">
+  <div id="questDoneCard">
+    <div class="qdKicker">任務完成</div>
+    <h2 id="questDoneTitle">過關了</h2>
+    <div id="questDoneStars">★★★</div>
+    <div><span id="questDoneBadge">徽章</span></div>
+    <p id="questDoneInfo"></p>
+    <div id="questDoneBtns">
+      <button id="questNextBtn">下一關 →</button>
+      <button id="questReplayBtn">重玩這一關拚 3 星</button>
+      <button id="questMapBtn">回任務地圖看星星徽章</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 冒險闖關：任務、星星、解鎖、徽章（點選入口才開啟） ============ */
+(function(){
+"use strict";
+var $q=function(id){return document.getElementById(id);};
+
+/* 每關：島、標題、小幫手任務說明、目標清單、標準時間（秒）、徽章名。
+   目標座標以島中心為原點的比例偏移（fx,fz 乘島半徑），y 為飛行高度。 */
+function R(fx,fz,y,r,label){return{type:"ring",fx:fx,fz:fz,y:y,r:r||7.5,label:label};}
+function G(fx,fz,y,r,label){return{type:"goal",fx:fx,fz:fz,y:y,r:r||7,label:label};}
+function H(fx,fz,y,r,hold,label){return{type:"hover",fx:fx,fz:fz,y:y,r:r||8,hold:hold||3,label:label};}
+function L(){return{type:"land",label:"精準降落島上黃圈停機坪"};}
+var QUESTS=[
+ {island:"H6",title:"新手起飛",badge:"新手起飛",par:80,
+  brief:"先在飛行練習島暖身：起飛懸停，再穩穩降回 H 停機坪。",
+  goals:[H(0.1,-0.25,19,8,3,"起飛，飛到金色光圈裡懸停 3 秒"),L()]},
+ {island:"W4",title:"空拍島拍照",badge:"空拍攝影師",par:110,
+  brief:"飛到空拍光圈停住拍照，拍完穿越光圈再降落。",
+  goals:[H(0,0,25,8.5,3,"飛到空拍光圈懸停 3 秒拍照"),R(0.42,0.3,20,7.5,"穿越下一個金色光圈"),L()]},
+ {island:"W5",title:"植保島噴田",badge:"植保飛手",par:130,
+  brief:"低空依序飛過三塊田的光圈噴灑，飛太高不算噴到。",
+  goals:[R(-0.45,-0.2,11.5,7,"低空飛過第 1 塊田噴灑"),R(0,0.15,11.5,7,"低空飛過第 2 塊田噴灑"),R(0.45,-0.15,11.5,7,"低空飛過第 3 塊田噴灑"),L()]},
+ {island:"H1",title:"考照 8 字",badge:"普通操作證",par:150,
+  brief:"術科 8 字水平圓：依序繞過四個光圈，左圈逆時針、右圈順時針。",
+  goals:[R(-0.42,0,17,7.5,"8 字第 1 點：左圈外側"),R(0,-0.34,17,7.5,"8 字第 2 點：中間交叉"),R(0.42,0,17,7.5,"8 字第 3 點：右圈外側"),R(0,0.34,17,7.5,"8 字第 4 點：回到中間"),L()]},
+ {island:"W6",title:"競速穿越門",badge:"競速飛手",par:120,
+  brief:"競速物流島：依序穿越三道直立穿越門，速度快但別撞島。",
+  goals:[G(-0.45,0.25,18,7,"穿越第 1 道門"),G(0,-0.3,20,7,"穿越第 2 道門"),G(0.45,0.25,18,7,"穿越第 3 道門"),L()]},
+ {island:"H4",title:"科教足球進球",badge:"足球前鋒",par:120,
+  brief:"無人機足球：飛進直立球門得分，再到頒獎台上空懸停。",
+  goals:[G(0,0.1,15,6.8,"飛進球門得分"),H(0.4,-0.3,20,8,3,"飛到光圈懸停 3 秒慶祝"),L()]},
+ {island:"H5",title:"警察島避禁航",badge:"守法飛手",par:140,redZone:{fx:-0.05,fz:0.05,rFrac:0.36},
+  brief:"島中央紅色圓柱是禁航區，繞開它飛到對面光圈，進紅區扣星。",
+  goals:[H(0.52,-0.42,22,8.5,3,"避開紅色禁航區，飛到對面光圈懸停 3 秒"),L()]},
+ {island:"W1",title:"起源島尋寶",badge:"歷史尋寶家",par:120,
+  brief:"回到無人飛行的起點：拍照、穿越光圈、降落打卡。",
+  goals:[H(-0.3,-0.25,23,8.5,3,"飛到光圈懸停 3 秒拍起源島"),R(0.4,0.3,19,7.5,"穿越金色光圈"),L()]},
+ {island:"W2",title:"靶機島巡航",badge:"靶機巡航員",par:130,
+  brief:"drone 名字的由來在這裡：依序巡航三個光圈。",
+  goals:[R(-0.45,0.3,19,7.5,"巡航光圈 1 / 3"),R(0,-0.35,22,7.5,"巡航光圈 2 / 3"),R(0.45,0.3,19,7.5,"巡航光圈 3 / 3"),L()]},
+ {island:"W3",title:"偵察島高空哨",badge:"長航時偵察員",par:130,
+  brief:"爬高到偵察光圈懸停蒐集情報，再下降穿越光圈降落。",
+  goals:[H(0,0,36,9,3,"爬高飛到偵察光圈懸停 3 秒"),R(0.42,0.32,20,7.5,"下降穿越金色光圈"),L()]},
+ {island:"H2",title:"亞創島測試航線",badge:"亞創測試員",par:140,
+  brief:"國家隊測試航線：三個光圈加一次懸停，通過檢測。",
+  goals:[R(-0.48,0.28,19,7.5,"測試光圈 1 / 3"),R(0,-0.38,23,7.5,"測試光圈 2 / 3"),R(0.48,0.28,19,7.5,"測試光圈 3 / 3"),H(0,0.42,21,8,3,"飛到光圈懸停 3 秒完成檢測"),L()]},
+ {island:"H3",title:"中科院 Boss 關",badge:"群島教練",par:170,
+  brief:"最後一關：四個光圈、一次高空懸停、精準降落，拿下教練徽章。",
+  goals:[R(-0.5,0.3,19,7.5,"Boss 光圈 1 / 4"),R(-0.15,-0.4,24,7.5,"Boss 光圈 2 / 4"),R(0.3,0.35,19,7.5,"Boss 光圈 3 / 4"),R(0.52,-0.25,23,7.5,"Boss 光圈 4 / 4"),H(0,0,30,8.5,3,"高空光圈懸停 3 秒"),L()]}
+];
+var MILESTONES=[
+ {need:4,name:"證照徽章",desc:"過 4 關"},
+ {need:8,name:"專業飛手徽章",desc:"過 8 關"},
+ {need:12,name:"全島制霸徽章",desc:"12 關全破"}
+];
+var RANKS=[[34,"教練"],[27,"任務專家"],[19,"專業飛手"],[12,"飛手"],[6,"入門飛手"],[0,"新手"]];
+
+var progress=QUESTS.map(function(){return 0;}); /* 每關最佳星星 0-3，本次開啟保留 */
+function totalStars(){return progress.reduce(function(a,b){return a+b;},0);}
+function clearedCount(){return progress.filter(function(s){return s>0;}).length;}
+function isUnlocked(i){return i===0||progress[i-1]>0;}
+function rankName(){var t=totalStars();for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])return RANKS[i][1];return "新手";}
+function starHTML(n){
+ var s="";for(var i=0;i<3;i++)s+=i<n?"★":'<span class="dim">★</span>';return s;
+}
+
+/* ---------- 任務地圖總覽 ---------- */
+function renderQuestMap(){
+ $q("questRank").textContent=rankName();
+ $q("questStarsTotal").textContent="★ "+totalStars()+" / "+(QUESTS.length*3);
+ var badgeGot=clearedCount()+MILESTONES.filter(function(m){return clearedCount()>=m.need;}).length;
+ $q("questBadgeTotal").textContent="徽章 "+badgeGot+" / "+(QUESTS.length+MILESTONES.length);
+ $q("questBarFill").style.width=(totalStars()/(QUESTS.length*3)*100)+"%";
+ var wall=$q("questBadgeWall");wall.innerHTML="";
+ QUESTS.forEach(function(q,i){
+  var b=document.createElement("span");
+  b.className="qBadge"+(progress[i]>0?" got":"");
+  b.textContent=q.badge;wall.appendChild(b);
+ });
+ MILESTONES.forEach(function(m){
+  var b=document.createElement("span");
+  b.className="qBadge cert"+(clearedCount()>=m.need?" got":"");
+  b.textContent=m.name+"（"+m.desc+"）";wall.appendChild(b);
+ });
+ var list=$q("questList");list.innerHTML="";
+ var nextIdx=progress.findIndex(function(s){return s===0;});
+ QUESTS.forEach(function(q,i){
+  var isl=islandById[q.island];
+  var btn=document.createElement("button");
+  btn.className="questRow"+(progress[i]>0?" done":"")+(i===nextIdx?" next":"");
+  btn.disabled=!isUnlocked(i);
+  var side=!isUnlocked(i)?'<span class="qLock">未解鎖<br>先過上一關</span>'
+   :'<div class="qStars">'+starHTML(progress[i])+'</div><span class="qGo">'+(progress[i]>0?"再拚 3 星 →":"開始任務 →")+'</span>';
+  btn.innerHTML='<span class="qNum">'+(i+1)+'</span>'+
+   '<span class="qMain"><b>'+isl.name+' · '+q.title+'</b><small>'+q.brief+'</small></span>'+
+   '<span class="qSide">'+side+'</span>';
+  btn.addEventListener("click",function(){startQuest(i);});
+  list.appendChild(btn);
+ });
+}
+function openQuestMap(){
+ renderQuestMap();
+ $q("questMap").classList.add("open");
+ document.body.classList.add("quest-open");
+ if(window.collapseIntroPanel)window.collapseIntroPanel();
+}
+function closeQuestMap(){
+ $q("questMap").classList.remove("open");
+ document.body.classList.remove("quest-open");
+}
+$q("openQuest").addEventListener("click",openQuestMap);
+$q("closeQuest").addEventListener("click",closeQuestMap);
+
+/* ---------- 任務進行中 ---------- */
+var quest=null; /* {idx,goalIdx,goals:[{...x,y,z}],startedAt,timerOn,violations,hoverT,red,markers} */
+var markerGroup=null,redMesh=null,manualRth=false,prevAutoMode=null,lastWarnAt=-9,landHintShown=false;
+
+function buildMarker(goal,isCurrent){
+ var grp=new THREE.Group();
+ var color=goal.type==="land"?0x7fe07a:0xffd166;
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(goal.r*0.82,0.38,10,44),
+  new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:isCurrent?0.98:0.35,depthTest:false}));
+ ring.renderOrder=8;
+ if(goal.type==="ring"||goal.type==="hover"||goal.type==="land")ring.rotation.x=Math.PI/2;
+ else ring.rotation.y=goal.faceYaw||0;
+ grp.add(ring);
+ var disc=new THREE.Mesh(new THREE.CircleGeometry(goal.r*0.82,36),
+  new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:isCurrent?0.16:0.05,side:THREE.DoubleSide,depthWrite:false}));
+ disc.renderOrder=7;
+ if(goal.type==="ring"||goal.type==="hover"||goal.type==="land")disc.rotation.x=-Math.PI/2;
+ else disc.rotation.y=goal.faceYaw||0;
+ grp.add(disc);
+ var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.9,goal.y,12,1,true),
+  new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:isCurrent?0.2:0.07,depthWrite:false,side:THREE.DoubleSide}));
+ beam.position.y=-goal.y/2;beam.renderOrder=7;grp.add(beam);
+ var star=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),
+  new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xffb703,emissiveIntensity:0.95,roughness:0.3}));
+ star.position.y=goal.r*0.82+2.2;grp.add(star);
+ grp.position.set(goal.x,goal.y,goal.z);
+ grp.userData={ring:ring,star:star,baseY:goal.y};
+ return grp;
+}
+function clearMarkers(){
+ if(markerGroup){scene.remove(markerGroup);markerGroup=null;}
+ if(redMesh){scene.remove(redMesh);redMesh=null;}
+}
+function refreshMarkers(){
+ clearMarkers();
+ if(!quest)return;
+ markerGroup=new THREE.Group();scene.add(markerGroup);
+ quest.goals.forEach(function(g,i){
+  if(i<quest.goalIdx)return;
+  markerGroup.add(buildMarker(g,i===quest.goalIdx));
+ });
+ if(quest.red){
+  redMesh=new THREE.Group();
+  var cyl=new THREE.Mesh(new THREE.CylinderGeometry(quest.red.r,quest.red.r,44,36,1,true),
+   new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:0.2,depthWrite:false,side:THREE.DoubleSide}));
+  cyl.position.y=22;cyl.renderOrder=7;redMesh.add(cyl);
+  var top=new THREE.Mesh(new THREE.TorusGeometry(quest.red.r,0.4,8,44),
+   new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:0.9,depthTest:false}));
+  top.rotation.x=Math.PI/2;top.position.y=44;top.renderOrder=8;redMesh.add(top);
+  var base=new THREE.Mesh(new THREE.TorusGeometry(quest.red.r,0.4,8,44),
+   new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:0.9}));
+  base.rotation.x=Math.PI/2;base.position.y=2.6;redMesh.add(base);
+  redMesh.position.set(quest.red.x,0,quest.red.z);
+  scene.add(redMesh);
+ }
+}
+
+var hud=document.createElement("div");
+hud.id="questHud";
+hud.innerHTML='<div id="questHudTitle"></div><div id="questHudGoal"></div><div id="questHudMeta"></div>';
+$q("flightHud").appendChild(hud);
+
+function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function questElapsed(){return quest&&quest.timerOn?elapsed-quest.startedAt:0;}
+function predictedStars(){
+ if(!quest)return 3;
+ var t=questElapsed(),q=QUESTS[quest.idx];
+ var s=3-quest.violations-(t>q.par?1:0)-(t>q.par*1.8?1:0);
+ return Math.max(1,s);
+}
+function updateHud(extra){
+ if(!quest){hud.classList.remove("show");return;}
+ var q=QUESTS[quest.idx],g=quest.goals[quest.goalIdx];
+ hud.classList.add("show");
+ $q("questHudTitle").textContent="第 "+(quest.idx+1)+" 關 · "+islandById[q.island].name+"「"+q.title+"」 小幫手任務";
+ $q("questHudGoal").textContent=g?("目標 "+(quest.goalIdx+1)+"/"+quest.goals.length+"："+g.label):"任務完成";
+ var meta="預估 "+starHTML(predictedStars()).replace(/<[^>]+>/g,"")+" · 時間 "+fmtTime(questElapsed())+" / 標準 "+fmtTime(q.par);
+ if(quest.violations>0)meta+=' · <span class="qWarnTxt">違規 '+quest.violations+" 次扣星</span>";
+ if(extra)meta+=" · "+extra;
+ $q("questHudMeta").innerHTML=meta;
+}
+function warnViolation(msg){
+ if(!quest)return;
+ quest.violations++;
+ lastWarnAt=elapsed;
+ hud.classList.add("warn");
+ setTimeout(function(){hud.classList.remove("warn");},1400);
+ showFlightToast("違規扣星："+msg+"（已違規 "+quest.violations+" 次）",3400);
+ setHelperMood("wow");
+ updateHud();
+}
+
+function startQuest(idx){
+ var q=QUESTS[idx],isl=islandById[q.island],pad=pads[q.island];
+ closeQuestMap();
+ $q("questDone").classList.remove("open");
+ if(!flightActive)startFlight();
+ /* 小幫手帶你到該島停機坪出發 */
+ flight.pos.set(pad.x,pad.y+DRONE_CLEAR,pad.z);
+ flight.vel.set(0,0,0);
+ flight.yaw=Math.atan2(isl.x-pad.x,isl.z-pad.z);
+ flight.state="landed";flight.auto=null;flight.landedIsland=q.island;
+ flight.ceilingWarned=false;flight.boundaryWarned=false;
+ resetFlightInputs();
+ playerDrone.position.copy(flight.pos);playerDrone.rotation.y=flight.yaw;
+ var fwdX=Math.sin(flight.yaw),fwdZ=Math.cos(flight.yaw);
+ camera.position.set(flight.pos.x-fwdX*42,flight.pos.y+17,flight.pos.z-fwdZ*42);
+ camLook.set(flight.pos.x+fwdX*14,flight.pos.y+0.5,flight.pos.z+fwdZ*14);
+ camera.lookAt(camLook);
+ helper3D.position.set(flight.pos.x+6.8,flight.pos.y+3.1,flight.pos.z-1.5);
+ var goals=q.goals.map(function(g){
+  var o={type:g.type,label:g.label,r:g.r||5,hold:g.hold||0};
+  if(g.type==="land"){o.x=pad.x;o.z=pad.z;o.y=pad.y+7;o.r=pad.r;}
+  else{o.x=isl.x+g.fx*isl.r;o.z=isl.z+g.fz*isl.r;o.y=g.y;
+   o.faceYaw=Math.atan2(pad.x-o.x,pad.z-o.z);}
+  return o;
+ });
+ quest={idx:idx,goalIdx:0,goals:goals,startedAt:0,timerOn:false,
+  violations:0,hoverT:0,
+  red:q.redZone?{x:isl.x+q.redZone.fx*isl.r,z:isl.z+q.redZone.fz*isl.r,r:q.redZone.rFrac*isl.r}:null};
+ prevAutoMode=null;landHintShown=false;
+ refreshMarkers();
+ syncFlightBtn();renderBadgeDots();
+ updateHud();
+ document.body.classList.add("quest-active");
+ showFlightToast("小幫手任務：第 "+(idx+1)+" 關「"+q.title+"」，按起飛開始計時",4200);
+ setHelperMood("cheer");
+}
+
+function completeQuest(){
+ var q=QUESTS[quest.idx];
+ var t=questElapsed(),stars=predictedStars(),viol=quest.violations;
+ var isNewBest=stars>progress[quest.idx];
+ progress[quest.idx]=Math.max(progress[quest.idx],stars);
+ collectBadge(q.island,true);
+ var doneIdx=quest.idx;
+ quest=null;clearMarkers();hud.classList.remove("show");document.body.classList.remove("quest-active");
+ setHelperMood("cheer");
+ $q("questDoneTitle").textContent=islandById[q.island].name+"「"+q.title+"」過關";
+ $q("questDoneStars").innerHTML=starHTML(stars);
+ $q("questDoneBadge").textContent="獲得徽章："+q.badge;
+ var unlockTxt=doneIdx+1<QUESTS.length
+  ?"已解鎖第 "+(doneIdx+2)+" 關「"+QUESTS[doneIdx+1].title+"」（"+islandById[QUESTS[doneIdx+1].island].name+"）"
+  :"12 關全部完成，你是群島教練了";
+ var mile=MILESTONES.filter(function(m){return clearedCount()===m.need;})
+  .map(function(m){return "里程碑徽章："+m.name;}).join("、");
+ $q("questDoneInfo").innerHTML=
+  "用時 <b>"+fmtTime(t)+"</b>（標準 "+fmtTime(q.par)+"）· 違規 <b>"+viol+" 次</b>"+
+  (isNewBest?" · <b>新紀錄</b>":"")+"<br>"+unlockTxt+(mile?"<br><b>"+mile+"</b>":"")+
+  "<br>目前階級 <b>"+rankName()+"</b> · 總星星 <b>★ "+totalStars()+" / "+(QUESTS.length*3)+"</b>";
+ var nextBtn=$q("questNextBtn");
+ nextBtn.style.display=doneIdx+1<QUESTS.length?"":"none";
+ nextBtn.textContent=doneIdx+1<QUESTS.length?"下一關：第 "+(doneIdx+2)+" 關「"+QUESTS[doneIdx+1].title+"」 →":"";
+ nextBtn.onclick=function(){startQuest(doneIdx+1);};
+ $q("questReplayBtn").onclick=function(){startQuest(doneIdx);};
+ $q("questMapBtn").onclick=function(){
+  $q("questDone").classList.remove("open");
+  if(flightActive)exitFlight();
+  openQuestMap();
+ };
+ $q("questDone").classList.add("open");
+}
+
+/* 手動按自動返航不算違規；碰撞／掉海觸發的返航算違規扣星 */
+$q("flightRth").addEventListener("click",function(){manualRth=true;},true);
+
+var lastTickT=performance.now();
+function questTick(){
+ requestAnimationFrame(questTick);
+ var nowT=performance.now(),dtQ=Math.min(0.1,(nowT-lastTickT)/1000);lastTickT=nowT;
+ if(!quest)return;
+ if(!flightActive){ /* 退出飛行／Esc：結束任務，進度保留，回任務地圖 */
+  quest=null;clearMarkers();hud.classList.remove("show");document.body.classList.remove("quest-active");
+  openQuestMap();return;
+ }
+ routeDots.forEach(function(d){d.visible=false;}); /* 任務光圈引導，不跟打卡光點混淆 */
+ if(!quest.timerOn&&flight.state==="flying"){
+  quest.timerOn=true;quest.startedAt=elapsed;
+ }
+ /* 碰撞／掉海自動返航＝違規 */
+ var autoMode=flight.auto?flight.auto.mode:null;
+ if(autoMode==="rth"&&prevAutoMode!=="rth"&&quest.timerOn){
+  if(manualRth)manualRth=false;
+  else warnViolation("碰撞或差點掉海，自動返航");
+ }
+ if(autoMode!=="rth")manualRth=false;
+ prevAutoMode=autoMode;
+ /* 飛到高度上限＝違規（400 呎） */
+ if(flight.pos.y>=73.9&&elapsed-lastWarnAt>5)warnViolation("超過 400 呎高度上限");
+ /* 禁航區 */
+ if(quest.red&&flight.state==="flying"){
+  var rd=Math.hypot(flight.pos.x-quest.red.x,flight.pos.z-quest.red.z);
+  if(rd<quest.red.r&&flight.pos.y<44&&elapsed-lastWarnAt>4)
+   warnViolation("飛進紅色禁航區，先查空域再飛");
+ }
+ /* 光圈脈動 */
+ if(markerGroup)markerGroup.children.forEach(function(m,i){
+  var cur=i===0;
+  var s=cur?1+Math.sin(elapsed*4.5)*0.07:1;
+  m.scale.set(s,s,s);
+  m.userData.star.rotation.y+=0.045;
+  m.userData.star.position.y=m.userData.ring.geometry.parameters.radius+2.2+Math.sin(elapsed*3+i)*0.5;
+ });
+ var g=quest.goals[quest.goalIdx];
+ if(!g)return;
+ var extra="";
+ if(g.type==="land"){
+  if(flight.state==="landed"&&quest.timerOn){
+   var pad=pads[QUESTS[quest.idx].island];
+   var pd=Math.hypot(flight.pos.x-pad.x,flight.pos.z-pad.z);
+   if(flight.landedIsland===QUESTS[quest.idx].island&&pd<pad.r+1.2){
+    quest.goalIdx++;refreshMarkers();completeQuest();return;
+   }
+   if(!landHintShown){
+    landHintShown=true;
+    showFlightToast("還沒降在黃圈停機坪上，起飛對準綠色光圈再降一次",3600);
+   }
+  }
+ }else if(flight.state==="flying"){
+  var d=Math.hypot(flight.pos.x-g.x,flight.pos.y-g.y,flight.pos.z-g.z);
+  if(g.type==="hover"){
+   if(d<g.r){
+    quest.hoverT+=dtQ;
+    extra="懸停中 "+Math.min(g.hold,quest.hoverT).toFixed(1)+" / "+g.hold+" 秒";
+    if(quest.hoverT>=g.hold){
+     quest.hoverT=0;quest.goalIdx++;refreshMarkers();
+     showFlightToast("拍照完成！下一個目標："+quest.goals[quest.goalIdx].label,3400);
+     setHelperMood("cheer");
+    }
+   }else{
+    quest.hoverT=Math.max(0,quest.hoverT-dtQ*2);
+    extra="距離光圈約 "+Math.max(0,Math.round((d-g.r)*2))+" 公尺";
+   }
+  }else if(d<g.r){
+   quest.goalIdx++;refreshMarkers();
+   showFlightToast(g.type==="goal"?"進球得分！":"光圈通過！下一個目標："+quest.goals[quest.goalIdx].label,3200);
+   setHelperMood("cheer");
+  }else{
+   extra="距離光圈約 "+Math.max(0,Math.round((d-g.r)*2))+" 公尺";
+  }
+ }
+ updateHud(extra);
+}
+requestAnimationFrame(questTick);
+
+/* 供測試與上層檢查：任務狀態唯讀快照 */
+window.__questState=function(){
+ return{progress:progress.slice(),totalStars:totalStars(),rank:rankName(),
+  active:quest?{idx:quest.idx,goalIdx:quest.goalIdx,violations:quest.violations}:null,
+  unlocked:QUESTS.map(function(_,i){return isUnlocked(i);})};
+};
 })();
 </script>
 </body>
