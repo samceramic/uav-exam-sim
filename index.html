@@ -477,6 +477,107 @@ svg.scene{width:100%;height:auto;display:block}
 .case-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .case-chips span{background:var(--green-soft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
 
+/* 飛手職業樣貌：四種職業場景動畫卡＋任務流程 */
+.job-careers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.career-card{background:rgba(255,255,255,.94);border:1.5px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:0 6px 18px rgba(31,84,110,.09)}
+.career-card svg{display:block;width:100%;height:auto}
+.career-card .cc-body{padding:8px 11px 10px;border-top:3px solid var(--cc,#0284c7)}
+.career-card b{display:block;font-size:15.5px;line-height:1.3}
+.career-card span{display:block;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.45;margin-top:1px}
+.job-flow{display:flex;align-items:stretch;gap:0;margin-top:10px;background:rgba(255,255,255,.94);
+  border:1.5px solid var(--line);border-radius:16px;padding:10px 6px;box-shadow:0 6px 18px rgba(31,84,110,.09)}
+.jf-step{flex:1;text-align:center;position:relative;padding:0 4px}
+.jf-step i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 auto 4px;
+  border-radius:50%;background:#fff;border:2.5px solid #0284c7;color:#0284c7;
+  font-style:normal;font-size:13px;font-weight:900;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px rgba(2,132,199,.25)}
+.jf-step b{display:block;font-size:14px;line-height:1.3}
+.jf-step small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;line-height:1.4;margin-top:1px}
+.jf-step:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:2px;color:#0d9488;
+  font-weight:900;font-size:16px;animation:jfArrow 1.4s ease-in-out infinite}
+@keyframes jfArrow{0%,100%{transform:translateX(0);opacity:.45}50%{transform:translateX(3px);opacity:1}}
+
+/* 真實案例動畫卡 */
+.case-list{display:grid;gap:9px}
+.case-card{display:grid;grid-template-columns:minmax(190px,38%) 1fr;background:rgba(255,255,255,.94);
+  border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(31,84,110,.09)}
+.case-card>svg{display:block;width:100%;height:148px}
+.case-body{padding:10px 13px 11px;border-left:3px solid var(--cc,#0284c7);
+  display:flex;flex-direction:column;justify-content:center}
+.case-body b{display:block;font-size:16px;line-height:1.35}
+.case-body p{margin:3px 0 8px;color:var(--muted);font-size:13px;line-height:1.55}
+.case-steps{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.case-steps span{background:var(--blue-soft);color:#075e86;border-radius:999px;padding:3px 10px;
+  font-size:12.5px;font-weight:900;white-space:nowrap}
+.case-steps i{color:#0d9488;font-style:normal;font-weight:900}
+
+/* 職業／案例場景共用動畫 */
+.jc-bob{animation:jcBob 2.6s ease-in-out infinite}
+.jc-bob2{animation:jcBob 3.1s ease-in-out .45s infinite}
+@keyframes jcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.jc-sweep-x{animation:jcSweepX 3.6s ease-in-out infinite}
+@keyframes jcSweepX{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
+.jc-prop{transform-box:fill-box;transform-origin:center;animation:jcProp .55s linear infinite}
+@keyframes jcProp{0%{transform:scaleX(1)}50%{transform:scaleX(.18)}100%{transform:scaleX(1)}}
+.jc-scan{transform-box:fill-box;transform-origin:50% 0;animation:jcScan 2.2s ease-in-out infinite alternate}
+@keyframes jcScan{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+.jc-fall{animation:jcFall 1.15s linear infinite}
+.jc-fall.d1{animation-delay:.3s}.jc-fall.d2{animation-delay:.6s}.jc-fall.d3{animation-delay:.85s}
+@keyframes jcFall{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.jc-dash{stroke-dasharray:6 6;animation:jcDash 1.2s linear infinite}
+@keyframes jcDash{to{stroke-dashoffset:-24}}
+.jc-pulse{transform-box:fill-box;transform-origin:center;animation:jcPulse 1.9s ease-out infinite}
+.jc-pulse.p2{animation-delay:.95s}
+@keyframes jcPulse{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.jc-blink{animation:jcBlink 1.1s ease-in-out infinite}
+@keyframes jcBlink{0%,100%{opacity:1}50%{opacity:.15}}
+.jc-frame{transform-box:fill-box;transform-origin:center;animation:jcFrame 2.8s ease-in-out infinite}
+@keyframes jcFrame{0%,100%{transform:scale(1)}50%{transform:scale(.9)}}
+.jc-pop{transform-box:fill-box;transform-origin:center;animation:jcPop 2.4s ease-in-out infinite}
+@keyframes jcPop{0%,55%{transform:scale(.4);opacity:0}72%,92%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+.jc-wave{animation:jcWave 2.6s ease-in-out infinite}
+.jc-wave.w2{animation-delay:1.3s}
+@keyframes jcWave{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+.jc-drop{animation:jcDrop 2.8s ease-in infinite}
+@keyframes jcDrop{0%,18%{transform:translateY(0);opacity:1}62%,86%{transform:translateY(38px);opacity:1}100%{transform:translateY(38px);opacity:0}}
+.jc-thermal{animation:jcThermal 1.8s ease-in-out infinite}
+@keyframes jcThermal{0%,100%{opacity:.55}50%{opacity:1}}
+.jc-flame{transform-box:fill-box;transform-origin:50% 100%;animation:jcFlame .7s ease-in-out infinite alternate}
+.jc-flame.f2{animation-delay:.22s}.jc-flame.f3{animation-delay:.4s}
+@keyframes jcFlame{from{transform:scaleY(.86) skewX(-3deg)}to{transform:scaleY(1.14) skewX(3deg)}}
+.jc-smoke{animation:jcSmoke 3.4s ease-in-out infinite}
+.jc-smoke.s2{animation-delay:1.1s}.jc-smoke.s3{animation-delay:2.1s}
+@keyframes jcSmoke{0%{transform:translate(0,4px);opacity:0}35%{opacity:.75}100%{transform:translate(14px,-16px);opacity:0}}
+.jc-fpv{animation:jcFpv 3.6s ease-in-out infinite}
+@keyframes jcFpv{0%{transform:translate(-34px,10px) rotate(-7deg)}42%{transform:translate(6px,-6px) rotate(5deg)}
+  68%{transform:translate(30px,4px) rotate(-4deg)}100%{transform:translate(-34px,10px) rotate(-7deg)}}
+.jc-bee{animation:jcBee 2.2s ease-in-out infinite}
+.jc-bee.b2{animation-delay:.5s}.jc-bee.b3{animation-delay:1s}.jc-bee.b4{animation-delay:1.5s}
+@keyframes jcBee{0%{transform:translate(0,0);opacity:0}25%{opacity:1}
+  100%{transform:translate(var(--bx,26px),var(--by,-18px));opacity:0}}
+.jc-nest{transform-box:fill-box;transform-origin:50% 0;animation:jcNest 3.2s ease-in-out infinite}
+@keyframes jcNest{0%,58%{transform:rotate(0)}70%{transform:rotate(7deg)}84%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+.jc-approach{animation:jcApproach 3.2s ease-in-out infinite}
+@keyframes jcApproach{0%,100%{transform:translateX(-13px)}55%,78%{transform:translateX(7px)}}
+@media (max-width:640px){
+  .deck .job-careers{grid-template-columns:1fr 1fr;gap:8px}
+  .career-card .cc-body{padding:6px 9px 8px}
+  .career-card b{font-size:14.5px}
+  .career-card span{font-size:11.5px}
+  .job-flow{padding:8px 2px;margin-top:8px}
+  .jf-step b{font-size:12.5px}
+  .jf-step small{font-size:10.5px}
+  .jf-step i{width:23px;height:23px;font-size:12px}
+  .case-list{gap:7px}
+  .case-card{grid-template-columns:40% 1fr}
+  .case-card>svg{height:100%}
+  .case-body{padding:7px 10px 8px}
+  .case-body b{font-size:13.5px;line-height:1.32}
+  .case-body p{font-size:11.5px;line-height:1.45;margin:2px 0 5px}
+  .case-steps{gap:4px}
+  .case-steps span{font-size:11px;padding:2px 7px}
+}
+
 /* 航線規劃動畫 */
 .wind-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:9px}
 .wind-head b{font-size:15.5px}
@@ -2058,6 +2159,13 @@ body.deck-lock{overflow:hidden}
 .deck .s3-stage canvas{height:min(290px,36vh)}
 .deck .s3-stage.tall canvas{height:min(330px,40vh)}
 .deck .stickbase{width:124px;height:124px}
+/* 階段1美國手頁壓緊：3D 畫面＋雙搖桿＋鍵帽同畫面，按鍵高亮看得見 */
+.deck .m2-box #m2canvas{height:min(238px,30vh)}
+.deck .m2-box .mode2-wrap{margin-bottom:8px}
+.deck .m2-box .stickbase{width:106px;height:106px}
+.deck .m2-box .stickbox .cap{margin-top:4px}
+.deck .m2-box .s3-touch-note{margin-top:6px;font-size:12.5px}
+.deck .m2-box .s3-keys{margin-top:8px;padding:8px 12px}
 .deck .rb-cap,.deck .ra-cap{margin:0 0 8px;font-size:12.5px}
 .deck .rt-cards{gap:8px;margin-top:9px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 .deck .rt-cards.two{grid-template-columns:1fr 1fr}
@@ -2487,6 +2595,8 @@ body.deck-lock{overflow:hidden}
   .slider-row{grid-template-columns:52px 1fr 56px;gap:8px;font-size:14px}
   .prec-row{grid-template-columns:52px 1fr 76px;gap:8px}
   .deck .stickbase{width:min(36vw,132px);height:min(36vw,132px)}
+  .deck .m2-box #m2canvas{height:min(228px,28dvh)}
+  .deck .m2-box .stickbase{width:min(34vw,124px);height:min(34vw,124px)}
   .sticks.s3-sticks .stickbase{width:min(38vw,140px);height:min(38vw,140px)}
   .mode-chips div,.app-feat{padding:9px 6px}
   .zone{font-size:18px;min-height:96px;padding:14px 4px}
@@ -3078,7 +3188,7 @@ function sequence(){ return MAIN.concat(routeStages()); }
 
 /* 簡報頁目（與 DETAIL 小節拆頁一一對應；封面不計入） */
 var DECK_TITLES = {
-  s0:['十大應用動畫','十大應用圖卡','雙證主線圖','飛手職業樣貌','航線規劃動畫','延伸練習'],
+  s0:['十大應用動畫','十大應用圖卡','雙證主線圖','飛手職業樣貌','真實案例動畫','航線規劃動畫','延伸練習'],
   s1:['系統組成','四種構型對照','多旋翼原理','單旋翼原理','定翼原理','複合翼 VTOL 原理','四構型分析比較','美國手雙搖桿','升力攻角與四力','開關機順序','電池安全','定位與定高'],
   s2:['誰要註冊','註冊五步驟','買機認標識','空域紅黃綠','操作限制','高級 G1／G2／G3','法人與活動申請','罰則案例'],
   s3:['考照路線圖','學科四章','美國手口訣','組合動作','術科 A–G','8 字水平圓','考試機規格','安全與失誤','延伸練習'],
@@ -3243,6 +3353,17 @@ function deckState(id){
     old.coverV = 1;
     save();
   }
+  /* 階段 0 在飛手職業樣貌後插入「真實案例動畫」頁：舊紀錄第 5 頁起位移 +1 */
+  if(id === 's0' && !state.deck[id].caseV){
+    var d0 = state.deck[id], seen0 = {};
+    Object.keys(d0.seen).forEach(function(k){
+      if(d0.seen[k]) seen0[+k >= 5 ? +k + 1 : +k] = true;
+    });
+    d0.seen = seen0;
+    if((d0.last || 0) >= 5) d0.last += 1;
+    d0.caseV = 1;
+    save();
+  }
   return state.deck[id];
 }
 function deckSeenCount(s){
@@ -3377,23 +3498,222 @@ DETAIL.s0 = function(){ return `
 
 <section class="subsec">
   <h4><span class="no">3</span>飛手職業樣貌</h4>
-  <p class="intro">飛手不只是握搖桿的人，一次任務包含規劃、飛行、設備與交付。</p>
-  <div class="job-grid">
-    <div class="job-card"><b>任務規劃</b><span>查空域與天氣、規劃航線、確認申請與保險</span></div>
-    <div class="job-card"><b>操控飛行</b><span>起飛前檢查、安全飛行、異常緊急處置</span></div>
-    <div class="job-card"><b>設備維護</b><span>機身、電池、噴灑系統保養與故障排除</span></div>
-    <div class="job-card"><b>成果交付</b><span>影像、測繪、巡檢報告整理，飛行紀錄保存</span></div>
+  <p class="intro">飛手不只是握搖桿的人：植保、空拍、巡檢、搜救，各有各的任務場景。</p>
+  <div class="job-careers">
+    <div class="career-card" style="--cc:#1d7a4f">
+      <svg viewBox="0 0 200 110" role="img" aria-label="植保飛手動畫：植保機在田區上方來回飛行噴灑，藥霧落向作物">
+        <rect width="200" height="110" fill="#e3f3e4"/>
+        <circle cx="172" cy="20" r="11" fill="#ffd66e"/>
+        <path d="M0 110 L52 66 H148 L200 110Z" fill="#a8d98d"/>
+        <g stroke="#6fae5e" stroke-width="3"><path d="M28 110 L72 66M66 110 L90 66M104 110 L110 66M142 110 L130 66M178 110 L150 66"/></g>
+        <g transform="translate(100 36)"><g class="jc-sweep-x"><g class="jc-bob">
+          <polygon points="-26,14 26,14 44,52 -44,52" fill="rgba(90,190,255,.4)"/>
+          <g fill="#7cc7ee"><circle class="jc-fall" cx="-20" cy="22" r="3.2"/><circle class="jc-fall d1" cx="0" cy="24" r="3.2"/><circle class="jc-fall d2" cx="20" cy="22" r="3.2"/><circle class="jc-fall d3" cx="-9" cy="26" r="2.6"/><circle class="jc-fall d1" cx="11" cy="26" r="2.6"/></g>
+          <path d="M-13 -2 L-34 -13M13 -2 L34 -13" stroke="#2e353e" stroke-width="5" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-38" cy="-15" rx="17" ry="3.6" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="38" cy="-15" rx="17" ry="3.6" fill="#33524a"/>
+          <rect x="-17" y="-9" width="34" height="17" rx="8" fill="#2e353e"/>
+          <path d="M-11 8 H11 L8 19 H-8Z" fill="#e8f4f1" stroke="#2e7d6b" stroke-width="2"/>
+          <path d="M-9 14 H9 L8 18 H-8Z" fill="#57b26a"/>
+          <path d="M-30 21 H30" stroke="#33524a" stroke-width="4" stroke-linecap="round"/>
+        </g></g></g>
+      </svg>
+      <div class="cc-body"><b>植保飛手</b><span>噴灑施肥・航線自動飛</span></div>
+    </div>
+    <div class="career-card" style="--cc:#6b5ca5">
+      <svg viewBox="0 0 200 110" role="img" aria-label="空拍飛手動畫：無人機沿虛線航線飛行，鏡頭框住山景錄影中">
+        <rect width="200" height="110" fill="#e7eefb"/>
+        <circle cx="30" cy="22" r="11" fill="#ffd66e"/>
+        <path d="M0 110 L56 52 L96 92 L132 44 L200 110Z" fill="#8fb6d9"/>
+        <path d="M132 44 L146 60 L132 66 L118 60Z" fill="#ffffff"/>
+        <path d="M0 110 L44 72 L84 110Z" fill="#6fae5e"/>
+        <path class="jc-dash" d="M18 34 Q70 8 118 26 T188 20" fill="none" stroke="#6b5ca5" stroke-width="3" stroke-linecap="round"/>
+        <g class="jc-frame" fill="none" stroke="#6b5ca5" stroke-width="3.4" stroke-linecap="round">
+          <path d="M112 58 V46 H124M164 46 H176 V58M176 88 V100 H164M124 100 H112 V88"/>
+        </g>
+        <circle class="jc-blink" cx="122" cy="56" r="4" fill="#d64541"/>
+        <text x="130" y="60" font-size="10" font-weight="900" fill="#6b5ca5">REC</text>
+        <g transform="translate(72 30)"><g class="jc-bob">
+          <path d="M-11 0 L-29 -10M11 0 L29 -10" stroke="#2e353e" stroke-width="4.6" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <rect x="-15" y="-7" width="30" height="15" rx="7" fill="#2e353e"/>
+          <circle cx="0" cy="12" r="5.4" fill="#12291f"/><circle cx="0" cy="12" r="2.3" fill="#8fce2e"/>
+        </g></g>
+      </svg>
+      <div class="cc-body"><b>空拍飛手</b><span>影視活動・運鏡構圖</span></div>
+    </div>
+    <div class="career-card" style="--cc:#b25e09">
+      <svg viewBox="0 0 200 110" role="img" aria-label="巡檢飛手動畫：無人機掃描電力鐵塔檢查，掃描光束來回移動，檢查完成打勾">
+        <rect width="200" height="110" fill="#fdf3e0"/>
+        <path d="M0 22 Q100 40 200 18M0 34 Q100 52 200 30" fill="none" stroke="#9db4c2" stroke-width="2.4"/>
+        <g stroke="#7a8b99" stroke-width="4" stroke-linecap="round">
+          <path d="M128 110 L146 30 L164 110M134 84 H158M139 60 H153M146 30 V16M118 24 H174"/>
+          <path d="M134 84 L153 60M158 84 L139 60" stroke-width="2.6"/>
+        </g>
+        <rect y="102" width="200" height="8" fill="#d9e8c8"/>
+        <g transform="translate(58 44)"><g class="jc-bob2">
+          <polygon class="jc-scan" points="-4,10 4,10 34,58 -34,58" fill="rgba(242,168,29,.45)"/>
+          <path d="M-11 0 L-29 -10M11 0 L29 -10" stroke="#2e353e" stroke-width="4.6" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <rect x="-15" y="-7" width="30" height="15" rx="7" fill="#2e353e"/>
+          <circle cx="0" cy="12" r="5.4" fill="#12291f"/><circle cx="0" cy="12" r="2.3" fill="#f2a81d"/>
+        </g></g>
+        <g class="jc-pop"><circle cx="168" cy="78" r="13" fill="#1d7a4f" stroke="#ffffff" stroke-width="3"/>
+          <path d="M161 78 l5 5 l9 -10" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+      <div class="cc-body"><b>巡檢飛手</b><span>電力橋梁・不用爬高</span></div>
+    </div>
+    <div class="career-card" style="--cc:#b3372f">
+      <svg viewBox="0 0 200 110" role="img" aria-label="搜救飛手動畫：無人機在海面上掃描搜尋，定位光圈圈住受困者">
+        <rect width="200" height="110" fill="#e0f0f7"/>
+        <path d="M0 110 L0 62 L38 34 L66 62 L66 110Z" fill="#7fae8d"/>
+        <rect y="78" width="200" height="32" fill="#7ec8e3"/>
+        <g class="jc-wave" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85">
+          <path d="M76 92 q9 -6 18 0 q9 6 18 0"/><path d="M140 100 q9 -6 18 0 q9 6 18 0"/></g>
+        <g class="jc-wave w2" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7">
+          <path d="M104 84 q9 -6 18 0 q9 6 18 0"/></g>
+        <circle class="jc-pulse" cx="138" cy="90" r="15" fill="none" stroke="#d64541" stroke-width="3"/>
+        <circle class="jc-pulse p2" cx="138" cy="90" r="15" fill="none" stroke="#d64541" stroke-width="3"/>
+        <circle cx="138" cy="86" r="6" fill="#f2c49b"/>
+        <circle cx="138" cy="95" r="9" fill="none" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="138" cy="95" r="9" fill="none" stroke="#d64541" stroke-width="5" stroke-dasharray="7 7"/>
+        <g transform="translate(104 34)"><g class="jc-bob">
+          <polygon class="jc-scan" points="-4,10 4,10 38,62 -38,62" fill="rgba(242,168,29,.45)"/>
+          <path d="M-11 0 L-29 -10M11 0 L29 -10" stroke="#2e353e" stroke-width="4.6" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <rect x="-15" y="-7" width="30" height="15" rx="7" fill="#2e353e"/>
+          <circle cx="0" cy="12" r="5.4" fill="#12291f"/><circle cx="0" cy="12" r="2.3" fill="#8fce2e"/>
+        </g></g>
+      </svg>
+      <div class="cc-body"><b>搜救飛手</b><span>山區海域・快速定位</span></div>
+    </div>
   </div>
-  <div class="case-chips">
-    <span>基隆消防局：無人機平台提升搜救效率</span>
-    <span>火場穿越無人機：先進火場看清楚</span>
-    <span>新北市動保處：無人機摘除虎頭蜂巢</span>
+  <div class="job-flow" aria-label="一次任務流程：任務規劃、操控飛行、設備維護、成果交付">
+    <div class="jf-step"><i>1</i><b>任務規劃</b><small>查空域天氣・申請保險</small></div>
+    <div class="jf-step"><i>2</i><b>操控飛行</b><small>起飛檢查・緊急處置</small></div>
+    <div class="jf-step"><i>3</i><b>設備維護</b><small>電池・噴灑系統保養</small></div>
+    <div class="jf-step"><i>4</i><b>成果交付</b><small>影像報告・紀錄保存</small></div>
   </div>
   <p class="sub-check"><b>檢核</b>一次任務除了操控飛行，還包含哪三件事？</p>
 </section>
 
 <section class="subsec">
-  <h4><span class="no">4</span>先看實作長什麼樣：航線規劃動畫</h4>
+  <h4><span class="no">4</span>真實案例：無人機先進危險處</h4>
+  <p class="intro">三個真實任務的共同點：先讓無人機進去看清楚、處理第一步，人再接手。</p>
+  <div class="case-list">
+    <div class="case-card" style="--cc:#0284c7">
+      <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet" style="background:#dff0f8" role="img" aria-label="基隆消防局案例動畫：無人機在海岸上空掃描，熱顯像畫面找到受困者，投放救生圈">
+        <rect width="220" height="120" fill="#dff0f8"/>
+        <path d="M0 120 L0 58 L44 26 L76 58 L76 120Z" fill="#7fae8d"/>
+        <path d="M20 58 l7 -22 l7 22Z" fill="#1d7a4f"/>
+        <rect y="86" width="220" height="34" fill="#7ec8e3"/>
+        <g class="jc-wave" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85">
+          <path d="M88 104 q9 -6 18 0 q9 6 18 0"/><path d="M150 96 q9 -6 18 0 q9 6 18 0"/></g>
+        <g transform="translate(112 34)"><g class="jc-bob">
+          <polygon class="jc-scan" points="-4,10 4,10 40,64 -40,64" fill="rgba(242,168,29,.42)"/>
+          <path d="M-11 0 L-29 -10M11 0 L29 -10" stroke="#2e353e" stroke-width="4.6" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <rect x="-15" y="-7" width="30" height="15" rx="7" fill="#2e353e"/>
+          <circle cx="0" cy="12" r="5.4" fill="#12291f"/><circle cx="0" cy="12" r="2.3" fill="#8fce2e"/>
+        </g></g>
+        <g class="jc-drop"><circle cx="112" cy="56" r="10" fill="none" stroke="#ffffff" stroke-width="6"/>
+          <circle cx="112" cy="56" r="10" fill="none" stroke="#d64541" stroke-width="6" stroke-dasharray="8 8"/></g>
+        <circle cx="112" cy="98" r="6" fill="#f2c49b"/>
+        <g>
+          <rect x="158" y="10" width="54" height="44" rx="7" fill="#1b2a4a" stroke="#ffffff" stroke-width="2.4"/>
+          <g class="jc-thermal"><circle cx="185" cy="28" r="6" fill="#ffd66e"/>
+            <ellipse cx="185" cy="42" rx="8" ry="7" fill="#f2762e"/>
+            <ellipse cx="185" cy="42" rx="4.4" ry="4" fill="#ffd66e"/></g>
+          <text x="185" y="21" text-anchor="middle" font-size="9.5" font-weight="900" fill="#a5f3fc">熱顯像</text>
+        </g>
+      </svg>
+      <div class="case-body">
+        <b>基隆消防局：無人機平台提升搜救效率</b>
+        <p>先找人、投救生圈，搜救人員再接手。</p>
+        <div class="case-steps"><span>1 掃描搜尋</span><i>→</i><span>2 熱顯像定位</span><i>→</i><span>3 投放救生圈</span></div>
+      </div>
+    </div>
+    <div class="case-card" style="--cc:#b3372f">
+      <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet" style="background:#f6e8e2" role="img" aria-label="火場穿越無人機案例動畫：穿越機飛過冒煙起火的建築，鏡頭回傳畫面並標記火點">
+        <rect width="220" height="120" fill="#f6e8e2"/>
+        <rect x="118" y="14" width="92" height="106" fill="#cbb7ac"/>
+        <rect x="118" y="14" width="92" height="10" fill="#a98a7a"/>
+        <g fill="#5b6f7d"><rect x="130" y="34" width="20" height="24" rx="2"/><rect x="178" y="34" width="20" height="24" rx="2"/>
+          <rect x="130" y="72" width="20" height="24" rx="2"/><rect x="178" y="72" width="20" height="24" rx="2"/></g>
+        <rect x="154" y="34" width="20" height="24" rx="2" fill="#3a2a24"/>
+        <g>
+          <path class="jc-flame" d="M164 58 c-7 -8 -6 -16 0 -24 c6 8 7 16 0 24Z" fill="#f2762e"/>
+          <path class="jc-flame f2" d="M158 58 c-5 -6 -4 -12 0 -18 c4 6 5 12 0 18Z" fill="#f2a81d"/>
+          <path class="jc-flame f3" d="M171 58 c-4 -5 -3 -10 0 -15 c3 5 4 10 0 15Z" fill="#ffd66e"/>
+        </g>
+        <g fill="#8a97a3"><circle class="jc-smoke" cx="164" cy="30" r="8"/>
+          <circle class="jc-smoke s2" cx="158" cy="26" r="6.4"/><circle class="jc-smoke s3" cx="172" cy="24" r="5.4"/></g>
+        <g class="jc-pop"><path d="M164 12 c-6 0 -10 4 -10 9 c0 7 10 15 10 15 s10 -8 10 -15 c0 -5 -4 -9 -10 -9Z" fill="#d64541" stroke="#ffffff" stroke-width="2.2"/>
+          <circle cx="164" cy="21" r="3.6" fill="#ffffff"/></g>
+        <g fill="none" stroke="#b3372f" stroke-width="3.2" stroke-linecap="round">
+          <path d="M12 30 V18 H24M76 18 H88 V30M88 74 V86 H76M24 86 H12 V74"/></g>
+        <circle class="jc-blink" cx="24" cy="28" r="4" fill="#d64541"/>
+        <text x="32" y="32" font-size="10" font-weight="900" fill="#b3372f">REC 回傳</text>
+        <g transform="translate(52 56)"><g class="jc-fpv">
+          <path d="M-10 0 L-27 -9M10 0 L27 -9" stroke="#2e353e" stroke-width="4.4" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-30" cy="-11" rx="14" ry="3" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="30" cy="-11" rx="14" ry="3" fill="#33524a"/>
+          <rect x="-14" y="-6" width="28" height="14" rx="7" fill="#2e353e"/>
+          <circle cx="0" cy="11" r="5" fill="#12291f"/><circle cx="0" cy="11" r="2.1" fill="#f2762e"/>
+        </g></g>
+      </svg>
+      <div class="case-body">
+        <b>火場穿越無人機：先進火場看清楚</b>
+        <p>先回傳畫面、標火點，消防員不盲衝。</p>
+        <div class="case-steps"><span>1 穿越煙霧</span><i>→</i><span>2 鏡頭回傳</span><i>→</i><span>3 標記火點</span></div>
+      </div>
+    </div>
+    <div class="case-card" style="--cc:#b25e09">
+      <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet" style="background:#e9f4e2" role="img" aria-label="新北市動保處案例動畫：無人機靠近樹上虎頭蜂巢摘除處理，蜂群散開飛走">
+        <rect width="220" height="120" fill="#e9f4e2"/>
+        <rect y="104" width="220" height="16" fill="#bfe3b4"/>
+        <path d="M176 120 C172 88 174 58 182 34 L194 36 C188 62 188 90 192 120Z" fill="#8a5a28"/>
+        <path d="M184 44 C160 34 140 34 122 42" fill="none" stroke="#8a5a28" stroke-width="7" stroke-linecap="round"/>
+        <g fill="#5f9e52"><circle cx="186" cy="26" r="24"/><circle cx="158" cy="36" r="17"/><circle cx="208" cy="42" r="16"/></g>
+        <g fill="#6fae5e"><circle cx="174" cy="18" r="15"/><circle cx="200" cy="24" r="13"/></g>
+        <g class="jc-nest">
+          <path d="M132 42 V52" stroke="#8a5a28" stroke-width="3.4"/>
+          <ellipse cx="132" cy="70" rx="17" ry="20" fill="#d9b878"/>
+          <path d="M117 60 Q132 67 147 60M116 72 Q132 79 148 72M120 84 Q132 90 144 84" fill="none" stroke="#b08d4f" stroke-width="3"/>
+          <ellipse cx="132" cy="88" rx="5" ry="3.6" fill="#7a5a24"/>
+        </g>
+        <g fill="#f2a81d" stroke="#2e353e" stroke-width="1.4">
+          <circle class="jc-bee" style="--bx:34px;--by:-26px" cx="140" cy="66" r="3.6"/>
+          <circle class="jc-bee b2" style="--bx:-6px;--by:-38px" cx="128" cy="60" r="3.6"/>
+          <circle class="jc-bee b3" style="--bx:44px;--by:6px" cx="146" cy="78" r="3.6"/>
+          <circle class="jc-bee b4" style="--bx:18px;--by:-44px" cx="136" cy="56" r="3.2"/>
+        </g>
+        <g transform="translate(70 58)"><g class="jc-approach"><g class="jc-bob">
+          <path d="M14 4 L38 10" stroke="#2e353e" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#7cc7ee"><circle class="jc-fall" cx="42" cy="12" r="2.8"/><circle class="jc-fall d1" cx="47" cy="14" r="2.8"/><circle class="jc-fall d2" cx="38" cy="15" r="2.4"/></g>
+          <path d="M-11 0 L-29 -10M11 0 L29 -10" stroke="#2e353e" stroke-width="4.6" stroke-linecap="round"/>
+          <ellipse class="jc-prop" cx="-32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <ellipse class="jc-prop" cx="32" cy="-12" rx="15" ry="3.2" fill="#33524a"/>
+          <rect x="-15" y="-7" width="30" height="15" rx="7" fill="#2e353e"/>
+          <circle cx="0" cy="12" r="5.4" fill="#12291f"/><circle cx="0" cy="12" r="2.3" fill="#f2a81d"/>
+        </g></g></g>
+      </svg>
+      <div class="case-body">
+        <b>新北市動保處：無人機摘除虎頭蜂巢</b>
+        <p>人不用爬梯近距離面對蜂群。</p>
+        <div class="case-steps"><span>1 靠近蜂巢</span><i>→</i><span>2 摘除／噴藥</span><i>→</i><span>3 蜂群散開</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="sub-check"><b>檢核</b>三個案例的共同點是什麼？為什麼先派無人機、再派人？</p>
+</section>
+
+<section class="subsec">
+  <h4><span class="no">5</span>先看實作長什麼樣：航線規劃動畫</h4>
   <p class="intro">先選風向：風從<b>上風處</b>吹向<b>下風處</b>（白色箭頭流動的方向），操作者站在上風處；自動航線至少六條來回航線，先噴下風側、逐步往上風推進，避免藥霧飄到已噴區與操作者。切換八個風向，航線都保持至少六條，順序與上／下風標示同步重排；也可以點地圖手動加航點。按「開始飛行噴灑」，看直線段噴灑、轉彎停噴。</p>
   <div class="stage-box">
     <div class="wind-head"><b>風向</b><span>按鈕是風從哪邊來，箭頭是風吹去的方向</span></div>
@@ -4079,12 +4399,25 @@ DETAIL.s1 = function(){ return `
 
 <section class="subsec">
   <h4><span class="no">8</span>美國手雙搖桿：拖桿看 3D 無人機反應</h4>
-  <p class="intro">操作者站在無人機後方，紅箭頭是機頭、朝畫面上方遠處。逐一拖八個方向，確認反應和你想的一樣。</p>
-  <div class="stage-box">
-    <div class="mode2-wrap"><canvas id="m2canvas" width="900" height="480" aria-label="3D無人機動態畫面，紅色箭頭為機頭方向"></canvas><div id="m2label">拖動搖桿，看 3D 無人機反應（紅箭頭＝機頭）</div></div>
+  <p class="intro">操作者站在無人機後方，紅箭頭是機頭、朝畫面上方遠處。<b>手機／滑鼠拖雙搖桿</b>，<b>電腦用鍵盤</b>（左手 WASD、右手方向鍵），逐一試八個方向，確認反應和你想的一樣。</p>
+  <div class="stage-box m2-box">
+    <div class="mode2-wrap"><canvas id="m2canvas" width="900" height="480" aria-label="3D無人機動態畫面，紅色箭頭為機頭方向"></canvas><div id="m2label">拖桿或按 WASD＋方向鍵，看無人機反應（紅箭頭＝機頭）</div></div>
     <div class="sticks">
-      <div class="stickbox"><div class="stickbase" id="stickL"><div class="knob"></div></div><div class="cap">左桿</div><div class="dirs">上推上升・下推下降<br>左推左轉・右推右轉</div></div>
-      <div class="stickbox"><div class="stickbase" id="stickR"><div class="knob"></div></div><div class="cap">右桿</div><div class="dirs">上推前進・下推後退<br>左推左平移・右推右平移</div></div>
+      <div class="stickbox"><div class="stickbase" id="stickL" aria-label="左搖桿：上推上升、下推下降、左推左轉、右推右轉"><div class="knob"></div></div><div class="cap">左桿</div><div class="dirs">上推上升・下推下降<br>左推左轉・右推右轉</div></div>
+      <div class="stickbox"><div class="stickbase" id="stickR" aria-label="右搖桿：上推前進、下推後退、左推左平移、右推右平移"><div class="knob"></div></div><div class="cap">右桿</div><div class="dirs">上推前進・下推後退<br>左推左平移・右推右平移</div></div>
+    </div>
+    <p class="s3-touch-note">電腦鍵盤：按住不放持續推桿，可同時按多鍵做組合動作（例如 W＋↑ 邊上升邊前進），放開自動回中；在本頁時方向鍵控制右桿、不會換頁。手機：左右拇指同時拖雙搖桿，放開回中。</p>
+    <div class="s3-keys" aria-label="鍵盤操作對照">
+      <span class="grp"><b>左桿 WASD</b>
+        <span class="s3-key"><kbd data-m2k="KeyW">W</kbd>上升</span>
+        <span class="s3-key"><kbd data-m2k="KeyS">S</kbd>下降</span>
+        <span class="s3-key"><kbd data-m2k="KeyA">A</kbd>左旋</span>
+        <span class="s3-key"><kbd data-m2k="KeyD">D</kbd>右旋</span></span>
+      <span class="grp r"><b>右桿方向鍵</b>
+        <span class="s3-key"><kbd data-m2k="ArrowUp">↑</kbd>前進</span>
+        <span class="s3-key"><kbd data-m2k="ArrowDown">↓</kbd>後退</span>
+        <span class="s3-key"><kbd data-m2k="ArrowLeft">←</kbd>左平移</span>
+        <span class="s3-key"><kbd data-m2k="ArrowRight">→</kbd>右平移</span></span>
     </div>
     <div class="controls" style="justify-content:center"><button type="button" class="btn ghost" id="m2reset">搖桿回中</button></div>
   </div>
@@ -4659,7 +4992,7 @@ DETAIL.s2 = function(){ return `
         <span class="lc-photo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21q8-7 16 0Z"/></svg></span></div>
       <h6>學習操作證・粉紅</h6>
       <div class="lc-lines"><i></i><i></i><i></i></div>
-      <p><b>年滿 14 歲</b>可申請（舊圖寫 16 歲，已修正）。在具教學資格者指導下，操作未達 15 公斤無人機。</p>
+      <p><b>年滿 14 歲</b>可申請。在具教學資格者指導下，操作未達 15 公斤無人機。</p>
     </div>
     <div class="lic-color green">
       <div class="lc-top"><span class="lc-org">中華民國 交通部民用航空局<br>DRONE OPERATOR CERTIFICATE</span>
@@ -4676,7 +5009,7 @@ DETAIL.s2 = function(){ return `
       <p><b>年滿 18 歲</b>、學科＋術科合格＋體格檢查。分基本級與高級，依重量與 G 組別加簽。</p>
     </div>
   </div>
-  <p class="lic-note"><b>三色先認證：</b>粉紅學習、綠普通、黃專業。所有操作證效期 <b>3 年</b>（舊圖寫 2 年，已修正）；證卡為教學重繪示意。</p>
+  <p class="lic-note"><b>三色先認證：</b>粉紅學習、綠普通、黃專業。所有操作證效期 <b>3 年</b>；證卡為教學重繪示意。</p>
   <div class="skill-tree">
     <h5>專業無人機執照技能樹：依重量逐級解鎖</h5>
     <p>普通操作證是獨立一張（只考學科）；專業證依<b>機重分三條線</b>，先基本級、持證滿月數後再考高級。考過記得申請發證，月數從持證起算。</p>
@@ -9041,9 +9374,18 @@ function initDetail(){
     showSys('fc');
   }
 
-  /* 動畫 3 美國手 Mode 2（3D 真實感無人機） */
+  /* 動畫 3 美國手 Mode 2（3D 真實感無人機）
+     輸入合併：拖桿觸控（touchState）＋PC 鍵盤（WASD 左桿、方向鍵右桿，
+     可同時按多鍵組合），合成同一組 state 驅動搖桿與 3D 無人機，放開回中 */
   if($('#m2canvas')){
     var state={lx:0,ly:0,rx:0,ry:0};
+    var touchState={lx:0,ly:0,rx:0,ry:0};
+    var m2KeysDown={};
+    var M2_KEYMAP={
+      KeyW:['ly',-0.85],KeyS:['ly',0.85],KeyA:['lx',-0.85],KeyD:['lx',0.85],
+      ArrowUp:['ry',-0.85],ArrowDown:['ry',0.85],
+      ArrowLeft:['rx',-0.85],ArrowRight:['rx',0.85]
+    };
     var pos={x:0,y:0,z:2.2,yaw:0}; /* x東 y北 z高 yaw機頭方向(0=北,正=右轉) */
     var vel={x:0,y:0,z:0,yaw:0};   /* 慣性速度，平順加減速 */
     var pitch=0, roll=0, propPhase=0, elapsed=0;
@@ -9054,7 +9396,21 @@ function initDetail(){
       if(state.lx<-0.35)msgs.push('左桿左推：左轉');else if(state.lx>0.35)msgs.push('左桿右推：右轉');
       if(state.ry<-0.35)msgs.push('右桿上推：前進（機身前傾）');else if(state.ry>0.35)msgs.push('右桿下推：後退（機身後仰）');
       if(state.rx<-0.35)msgs.push('右桿左推：左平移（左側傾）');else if(state.rx>0.35)msgs.push('右桿右推：右平移（右側傾）');
-      $('#m2label').textContent=msgs.length?msgs.join('・'):'拖動搖桿，看 3D 無人機反應（紅箭頭＝機頭）';
+      $('#m2label').textContent=msgs.length?msgs.join('・'):'拖桿或按 WASD＋方向鍵，看無人機反應（紅箭頭＝機頭）';
+    }
+    /* 合併拖桿＋鍵盤輸入：同步 state、雙搖桿位置、鍵帽高亮與標籤 */
+    function applyM2Input(){
+      state={lx:touchState.lx,ly:touchState.ly,rx:touchState.rx,ry:touchState.ry};
+      Object.keys(m2KeysDown).forEach(function(code){
+        if(m2KeysDown[code]&&M2_KEYMAP[code]) state[M2_KEYMAP[code][0]]=M2_KEYMAP[code][1];
+      });
+      var knobL=$('#stickL .knob'), knobR=$('#stickR .knob');
+      if(knobL){ knobL.style.left=(50+state.lx*32)+'%'; knobL.style.top=(50+state.ly*32)+'%'; }
+      if(knobR){ knobR.style.left=(50+state.rx*32)+'%'; knobR.style.top=(50+state.ry*32)+'%'; }
+      $$('[data-m2k]').forEach(function(el){
+        el.classList.toggle('on',!!m2KeysDown[el.getAttribute('data-m2k')]);
+      });
+      label();
     }
     function project(x,y,z){
       /* 操作者站在無人機後方、高處俯視：y=北（前方/遠處）畫面往上，x=東畫面往右，z=高畫面往上 */
@@ -9299,23 +9655,53 @@ function initDetail(){
     rafId=requestAnimationFrame(frame);
     detailCleanup.push(function(){ alive=false; if(rafId) cancelAnimationFrame(rafId); });
     function stick(id,keyX,keyY){
-      var base=$(id),knob=$('.knob',base),drag=false;
+      var base=$(id),drag=false;
       function set(e){var r=base.getBoundingClientRect();
         var x=(e.clientX-r.left)/r.width*2-1, y=(e.clientY-r.top)/r.height*2-1;
         var m=Math.max(Math.abs(x),Math.abs(y));if(m>1){x/=m;y/=m;}
-        state[keyX]=x;state[keyY]=y;
-        knob.style.left=(50+x*32)+'%';knob.style.top=(50+y*32)+'%';label();}
+        touchState[keyX]=x;touchState[keyY]=y;
+        applyM2Input();}
       base.addEventListener('pointerdown',function(e){drag=true;base.setPointerCapture(e.pointerId);set(e);});
       base.addEventListener('pointermove',function(e){if(drag)set(e);});
-      function end(){drag=false;state[keyX]=0;state[keyY]=0;knob.style.left='50%';knob.style.top='50%';label();}
+      function end(){drag=false;touchState[keyX]=0;touchState[keyY]=0;applyM2Input();}
       base.addEventListener('pointerup',end);base.addEventListener('pointercancel',end);
     }
     stick('#stickL','lx','ly');stick('#stickR','rx','ry');
+    /* PC 鍵盤：只在本頁可見時接管（方向鍵不換頁、不捲動），多鍵同時按＝組合動作 */
+    function m2PageVisible(){
+      var slide=cv.closest('.slide');
+      if(slide) return slide.classList.contains('on');
+      var r=cv.getBoundingClientRect();
+      return r.top<window.innerHeight*0.75&&r.bottom>window.innerHeight*0.25;
+    }
+    function onM2KeyDown(e){
+      if(!M2_KEYMAP[e.code]||e.metaKey||e.ctrlKey||e.altKey) return;
+      var t=e.target;
+      if(t&&(t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.tagName==='INPUT')) return;
+      if(!m2PageVisible()) return;
+      e.preventDefault();
+      if(!m2KeysDown[e.code]){ m2KeysDown[e.code]=true; applyM2Input(); }
+    }
+    function onM2KeyUp(e){
+      if(!M2_KEYMAP[e.code]||!m2KeysDown[e.code]) return;
+      m2KeysDown[e.code]=false;
+      applyM2Input();
+    }
+    function onM2Blur(){ m2KeysDown={}; applyM2Input(); }
+    document.addEventListener('keydown',onM2KeyDown);
+    document.addEventListener('keyup',onM2KeyUp);
+    window.addEventListener('blur',onM2Blur);
+    detailCleanup.push(function(){
+      document.removeEventListener('keydown',onM2KeyDown);
+      document.removeEventListener('keyup',onM2KeyUp);
+      window.removeEventListener('blur',onM2Blur);
+    });
     $('#m2reset').addEventListener('click',function(){
-      state={lx:0,ly:0,rx:0,ry:0};pos={x:0,y:0,z:2.2,yaw:0};
+      touchState={lx:0,ly:0,rx:0,ry:0};m2KeysDown={};
+      pos={x:0,y:0,z:2.2,yaw:0};
       vel={x:0,y:0,z:0,yaw:0};pitch=0;roll=0;
-      $$('.knob').forEach(function(k){k.style.left='50%';k.style.top='50%';});label();});
-    label();draw();
+      applyM2Input();});
+    applyM2Input();draw();
   }
 
   /* 電池情境動畫切換 */
@@ -11017,6 +11403,9 @@ function deckWeight(el){
   if(h('rt-cards')) return Math.ceil(el.children.length / (h('two') ? 2 : 4)) * 88;
   if(h('app-cards')) return Math.ceil(el.children.length / 5) * 116;
   if(h('job-grid')) return Math.ceil(el.children.length / 5) * 74;
+  if(h('job-careers')) return 300;
+  if(h('job-flow')) return 66;
+  if(h('case-list')) return 360;
   var fixed = [['config-grid',288],['skill-tree',288],['g-explain',258],['excl-block',258],
     ['app-intro',238],['dual-tracks',228],['s3-chaps',228],['legal-flow',208],
     ['rb-zone-grid',208],['limit-grid',188],['penalty-grid',188],['lic-ladder',188],
@@ -11039,7 +11428,7 @@ function deckWeight(el){
   if(el.tagName === 'H5') return 32;
   return 56 + Math.min(170, t * 0.6);
 }
-var DECK_VISUAL = ['rt-scene','stage-box','scene-row','zone-map','s3-stage','app-scene',
+var DECK_VISUAL = ['rt-scene','stage-box','scene-row','zone-map','s3-stage','app-scene','job-careers','case-list',
   'lb-wrap','s4-ppe-wrap','config-grid','s3-chaps','s3-mistakes','rb-zone-grid',
   'legal-flow','lic-ladder','s4-risk','skill-tree','news-grid','s3-mnemo'];
 var DECK_CRIT = ['controls','s3-playbar','verdict','s4-out','rt-out','rt-pick',
@@ -11693,12 +12082,12 @@ deckBodyEl.addEventListener('touchend', function(e){
     goToSlide(deck.page + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   }
 }, {passive:true});
-/* 鍵盤方向鍵換頁（3-3 美國手頁方向鍵控制右桿，不換頁） */
+/* 鍵盤方向鍵換頁（階段1美國手頁與 3-3 美國手頁方向鍵控制右桿，不換頁） */
 document.addEventListener('keydown', function(e){
   if(!embedEl.hidden) return; /* 整合頁覆蓋層開啟時，不換簡報頁 */
   if(!deck.open) return;
   var curSlide = deckSlidesEl.querySelector('.slide.on');
-  if(curSlide && curSlide.querySelector('#s3StickCanvas') && e.key.indexOf('Arrow') === 0) return;
+  if(curSlide && (curSlide.querySelector('#s3StickCanvas') || curSlide.querySelector('#m2canvas')) && e.key.indexOf('Arrow') === 0) return;
   var t = e.target;
   if(t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' ||
            (t.tagName === 'INPUT' && t.type === 'range'))) return;
