@@ -12267,16 +12267,20 @@ document.addEventListener('afterprint', function(){
 });
 
 /* ---------- 整合工具箱：其他對話網頁在本頁內開啟 ----------
-   入口卡點開後以全螢幕覆蓋層 iframe 嵌入同站的該頁（../slug/），
+   三個工具頁已打包在本頁 assets/tools/ 底下（islands／exam／venue.html，
+   共用 assets/three.min.js），入口卡點開後以全螢幕覆蓋層 iframe 嵌入。
+   不可用 ../slug/ 連其他頁：本頁單獨放到 GitHub Pages 時那三頁不存在，
+   會開出「There isn't a GitHub Pages site here」404。同步 GitHub 時
+   index.html 與整個 assets/ 資料夾要一起上傳。
    覆蓋層上方保留「返回教學」與「新分頁開啟」，嵌入被擋時仍可新分頁開。 */
 var INTEGRATED = [
- {slug:'wu-ren-ji-qun-dao', name:'無人機群島', ch:'階段 0・全貌', color:'#0284c7', art:'islands',
+ {slug:'wu-ren-ji-qun-dao', file:'islands.html', name:'無人機群島', ch:'階段 0・全貌', color:'#0284c7', art:'islands',
   desc:'12 座島：產業應用、科教、警察新聞、飛行練習島打卡',
   chips:['12 座島','產業應用','飛行打卡']},
- {slug:'min-hang-ju-xue-ke-ce-yan-lian-xi', name:'民航局學科刷題', ch:'階段 3・考照', color:'#d97706', art:'exam',
+ {slug:'min-hang-ju-xue-ke-ce-yan-lian-xi', file:'exam.html', name:'民航局學科刷題', ch:'階段 3・考照', color:'#d97706', art:'exam',
   desc:'普通／專業練習，學科四章平均抽題，一次一題、計時計分',
   chips:['學科四章','一次一題','80 分及格']},
- {slug:'min-hang-ju-shu-ke-chang-di-ji-ben-ji-yu-gao-ji-g1-g3', name:'民航局術科場地 A–G／G1–G3', ch:'階段 3・考照', color:'#059669', art:'venue',
+ {slug:'min-hang-ju-shu-ke-chang-di-ji-ben-ji-yu-gao-ji-g1-g3', file:'venue.html', name:'民航局術科場地 A–G／G1–G3', ch:'階段 3・考照', color:'#059669', art:'venue',
   desc:'基本級七科與高級 G1 夜間視距外、G2 噴灑、G3，8 字水平圓練飛',
   chips:['基本級 A–G','G1／G2／G3','8 字水平圓']}
 ];
@@ -12289,7 +12293,7 @@ var embedEl = document.getElementById('embed'),
     embedNew = document.getElementById('embedNew'),
     embedLoading = document.getElementById('embedLoading'),
     embedReturnFocus = null;
-function embedUrl(slug){ return '../' + slug + '/'; }
+function embedUrl(slug){ var t = INTEGRATED_BY_SLUG[slug]; return 'assets/tools/' + (t ? t.file : ''); }
 function openEmbed(slug, title, task){
   var t = INTEGRATED_BY_SLUG[slug]; if(!t) return;
   embedReturnFocus = document.activeElement;
