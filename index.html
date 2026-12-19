@@ -1465,6 +1465,9 @@ button.lic-card[aria-pressed="true"]{border-color:var(--blue);background:var(--b
 .rt-note{margin:14px 0 0;background:var(--rt-soft);border-radius:12px;padding:12px 14px;
   font-size:15px;line-height:1.65}
 .rt-note b{color:var(--rt)}
+.rt .pest-link{background:var(--rt-soft);border-color:var(--rt)}
+.rt .pest-link .c-ic{background:var(--rt)}
+.rt .pest-link .url,.rt .pest-link .go{color:var(--rt)}
 .rt .sub-check{background:var(--rt-soft)}
 .rt .sub-check b{color:var(--rt)}
 .rt .flow-steps .fs{background:var(--rt-soft)}
@@ -1646,6 +1649,80 @@ button.lic-card[aria-pressed="true"]{border-color:var(--blue);background:var(--b
 .rc-fly{animation:rcFly 7s ease-in-out infinite alternate}
 @keyframes rcUp{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
 .rc-up{animation:rcUp 2.2s ease-in-out infinite;animation-fill-mode:backwards}
+
+/* 路線 C 防檢署上課資訊：時數條依序填滿／六科晶片輪流亮起／規則卡 */
+.rc-class-chart{margin:2px 0 10px;border:1.5px solid var(--line);border-radius:16px;
+  background:var(--surface2);padding:12px 14px 10px}
+.rc-class-row{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;margin-top:8px}
+.rc-class-row:first-child{margin-top:0}
+.rc-class-row>b{font-size:14.5px;line-height:1.35}
+.rc-class-row.common>b{color:#145c3a}
+.rc-class-row.pro>b{color:#8a4d06}
+.rc-class-bar{position:relative;height:30px;border-radius:999px;background:#e9e2d2;overflow:hidden}
+.rc-class-bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;transform-origin:0 50%;
+  animation:rcClassFill 6s ease-in-out infinite}
+.rc-class-row.common .rc-class-bar i{width:33.4%;background:linear-gradient(90deg,#1d7a4f,#35a06b)}
+.rc-class-row.pro .rc-class-bar i{width:66.7%;background:linear-gradient(90deg,#d97706,#f2a81d);
+  animation-delay:.9s}
+.rc-class-bar span{position:absolute;inset:0;display:flex;align-items:center;padding-left:14px;
+  color:#fff;font-size:15px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+@keyframes rcClassFill{0%{transform:scaleX(0);opacity:.35}18%,88%{transform:scaleX(1);opacity:1}
+  100%{transform:scaleX(1);opacity:.35}}
+.rc-class-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin:10px 0 0;
+  font-size:13.5px;font-weight:800;color:var(--muted)}
+.rc-class-total b{margin-left:auto;background:var(--rt);color:#fff;border-radius:999px;
+  padding:4px 12px;font-size:14.5px;animation:rcClassTotal 6s ease-in-out infinite}
+@keyframes rcClassTotal{0%,22%{transform:scale(.92);opacity:.45}38%,88%{transform:scale(1);opacity:1}
+  100%{transform:scale(.92);opacity:.45}}
+.rc-subjects{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.rc-subjects i{font-style:normal;font-size:12.5px;font-weight:900;border-radius:999px;
+  padding:3px 9px;background:var(--green-soft);color:#145c3a;
+  animation:rcSubjectGlow 6s ease-in-out infinite}
+.rc-subjects i:nth-child(2){animation-delay:.55s}
+.rc-subjects i:nth-child(3){animation-delay:1.1s}
+.rc-subjects i:nth-child(4){animation-delay:1.65s}
+.rc-subjects i:nth-child(5){animation-delay:2.2s}
+.rc-subjects i:nth-child(6){animation-delay:2.75s}
+.rc-subjects.amber i{background:var(--amber-soft);color:#8a4d06;animation-delay:.9s}
+.rc-subjects.amber i:nth-child(2){animation-delay:1.45s}
+@keyframes rcSubjectGlow{0%,16%,100%{transform:translateY(0);filter:none}
+  6%,11%{transform:translateY(-3px);filter:brightness(1.12)}}
+.rc-class-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rc-class-rules div{border:1.5px solid var(--line);border-radius:13px;background:var(--surface);
+  padding:8px 10px;text-align:center;animation:rcCardGlow 6s ease-in-out infinite}
+.rc-class-rules div:nth-child(2){animation-delay:1.2s}
+.rc-class-rules div:nth-child(3){animation-delay:2.4s}
+.rc-class-rules b{display:block;font-size:17px;line-height:1.3;color:var(--rt)}
+.rc-class-rules span{display:block;margin-top:1px;color:var(--muted);font-size:12.5px;
+  font-weight:800;line-height:1.4}
+.deck .rc-class-chart{padding:10px 12px 9px;margin-bottom:8px}
+.deck .rc-class-rules{margin-top:8px}
+@media (max-width:640px){
+  .rc-class-row{grid-template-columns:92px 1fr;gap:8px}
+  .rc-class-row>b{font-size:13.5px}
+  .rc-class-bar{height:28px}
+  .rc-class-bar span{padding-left:10px;font-size:13.5px}
+  .rc-class-total b{margin-left:0}
+  .rc-class-rules b{font-size:15.5px}
+}
+
+.deck .rc-class-link{margin-top:9px;padding:10px 12px;gap:10px}
+.deck .rc-class-link .c-ic{width:38px;height:38px}
+.deck .rc-class-link b{font-size:15px}
+.deck .rc-class-link .url{font-size:16px}
+.deck .rc-class-link small{font-size:12px;line-height:1.45}
+@media (max-width:640px){
+  .rc-class-chart{padding:9px 11px 8px}
+  .rc-class-row{grid-template-columns:80px 1fr;margin-top:6px}
+  .rc-class-bar{height:26px}
+  .rc-class-total{margin-top:7px;font-size:12.5px}
+  .rc-subjects{gap:4px;margin-top:6px}
+  .rc-subjects i{font-size:11.5px;padding:2px 7px}
+  .rc-class-rules{gap:6px;margin-top:8px}
+  .rc-class-rules div{padding:6px 5px}
+  .rc-class-rules b{font-size:14.5px}
+  .rc-class-rules span{font-size:11.5px}
+}
 
 /* 路線 C 選機：田區面積換算／每桶作業面積／面積滑桿試算 */
 .rc-area{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface2);padding:16px}
@@ -2045,6 +2122,64 @@ button.lic-card[aria-pressed="true"]{border-color:var(--blue);background:var(--b
 .s6-check button[aria-pressed="true"] span{color:var(--muted)}
 @keyframes s6Tick{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.s6-check button[aria-pressed="true"] i{animation:none}.s6-progress i{transition:none}}
+
+/* 階段 4 登記藥標示大圖與非登記藥辨識 */
+.s4-label{position:relative;overflow:hidden;background:#fff;border:2.5px solid #1d7a4f;border-radius:16px;padding:14px 16px;box-shadow:0 8px 22px rgba(20,92,58,.14)}
+.s4-label::after{content:"";position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(29,122,79,.20),transparent);animation:s4LabelScan 4.5s ease-in-out infinite}
+@keyframes s4LabelScan{0%,100%{transform:translateY(-40px)}50%{transform:translateY(240px)}}
+.s4-label-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-bottom:2px dashed #bcd8c6;padding-bottom:9px}
+.s4-label-head b{font-size:21px;color:#145c3a}
+.s4-label-head .demo{font-size:12.5px;font-weight:900;color:#8f2a20;background:#fdeceb;border-radius:999px;padding:3px 10px}
+.s4-label-band{margin-left:auto;font-size:13px;font-weight:900;color:#5c4300;background:linear-gradient(90deg,#ffd66e,#f2a81d);border-radius:8px;padding:5px 12px}
+.s4-label-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:11px}
+.s4-label-grid div{font-size:14.5px;line-height:1.5}
+.s4-label-grid dt{font-size:12px;font-weight:900;color:#1d7a4f;letter-spacing:.05em}
+.s4-label-grid dd{margin:0;font-weight:800}
+.s4-label-warn{margin-top:11px;background:#fdf0d8;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:800;color:#7a4d05;line-height:1.55}
+.s4-redflags{margin-top:12px}
+.s4-redflags h5{margin:0 0 8px;font-size:16px;color:#8f2a20}
+.deck .s4-redflags .chiprow{gap:6px}
+.deck .s4-redflags .chiprow button{padding:6px 11px;font-size:13.5px;min-height:38px}
+@media (max-width:640px){
+  .s4-label{padding:11px 12px}
+  .s4-label-head b{font-size:18px}
+  .s4-label-grid{gap:6px 10px;margin-top:8px}
+  .s4-label-grid div{font-size:13px}
+  .s4-label-warn{margin-top:8px;padding:6px 10px;font-size:12.5px}
+  .deck .s4-label-flow{flex-wrap:nowrap;gap:4px;margin-top:8px}
+  .deck .s4-label-flow .fs{flex:1;padding:6px 3px;font-size:12px;text-align:center}
+  .deck .s4-label-flow .fs small{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){.s4-label::after{animation:none}}
+
+/* 階段 6-5 代噴作業車：俯視分區點選 */
+.s6-truck-hotspot{cursor:pointer;outline:none}
+.s6-truck-hotspot .zone{transition:filter .2s}
+.s6-truck-hotspot:hover .zone,.s6-truck-hotspot:focus .zone,.s6-truck-hotspot.sel .zone{filter:brightness(1.12) saturate(1.25)}
+.s6-truck-hotspot .halo{opacity:0;transition:opacity .2s}
+.s6-truck-hotspot.sel .halo,.s6-truck-hotspot:focus .halo{opacity:1}
+.s6-truck-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.s6-truck-chips button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:800;min-height:40px}
+.s6-truck-chips button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.s6-truck-info{margin-top:10px;background:var(--violet-soft);border-radius:12px;padding:11px 14px;line-height:1.6}
+.s6-truck-info b{display:block;font-size:16px;color:var(--violet)}
+.s6-truck-info span{display:block;margin-top:2px;font-size:14.5px;font-weight:700}
+.s6-truck-flow{margin-top:12px}
+.deck .s6-truck-scene svg{max-height:min(36dvh,320px)}
+@media (max-width:640px){
+  .deck .s6-truck-scene svg{max-height:23dvh}
+  .deck .s6-truck-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .deck .s6-truck-chips button{padding:6px 4px;font-size:13.5px;min-height:38px}
+  .deck .s6-truck-info{margin-top:8px;padding:8px 11px;line-height:1.5}
+  .deck .s6-truck-info b{font-size:15px}
+  .deck .s6-truck-info span{font-size:13.5px}
+  .deck .s6-truck-flow{margin-top:8px;flex-wrap:nowrap;gap:4px}
+  .deck .s6-truck-flow .fs{flex:1;padding:6px 4px;font-size:12.5px;text-align:center}
+  .deck .s6-truck-flow .fs small{font-size:10.5px}
+}
+@media (prefers-reduced-motion:reduce){.s6-truck-hotspot .zone,.s6-truck-hotspot .halo{transition:none}}
+
 
 /* ---------- 階段 0／1／2／3／4／5／6 簡報入口 ---------- */
 .deck-entry{margin-top:2px}
@@ -2861,6 +2996,184 @@ body.deck-lock{overflow:hidden}
   .deck-page{padding:4px 10px}
 }
 @media (prefers-reduced-motion:reduce){.deck-node::after{animation:none}}
+
+/* 路線 A／B／C 技能樹目錄：根節點→左右分支、連線逐頁亮起、看過打勾 */
+.route-skill-tree{--acc:var(--blue);position:relative;max-width:720px;margin:0 auto 14px;text-align:left}
+.skill-root{position:relative;z-index:1;display:flex;align-items:center;gap:11px;width:fit-content;
+  max-width:100%;margin:0 auto;padding:8px 16px 8px 9px;border:2px solid var(--acc);border-radius:999px;
+  background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent),0 8px 20px rgba(31,84,110,.14)}
+.skill-root .ring{flex:none;width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;
+  border:2.5px solid #fff;box-shadow:0 0 0 2px var(--acc);display:flex;align-items:center;
+  justify-content:center;font-size:21px;font-weight:900}
+.skill-root b{display:block;font-size:15.5px;line-height:1.3}
+.skill-root small{display:block;color:var(--muted);font-size:12.5px;font-weight:800;line-height:1.4}
+.skill-branches{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px 36px;
+  margin:26px 0 0;padding:0;list-style:none}
+.skill-branches::before{content:"";position:absolute;left:50%;top:-26px;bottom:26px;width:3px;
+  transform:translateX(-50%);border-radius:3px;
+  background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--acc) 55%,#fff) 0 7px,transparent 7px 13px);
+  animation:skillLineFlow 1.4s linear infinite}
+@keyframes skillLineFlow{to{background-position:0 13px}}
+.skill-node{position:relative;animation:skillPop .45s ease-out both}
+@keyframes skillPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.skill-node::before{content:"";position:absolute;top:50%;width:18px;border-top:3px dashed #c9d9e2}
+.skill-node.left::before{left:100%}
+.skill-node.right::before{right:100%}
+.skill-node::after{content:"";position:absolute;top:50%;width:11px;height:11px;border-radius:50%;
+  background:#fff;border:2.5px solid #bcd7e4;transform:translate(-50%,-50%);z-index:1}
+.skill-node.left::after{left:calc(100% + 18px)}
+.skill-node.right::after{right:calc(100% + 18px);transform:translate(50%,-50%)}
+.skill-node.seen::before{border-top:3px solid var(--acc)}
+.skill-node.seen::after{background:var(--acc);border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.skill-node.next::before{border-top:3px solid var(--acc);opacity:.75}
+.skill-node.next::after{border-color:var(--acc);animation:skillDotPulse 1.6s ease-in-out infinite}
+@keyframes skillDotPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}
+  50%{box-shadow:0 0 0 7px transparent}}
+.skill-node button{display:flex;align-items:center;gap:9px;width:100%;min-height:54px;height:100%;
+  padding:8px 11px;border:1.5px solid #d7e6ee;border-radius:15px;background:rgba(255,255,255,.96);
+  color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 13px rgba(31,84,110,.08)}
+.skill-node .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#8aa3b2;
+  border:2px solid #c9d9e2;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900}
+.skill-node .txt{min-width:0}
+.skill-node .txt b{display:block;font-size:11.5px;line-height:1.25;color:#8aa3b2;letter-spacing:.04em}
+.skill-node .txt span{display:block;font-size:13.5px;font-weight:900;line-height:1.35}
+.skill-node .txt em{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#93a9b7;line-height:1.3}
+.skill-node.seen button{border-color:color-mix(in srgb,var(--acc) 55%,#fff);
+  background:color-mix(in srgb,var(--acc) 8%,#fff)}
+.skill-node.seen .ic{background:#1d7a4f;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #1d7a4f}
+.skill-node.seen .txt b,.skill-node.seen .txt em{color:#1d7a4f}
+.skill-node.next button{border:2px solid var(--acc);animation:skillNextPulse 1.8s ease-in-out infinite}
+.skill-node.next .ic{background:var(--acc);border-color:#fff;color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.skill-node.next .txt b,.skill-node.next .txt em{color:var(--acc)}
+@keyframes skillNextPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 35%,transparent)}
+  50%{box-shadow:0 0 0 6px transparent}}
+.skill-node.locked button{opacity:.88}
+.skill-node button:focus-visible,.skill-root:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.deck-entry .route-skill-tree{margin:12px 0 2px}
+/* 路線封面壓緊：圓環圖縮小，技能樹一畫面看完 */
+.deck .stage-cover.route-cover .art{margin-bottom:8px}
+.deck .stage-cover.route-cover .art svg{max-height:min(19dvh,150px)}
+.deck .stage-cover.route-cover .order-strip{margin-bottom:6px}
+.deck .stage-cover.route-cover h4.cover-title{font-size:clamp(23px,5.4vw,32px);margin:3px 0 4px}
+.deck .stage-cover.route-cover .one{font-size:14px;margin-bottom:10px}
+.deck .stage-cover.route-cover .route-skill-tree{margin-bottom:11px}
+@media (max-width:640px){
+  .skill-branches{gap:8px 32px;margin-top:24px}
+  .skill-branches::before{top:-24px}
+  .skill-node::before{width:16px}
+  .skill-node.left::after{left:calc(100% + 16px)}
+  .skill-node.right::after{right:calc(100% + 16px)}
+  .skill-node button{min-height:52px;padding:7px 9px;gap:7px;border-radius:13px}
+  .skill-node .ic{width:30px;height:30px;font-size:13px}
+  .skill-node .txt span{font-size:12.5px}
+  .skill-root{padding:7px 13px 7px 8px}
+  .skill-root .ring{width:40px;height:40px;font-size:19px}
+  .skill-root b{font-size:14.5px}
+}
+
+@media (max-width:640px){
+  .deck .stage-cover.route-cover .art svg{max-height:104px}
+  .deck .stage-cover.route-cover .order-strip{display:none}
+  .deck .stage-cover.route-cover .tag{display:none}
+  .deck .stage-cover.route-cover h4.cover-title{font-size:22px;margin:0 0 2px}
+  .deck .stage-cover.route-cover .one{font-size:13px;line-height:1.45;margin-bottom:8px}
+  .skill-branches{gap:7px 32px;margin-top:20px}
+  .skill-branches::before{top:-20px;bottom:24px}
+  .skill-node button{min-height:50px;padding:6px 9px}
+  .skill-node .txt b{display:none}
+  .skill-root .ring{width:36px;height:36px}
+}
+
+@media (max-width:640px){
+  .deck .stage-cover.route-cover .art svg{max-height:92px}
+  .skill-node.locked .txt em{display:none}
+  .skill-node button{min-height:48px;padding:5px 9px}
+  .skill-root{padding:6px 13px 6px 7px}
+  .deck .rc-class-link{padding:8px 11px;margin-top:8px}
+  .deck .rc-class-link b{font-size:14px}
+  .deck .rc-class-link .url{font-size:15px}
+  .deck .rc-class-link small{font-size:11.5px;line-height:1.4}
+}
+@media (prefers-reduced-motion:reduce){
+  .skill-node,.skill-node.next button,.skill-node.next::after,.skill-branches::before{animation:none}
+}
+
+/* 每章封面下方章節：依學習順序編號的主題圖示格（點圖示進該頁、看過打勾） */
+.chapter-icons-wrap{--acc:var(--blue);max-width:760px;margin:0 auto 16px;text-align:left}
+.chapter-icons-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.chapter-icons-head b{font-size:14.5px;font-weight:900;color:var(--ink)}
+.chapter-icons-head b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;
+  background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);margin-right:8px}
+.chapter-icons-head span{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+ol.chapter-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.chapter-icons li{animation:skillPop .4s ease-out both}
+.chapter-icons button{position:relative;width:100%;height:100%;min-height:80px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;padding:19px 6px 9px;border:1.5px solid #d7e6ee;
+  border-radius:16px;background:rgba(255,255,255,.96);color:var(--ink);font:inherit;cursor:pointer;
+  box-shadow:0 4px 13px rgba(31,84,110,.08)}
+.chapter-icons button:hover{border-color:var(--acc)}
+.chapter-icons button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chapter-icons .num{position:absolute;top:6px;left:7px;font-size:10.5px;font-weight:900;color:#6b8798;
+  background:#eef5f8;border-radius:999px;padding:1px 7px;letter-spacing:.03em}
+.chapter-icons .ic{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,#fff);
+  border:2px solid color-mix(in srgb,var(--acc) 45%,#fff);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 10%,transparent)}
+.chapter-icons .ic svg{width:21px;height:21px}
+.chapter-icons .t{font-size:12.5px;font-weight:900;line-height:1.3;text-align:center}
+.chapter-icons .ck{position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;
+  background:#1d7a4f;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.chapter-icons li.seen button{border-color:color-mix(in srgb,#1d7a4f 45%,#fff);
+  background:color-mix(in srgb,#1d7a4f 6%,#fff)}
+.chapter-icons li.seen .ic{background:#1d7a4f;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #1d7a4f}
+.chapter-icons li.seen .num{color:#1d7a4f;background:#e3f2e9}
+.chapter-icons li.next button{border:2px solid var(--acc);animation:skillNextPulse 1.8s ease-in-out infinite}
+.chapter-icons li.next .ic{background:var(--acc);border-color:#fff;color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.chapter-icons li.next .num{color:#fff;background:var(--acc)}
+.deck-entry .chapter-icons-wrap{max-width:none;margin:12px 0 2px}
+.deck-entry .chapter-icons button{min-height:74px}
+@media (min-width:760px){ol.chapter-icons{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:640px){
+  /* 封面壓緊：圖示格與封面一畫面看完（與路線技能樹封面同節奏） */
+  .deck .stage-cover .art{margin-bottom:8px}
+  .deck .stage-cover .art svg{max-height:112px}
+  .deck .stage-cover .order-strip{display:none}
+  .deck .stage-cover .tag{display:none}
+  .deck .stage-cover h4.cover-title{font-size:22px;margin:0 0 2px}
+  .deck .stage-cover .one{font-size:13px;line-height:1.45;margin-bottom:9px}
+  .chapter-icons-wrap{margin-bottom:11px}
+  ol.chapter-icons{gap:6px}
+  .chapter-icons button{min-height:68px;padding:16px 4px 7px;border-radius:13px;gap:4px}
+  .chapter-icons .ic{width:32px;height:32px}
+  .chapter-icons .ic svg{width:18px;height:18px}
+  .chapter-icons .t{font-size:11.5px}
+  .chapter-icons .num{font-size:9.5px;top:5px;left:5px;padding:0 5px}
+  .chapter-icons .ck{width:16px;height:16px;font-size:10px;top:4px;right:4px}
+  .chapter-icons-head b{font-size:13.5px}
+  .chapter-icons-head span{font-size:11.5px}
+  .deck-entry .chapter-icons button{min-height:66px}
+}
+@media (prefers-reduced-motion:reduce){
+  .chapter-icons li,.chapter-icons li.next button{animation:none}
+}
+/* 技能樹節點圖示化：圓圈放主題圖示，看過以綠底＋右上打勾徽章表示 */
+.skill-node .ic{position:relative}
+.skill-node .ic svg{width:19px;height:19px}
+.skill-node .ic .ck{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;
+  background:#1d7a4f;color:#fff;border:2px solid #fff;font-size:9.5px;font-weight:900;
+  display:flex;align-items:center;justify-content:center}
+@media (max-width:640px){.skill-node .ic svg{width:17px;height:17px}}
+.skill-node .num-badge{display:none}
+@media (max-width:640px){
+  .skill-node button{position:relative}
+  .skill-node .num-badge{display:block;position:absolute;top:-7px;left:8px;z-index:2;
+    font-size:9.5px;font-weight:900;color:#6b8798;background:#eef5f8;border:1px solid #d7e6ee;
+    border-radius:999px;padding:0 6px;line-height:1.5}
+  .skill-node.seen .num-badge{color:#1d7a4f;background:#e3f2e9}
+  .skill-node.next .num-badge{color:#fff;background:var(--acc);border-color:var(--acc)}
+}
 </style>
 </head>
 <body>
@@ -3194,11 +3507,141 @@ var DECK_TITLES = {
   s3:['考照路線圖','學科四章','美國手口訣','組合動作','術科 A–G','8 字水平圓','考試機規格','安全與失誤','延伸練習'],
   rA:['適合誰','合法休閒守則','練飛進階運鏡','旅遊空拍禮儀','高級證解鎖限制','延伸練習'],
   rB:['適合誰','接案資格','任務類型','適合的無人機種類','接案流程','活動申請：紅黃綠區','G1／G3 需求','交付成果','延伸練習'],
-  rC:['適合誰','雙證地圖','接續階段 4→5→6','田間一日流程','適合的植保機種類','延伸練習'],
-  s4:['共同科目地圖','農藥概論：分類與登記','標示判讀與 PHI','風險公式與 LD50','暴露途徑與誰會暴露','PPE 防護著裝','PPE 使用與維護','環境途徑','降解半衰期與生物累積','管理法：合法與非法','代噴規定與紀錄','中毒症狀辨識','中毒急救：除汙送醫'],
+  rC:['適合誰','雙證地圖','防檢署上課資訊','接續階段 4→5→6','田間一日流程','適合的植保機種類','延伸練習'],
+  s4:['共同科目地圖','農藥概論：分類與登記','標示判讀與 PHI','風險公式與 LD50','暴露途徑與誰會暴露','PPE 防護著裝','PPE 使用與維護','環境途徑','降解半衰期與生物累積','管理法：合法與非法','登記藥標示與辨識','代噴規定與紀錄','中毒症狀辨識','中毒急救：除汙送醫'],
   s5:['專業科目地圖','精準施藥參數','噴嘴與霧滴','天氣與風速','劑型與調配','桶混順序','施藥系統與飛行模式','植保機種與安全操作','航線規劃與風向','申請與紀錄','延伸練習'],
-  s6:['任務全貌地圖','接案與田區評估','申請文件與保險','行前準備檢查表','現場作業日流程','異常處置','紀錄上傳與保存','結案與客戶溝通','延伸練習']
+  s6:['任務全貌地圖','接案與田區評估','申請文件與保險','行前準備檢查表','代噴作業車設備','現場作業日流程','異常處置','紀錄上傳與保存','結案與客戶溝通','延伸練習']
 };
+
+/* 每頁主題圖示（與 DECK_TITLES 同序；封面章節格與技能樹節點共用） */
+var PAGE_ICON_PATHS = {
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
+  cert:'<circle cx="12" cy="9.5" r="5.5"/><path d="m8.8 14-1.6 6.4L12 17.8l4.8 2.6L15.2 14"/><path d="m9.8 9.4 1.6 1.6 3-3.2"/>',
+  user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>',
+  rescue:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6 9.2 9.2M18.4 5.6l-3.6 3.6M5.6 18.4l3.6-3.6M18.4 18.4l-3.6-3.6"/>',
+  route:'<circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.4 17.6c4.5-1 1.5-5 4-7.2 1.8-1.6 4-.6 5.2-2.6" stroke-dasharray="3.2 2.6"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  crosshair:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.8v4M12 17.2v4M2.8 12h4M17.2 12h4"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  gear:'<circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/>',
+  shapes:'<rect x="4" y="4" width="8" height="8" rx="1.6"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="M15 4.5 19.5 12h-9Z"/>',
+  multi:'<circle cx="5" cy="5" r="2.4"/><circle cx="19" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><rect x="9" y="9" width="6" height="6" rx="1.6"/><path d="M6.8 6.8 9.4 9.4M17.2 6.8 14.6 9.4M6.8 17.2l2.6-2.6M17.2 17.2l-2.6-2.6"/>',
+  heli:'<path d="M3 5h18M12 5v3"/><path d="M6 15.5c0-3.9 2.7-6 6-6 4 0 6.5 2 8 5.5H13l-1.2 2.5H8.5"/><path d="M6 15.5H3.5M8 20.5h9M10 17.5l-1 3M15 17.5l1 3"/>',
+  plane:'<path d="M3 12 21 4l-4.5 16-4.3-6.2L6.5 16Z"/><path d="m12.2 13.8 4.3-6"/>',
+  vtol:'<path d="M4 15.5 20 9l-2.8 5.2L12 15l-3.4 4.2-1.8-.8 1.4-3.4Z"/><circle cx="5" cy="5.5" r="2.2"/><circle cx="19" cy="5.5" r="2.2"/><path d="M5 7.7v3M19 7.7v2"/>',
+  chart:'<path d="M4 4v16h16"/><path d="M8 16v-5M12.5 16V8M17 16v-8"/>',
+  joystick:'<path d="M7 21h10M8.5 21a3.5 3.5 0 0 1 7 0"/><path d="M12 17.5V9"/><circle cx="12" cy="6.5" r="3"/><path d="M5 10.5 3.5 9M19 10.5 20.5 9"/>',
+  wing:'<path d="M3 16.5C8 9.5 14 6 21 5.5c-.8 5.5-4.5 9.5-10.5 11L7 20l-1-3.2Z"/><path d="M3 20.5c3.5-.4 7-.4 10.5 0"/>',
+  power:'<path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+  battery:'<rect x="2.5" y="8" width="17" height="9" rx="2"/><path d="M22 11v3"/><path d="M6 11v3M9.5 11v3M13 11v3"/>',
+  gps:'<path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.6"/>',
+  id:'<rect x="3" y="5" width="18" height="14" rx="2.2"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.8 16.5c.7-1.6 4.7-1.6 5.4 0M14.5 9.5h4M14.5 13h4"/>',
+  steps:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6"/>',
+  tag:'<path d="M4 4h7l9 9-7 7-9-9Z"/><circle cx="8" cy="8" r="1.8"/>',
+  zones:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6Z"/><path d="M9 4v14M15 6v14"/>',
+  ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  star:'<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.6l5.9-.8Z"/>',
+  building:'<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 10h3a2 2 0 0 1 2 2v9M3 21h18"/><path d="M8.5 7h3M8.5 11h3M8.5 15h3"/>',
+  alert:'<path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r=".9" fill="currentColor"/>',
+  book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7Z"/><path d="M5 18V4.5M19 18H6.7"/>',
+  chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4Z"/><path d="M8 9h8M8 12.5h5"/>',
+  combo:'<path d="M7 4v6M4 7h6M17 14v6M14 17h6"/><path d="M7 10v4a3 3 0 0 0 3 3h4"/>',
+  flag:'<path d="M6 21.5v-17"/><path d="M6 4.8c3.2-1.8 6.4 1.6 11 0v8c-4.6 1.6-7.8-1.8-11 0"/>',
+  eight:'<path d="M12 12c-2.8-3.4-8-3-8 .8 0 3.4 5.2 3.8 8 .2 2.8 3.6 8 3.2 8-.2 0-3.8-5.2-4.2-8-.8Z"/>',
+  ruler:'<rect x="3" y="9" width="18" height="7" rx="1.5" transform="rotate(-18 12 12)"/><path d="m7.5 9.8 1 2M11 8.6l1 2M14.5 7.5l1 2"/>',
+  shield:'<path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 10.2-4-2.2-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2 4.2-4.2"/>',
+  leaf:'<path d="M5 19C5 11 10.5 5.5 19 5c.5 8.5-5 14-13 14"/><path d="M5 19c2.5-5 6-8.5 10.5-10.5"/>',
+  camera:'<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M8.5 7l1.4-2.6h4.2L15.5 7"/><circle cx="12" cy="13.2" r="3.6"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>',
+  unlock:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 6.9-.8"/><circle cx="12" cy="15.8" r="1.6"/>',
+  briefcase:'<rect x="3" y="8" width="18" height="12" rx="2.2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13.5h18"/>',
+  layers:'<path d="m12 3.5 9 4.5-9 4.5-9-4.5Z"/><path d="m3.5 12.5 8.5 4.2 8.5-4.2M3.5 16.8l8.5 4.2 8.5-4.2"/>',
+  workflow:'<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M6 8.6V15a3 3 0 0 0 3 3h6.4M18 15.4V9a3 3 0 0 0-3-3H8.6"/>',
+  package:'<path d="M12 3 21 7.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+  school:'<path d="m12 4 10 4.5L12 13 2 8.5Z"/><path d="M6.5 10.8V16c0 1.7 11 1.7 11 0v-5.2M22 8.5V15"/>',
+  arrow:'<path d="M4 12h15M13.5 6l6 6-6 6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+  sprayer:'<path d="M10 3.5h4M10.8 3.5v5L5.6 18a2 2 0 0 0 1.8 3h9.2a2 2 0 0 0 1.8-3L13.2 8.5v-5"/><path d="M8 14.5h8"/>',
+  flask:'<path d="M10 3h4v3l1.6 2.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2V8.2L10 6Z"/><path d="M8.6 12.5h6.8v5H8.6z"/>',
+  label:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9.5 7.5h5M9.5 11h5M9.5 14.5h3.5"/>',
+  labelCheck:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m9.3 13.5 2 2 3.6-4"/><path d="M9.5 7.5h5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
+  body:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M6.5 10.5h11M12 14l-3 7M12 14l3 7"/>',
+  ppe:'<path d="M5 17a7 7 0 0 1 5-6.7V8h4v2.3A7 7 0 0 1 19 17"/><path d="M3.5 17h17v2.5h-17z"/>',
+  wash:'<path d="M12 3.5c3 4 5.5 6.8 5.5 10a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6 5.5-10Z"/><path d="m9.3 13.8 2 2 3.4-3.8"/>',
+  env:'<path d="M4 19.5c5-1.8 11-1.8 16 0"/><path d="M12 19.5V11"/><path d="M12 11c0-3.2 2.2-5.2 5.5-5.2 0 3.2-2.2 5.2-5.5 5.2ZM12 13.5c0-3.2-2.2-5.2-5.5-5.2 0 3.2 2.2 5.2 5.5 5.2Z"/>',
+  hourglass:'<path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5"/>',
+  scale:'<path d="M12 4v13M7 20.5h10M12 6.5H5M12 6.5h7"/><path d="m5 6.5-2.5 5.5a3.4 3.4 0 0 0 5 0Z"/><path d="m19 6.5-2.5 5.5a3.4 3.4 0 0 0 5 0Z"/>',
+  clipboard:'<rect x="6" y="4.5" width="12" height="16.5" rx="2"/><rect x="9.5" y="2.8" width="5" height="3.4" rx="1.2"/><path d="m9.3 13.5 2 2 3.6-4"/>',
+  thermo:'<path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0Z"/><circle cx="12" cy="17.5" r="1.8" fill="currentColor"/><path d="M12 15.5V8"/>',
+  firstaid:'<rect x="4" y="7" width="16" height="13" rx="2.2"/><path d="M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M12 10.5v6M9 13.5h6"/>',
+  nozzle:'<path d="M12 3v5M9 8h6l-1.2 3.5h-3.6Z"/><path d="M8 15.5 6.5 20M12 15.5V21M16 15.5 17.5 20"/>',
+  wind:'<path d="M3.5 8.5h10a2.8 2.8 0 1 0-2.8-2.8M3.5 12.5h14.5a2.8 2.8 0 1 1-2.8 2.8M3.5 16.5h7"/>',
+  bucket:'<path d="M5.5 8h13l-1.4 11a2 2 0 0 1-2 1.8H8.9a2 2 0 0 1-2-1.8Z"/><path d="M8.5 8a3.5 3.5 0 0 1 7 0M8.8 13h6.4"/>',
+  doc:'<path d="M7 3.5h7L19 8.5v12H7Z"/><path d="M14 3.5v5h5M10 13h5M10 16.5h5"/>',
+  field:'<path d="M3.5 20.5 9 9l4 6 2.8-3.8 4.7 9.3Z"/><circle cx="17" cy="6" r="2.4"/>',
+  checklist:'<rect x="5.5" y="4" width="13" height="17" rx="2"/><path d="m8.8 9 1.4 1.4L12.8 7.8M14.8 9.5h1.7M8.8 14.5l1.4 1.4 2.6-2.6M14.8 15h1.7"/>',
+  truck:'<path d="M3 17V7.5h11V17M14 10.5h3.8L21 14v3h-7"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M3 17.5h2M9 17.5h6M19 17.5h2"/>',
+  upload:'<path d="M12 16V4.5M7 9l5-4.5L17 9"/><path d="M4.5 16.5v3A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>'
+};
+var PAGE_ICONS = {
+  s0:['globe','grid','cert','user','rescue','route','target'],
+  s1:['gear','shapes','multi','heli','plane','vtol','chart','joystick','wing','power','battery','gps'],
+  s2:['id','steps','tag','zones','ban','star','building','alert'],
+  s3:['route','book','chat','combo','flag','eight','ruler','shield','target'],
+  rA:['user','shield','camera','compass','unlock','target'],
+  rB:['user','id','layers','multi','workflow','zones','star','package','target'],
+  rC:['user','cert','school','arrow','sun','sprayer','target'],
+  s4:['zones','flask','label','alert','body','ppe','wash','env','hourglass','scale','labelCheck','clipboard','thermo','firstaid'],
+  s5:['zones','crosshair','nozzle','wind','flask','bucket','multi','sprayer','route','doc','target'],
+  s6:['zones','field','doc','checklist','truck','clock','alert','upload','chat','target']
+};
+function pageIconSVG(id, i){
+  var key = (PAGE_ICONS[id] || [])[i];
+  var path = PAGE_ICON_PATHS[key] || CHAPTER_ICONS[id] || '';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"'
+    + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+}
+/* 章節圖示格：依學習順序編號排列，圖示＋短標題，看過打勾、下一站亮起，點圖示進該頁 */
+function chapterIconsHTML(s, inDeck, includeCover){
+  var c = COVERS[s.id], ds = deckState(s.id), titles = DECK_TITLES[s.id];
+  var seenCount = deckSeenCount(s), nextIdx = -1;
+  titles.forEach(function(_, i){ if(nextIdx < 0 && !ds.seen[i + 1]) nextIdx = i; });
+  var items = '';
+  if(includeCover){
+    var coverSeen = !!ds.seen[0];
+    items += '<li class="' + (coverSeen ? 'seen' : '') + '" style="animation-delay:0s">'
+      + '<button type="button" data-deck="' + s.id + '" data-page="0" aria-label="封面 ' + c.name
+      + (coverSeen ? '，已看 ✓' : '') + '，點按進頁">'
+      + '<span class="num">封面</span>'
+      + '<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+      + ' stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + CHAPTER_ICONS[s.id] + '</svg></span>'
+      + '<span class="t">' + c.name + '</span>'
+      + (coverSeen ? '<span class="ck" aria-hidden="true">✓</span>' : '')
+      + '</button></li>';
+  }
+  items += titles.map(function(t, i){
+    var seen = !!ds.seen[i + 1], isNext = i === nextIdx;
+    var stateCls = seen ? 'seen' : isNext ? 'next' : '';
+    var stateTxt = seen ? '已看 ✓' : isNext ? '下一站' : '未看';
+    var attrs = inDeck
+      ? ' data-skill-page="' + (i + 1) + '"'
+      : ' data-deck="' + s.id + '" data-page="' + (i + 1) + '"';
+    return '<li class="' + stateCls + '" style="animation-delay:' + (Math.min(i + (includeCover ? 1 : 0), 7) * 0.035).toFixed(3) + 's">'
+      + '<button type="button"' + attrs + ' aria-label="' + s.num + '-' + (i + 1) + ' ' + t
+      + '，' + stateTxt + '，點按進頁">'
+      + '<span class="num">' + s.num + '-' + (i + 1) + '</span>'
+      + '<span class="ic" aria-hidden="true">' + pageIconSVG(s.id, i) + '</span>'
+      + '<span class="t">' + t + '</span>'
+      + (seen ? '<span class="ck" aria-hidden="true">✓</span>' : '')
+      + '</button></li>';
+  }).join('');
+  return '<div class="chapter-icons-wrap" style="--acc:' + c.accent + '">'
+    + '<div class="chapter-icons-head"><b>本章章節・依序學習</b>'
+    + '<span>已看 ' + seenCount + ' / ' + titles.length + '・點圖示進頁</span></div>'
+    + '<ol class="chapter-icons" aria-label="' + c.name + '章節目錄：依學習順序編號，點圖示進該頁">'
+    + items + '</ol></div>';
+}
 
 /* ---------- 階段主題封面（0 全貌／1 認識／2 合法／3 考照／4 農藥共同／5 空中施作／6 整合）
    節點用封面圖，簡報第一頁用同一張圖放大成封面頁 ---------- */
@@ -3306,16 +3749,48 @@ function coverArt(id){
     + CHAPTER_ICONS[id] + '</g></g>'
     + '</svg>';
 }
+function skillTreeHTML(s, inDeck){
+  var c = COVERS[s.id], ds = deckState(s.id), titles = DECK_TITLES[s.id];
+  var seenCount = deckSeenCount(s), nextIdx = -1;
+  titles.forEach(function(_, i){ if(nextIdx < 0 && !ds.seen[i + 1]) nextIdx = i; });
+  var rootPage = nextIdx >= 0 ? nextIdx + 1 : 1;
+  var rootAttrs = inDeck
+    ? ' data-skill-page="' + rootPage + '" aria-label="技能樹根節點：' + c.name
+      + '，已看 ' + seenCount + ' / ' + titles.length + ' 頁，點按前往'
+      + (nextIdx >= 0 ? '下一站 ' + s.num + '-' + rootPage : '第一頁重看') + '"'
+    : ' data-deck="' + s.id + '" data-page="0" aria-label="技能樹根節點：' + c.name
+      + '封面，已看 ' + seenCount + ' / ' + titles.length + ' 頁"';
+  return '<div class="route-skill-tree" style="--acc:' + c.accent + '" role="group" aria-label="'
+    + c.name + '技能樹目錄：點節點進該頁，看過的節點打勾">'
+    + '<button type="button" class="skill-root"' + rootAttrs + '>'
+    + '<span class="ring" aria-hidden="true">' + c.num + '</span>'
+    + '<span><b>' + c.name + '</b><small>技能樹・已看 ' + seenCount + ' / ' + titles.length
+    + ' 頁・點節點進頁</small></span></button>'
+    + '<ol class="skill-branches">'
+    + titles.map(function(t, i){
+        var seen = !!ds.seen[i + 1], isNext = i === nextIdx;
+        var stateCls = seen ? 'seen' : isNext ? 'next' : 'locked';
+        var stateTxt = seen ? '已看 ✓' : isNext ? '下一站・點我開始' : '未看';
+        var attrs = inDeck
+          ? ' data-skill-page="' + (i + 1) + '"'
+          : ' data-deck="' + s.id + '" data-page="' + (i + 1) + '"';
+        return '<li class="skill-node ' + (i % 2 ? 'right' : 'left') + ' ' + stateCls
+          + '" style="animation-delay:' + (i * 0.09).toFixed(2) + 's">'
+          + '<button type="button"' + attrs + ' aria-label="' + s.num + '-' + (i + 1) + ' ' + t
+          + '，' + stateTxt + '">'
+          + '<span class="num-badge" aria-hidden="true">' + s.num + '-' + (i + 1) + '</span>'
+          + '<span class="ic" aria-hidden="true">' + pageIconSVG(s.id, i)
+          + (seen ? '<span class="ck">✓</span>' : '') + '</span>'
+          + '<span class="txt"><b>' + s.num + '-' + (i + 1) + '</b><span>' + t + '</span>'
+          + '<em>' + stateTxt + '</em></span></button></li>';
+      }).join('')
+    + '</ol></div>';
+}
 function stageCoverHTML(s){
   var c = COVERS[s.id];
   var ds = deckState(s.id);
-  var toc = DECK_TITLES[s.id]
-    ? '<ol class="toc">' + DECK_TITLES[s.id].map(function(t, i){
-        var seen = ds.seen[i + 1];
-        return '<li' + (seen ? ' class="seen"' : '') + '><b>' + s.num + '-' + (i + 1)
-          + '</b>' + t + (seen ? '<span class="ck">✓</span>' : '') + '</li>';
-      }).join('') + '</ol>'
-    : '';
+  var isRoute = s.id.charAt(0) === 'r';
+  var toc = isRoute ? skillTreeHTML(s, true) : chapterIconsHTML(s, true, false);
   var order = '<ol class="order-strip" aria-label="全程順序：階段 0、1、2、3、路線 A、B、C、階段 4、5、6，目前在'
     + c.kind + ' ' + c.num + '">'
     + CHAPTER_ORDER.map(function(id){
@@ -3323,7 +3798,7 @@ function stageCoverHTML(s){
           + ' title="' + COVERS[id].kind + ' ' + COVERS[id].num + '・' + COVERS[id].name + '">'
           + COVERS[id].num + '</li>';
       }).join('') + '</ol>';
-  return '<section class="subsec stage-cover" style="--acc:' + c.accent + '">'
+  return '<section class="subsec stage-cover' + (isRoute ? ' route-cover' : '') + '" style="--acc:' + c.accent + '">'
     + '<div class="art">' + coverArt(s.id)
     + '<span class="cover-badge" aria-hidden="true"><small>' + c.kind + '</small><b>'
     + c.num + '</b></span>'
@@ -3364,6 +3839,17 @@ function deckState(id){
     d0.caseV = 1;
     save();
   }
+  /* 路線 C 插入「防檢署上課資訊」頁（第 3 頁）：舊紀錄第 3 頁起位移 +1 */
+  if(id === 'rC' && !state.deck[id].classV){
+    var dC = state.deck[id], seenC = {};
+    Object.keys(dC.seen).forEach(function(k){
+      if(dC.seen[k]) seenC[+k >= 3 ? +k + 1 : +k] = true;
+    });
+    dC.seen = seenC;
+    if((dC.last || 0) >= 3) dC.last += 1;
+    dC.classV = 1;
+    save();
+  }
   return state.deck[id];
 }
 function deckSeenCount(s){
@@ -3380,20 +3866,17 @@ function deckEntryHTML(s){
   var sub = seen > 0 && seen < total
     ? '上次看到 ' + s.num + '-' + Math.min(Math.max(ds.last || 1, 1), total) + ' · 封面＋' + total + ' 頁內容'
     : '封面＋' + total + ' 頁內容，一頁一頁看';
+  var isRoute = s.id.charAt(0) === 'r';
+  var outline = isRoute ? skillTreeHTML(s, false) : chapterIconsHTML(s, false, true);
   return '<div class="deck-entry">'
     + '<button type="button" class="deck-start" data-deck="' + s.id + '">'
     +   '<span class="play" aria-hidden="true">▶</span>' + label + '<small>' + sub + '</small></button>'
     + '<div class="deck-meta">已看內容 <em>' + seen + ' / ' + total + ' 頁</em>'
     +   (seen ? '（看過的頁面下方打勾）' : '') + '</div>'
-    + '<div class="deck-outline">'
-    + '<button type="button" class="' + (ds.seen[0] ? 'seen' : '') + '" data-deck="' + s.id + '" data-page="0">'
-    +   '<b>封面</b>' + COVERS[s.id].name + (ds.seen[0] ? ' ✓' : '') + '</button>'
-    + titles.map(function(t, i){
-        return '<button type="button" class="' + (ds.seen[i + 1] ? 'seen' : '') + '" data-deck="' + s.id + '" data-page="' + (i + 1) + '">'
-          + '<b>' + s.num + '-' + (i + 1) + '</b>' + t + (ds.seen[i + 1] ? ' ✓' : '') + '</button>';
-      }).join('')
-    + '</div>'
-    + '<p class="deck-hint">點頁名可直接跳到該頁；簡報裡用上一頁／下一頁、左右滑動或鍵盤方向鍵換頁。</p>'
+    + outline
+    + '<p class="deck-hint">' + (isRoute
+        ? '技能樹節點逐頁解鎖亮起、看過打勾；點任一節點直接進該頁，簡報裡也可左右滑動換頁。'
+        : '章節依學習順序編號，點圖示可直接跳到該頁；簡報裡用上一頁／下一頁、左右滑動或鍵盤方向鍵換頁。') + '</p>'
     + '</div>';
 }
 
@@ -6262,7 +6745,35 @@ DETAIL.rC = function(){ return `
 </section>
 
 <section class="subsec rt rt-c">
-  <h4><span class="no">3</span>接續入口：階段 4 → 5 → 6</h4>
+  <h4><span class="no">3</span>防檢署上課資訊</h4>
+  <p class="intro">由<b>農業部動植物防疫檢疫署（防檢署）</b>委任辦理，共同與專業<b>分開上課、分開測驗</b>，先共同、後專業。</p>
+  <div class="rc-class-chart" role="img" aria-label="課程時數圖：共同科目 8 小時先修，專業空中施作 UAV 16 小時以上後修，總時數至少 24 小時，時數條依序填滿">
+    <div class="rc-class-row common"><b>共同科目</b><div class="rc-class-bar"><i></i><span>8 小時</span></div></div>
+    <div class="rc-class-row pro"><b>專業・空中施作 UAV</b><div class="rc-class-bar"><i></i><span>16 小時以上</span></div></div>
+    <p class="rc-class-total"><span>共同先修</span><span aria-hidden="true">→</span><span>專業後修</span><b>總時數至少 24 小時</b></p>
+  </div>
+  <div class="rt-cards">
+    <div class="rt-card"><b>共同科目・8 小時</b><span>年滿 18 歲・六科・筆試</span>
+      <div class="rc-subjects"><i>概論</i><i>風險</i><i>安全防護</i><i>管理法規</i><i>環境安全</i><i>中毒急救</i></div></div>
+    <div class="rt-card"><b>專業・16 小時以上</b><span>空中施作 UAV・共同及格後 2 年內完成</span>
+      <div class="rc-subjects amber"><i>空中施作</i><i>UAV 無人機</i></div></div>
+  </div>
+  <div class="rc-class-rules">
+    <div><b>2 年內</b><span>完成專業期限</span></div>
+    <div><b>各科 60 分</b><span>及格門檻</span></div>
+    <div><b>缺課達 1/5</b><span>退訓</span></div>
+  </div>
+  <a class="caa-link pest-link rc-class-link" href="https://www.acri.gov.tw/" target="_blank" rel="noopener">
+    <span class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+    <span><b>防檢署上課資訊・課程查詢</b><span class="url">www.acri.gov.tw</span>
+    <small>委任農藥所與各大學合辦（文化、虎尾、中興、台大、嘉義、宜蘭、東華、實踐等）；查最新開課日期、地點與報名。</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <p class="sub-check"><b>檢核</b>共同／專業各幾小時？幾年內完成專業？缺課多少退訓？</p>
+</section>
+
+<section class="subsec rt rt-c">
+  <h4><span class="no">4</span>接續入口：階段 4 → 5 → 6</h4>
   <p class="intro">選了這條路，主線後面接三個階段，依序走，不要跳級。點按鈕回流程圖看該階段節點。</p>
   <div class="rt-scene"><svg viewBox="0 0 640 212" role="img" aria-label="動畫：路線 C 之後依序接階段 4 共同科目、階段 5 專業科目、階段 6 整合任務，路徑節點逐一亮起，最後透過法人接案">
     <rect width="640" height="212" fill="#fdf6e9"/>
@@ -6294,7 +6805,7 @@ DETAIL.rC = function(){ return `
 </section>
 
 <section class="subsec rt rt-c">
-  <h4><span class="no">4</span>田間作業一日流程預覽</h4>
+  <h4><span class="no">5</span>田間作業一日流程預覽</h4>
   <p class="intro">先看一遍完整的一天，之後階段 4–6 會逐項拆開學。</p>
   <div class="rt-scene"><svg viewBox="0 0 640 252" role="img" aria-label="動畫：田間一日四件事，查天氣與風向、穿防護調配藥劑、航線由下風往上風噴灑、3 日內上傳紀錄完成報離">
     <rect width="640" height="252" fill="#fdf6e9"/>
@@ -6341,7 +6852,7 @@ DETAIL.rC = function(){ return `
 </section>
 
 <section class="subsec rt rt-c">
-  <h4><span class="no">5</span>適合的植保機種類：依田區與重量選機</h4>
+  <h4><span class="no">6</span>適合的植保機種類：依田區與重量選機</h4>
   <p class="intro">植保機以<b>多旋翼</b>為主：藥桶、噴桿與噴頭是標配。選機先看田區大小決定藥桶，再看<b>滿載最大起飛重量</b>落在 G2 哪一級，證照要跟得上——藥桶容量不能直接推定級距。</p>
   <div class="rt-cards">
     <div class="rt-card"><svg class="rb-mini" viewBox="0 0 320 150" role="img" aria-label="原創輕型多旋翼植保機示意圖，在果園上方精準噴灑"><rect width="320" height="150" fill="#e9f5e1"/><path d="M0 150 L0 116 Q90 102 180 112 T320 108 L320 150Z" fill="#7fb069"/><g stroke="#4c8743" stroke-width="4" opacity=".7"><path d="M36 150 L110 114M116 150 L158 112M200 150 L208 112M282 150 L258 112"/></g><g class="rt-bob"><g stroke="#2e353e" stroke-width="6" stroke-linecap="round"><path d="M148 52 L118 37M171 52 L201 37M148 58 L123 71M171 58 L196 71"/></g><g fill="#33524a" opacity=".55"><ellipse cx="115" cy="35" rx="19" ry="4"/><ellipse cx="204" cy="35" rx="19" ry="4"/><ellipse cx="120" cy="73" rx="19" ry="4"/><ellipse cx="200" cy="73" rx="19" ry="4"/></g><rect x="139" y="41" width="41" height="24" rx="13" fill="#2e353e"/><rect x="150" y="44" width="9" height="19" rx="4" fill="#8fce2e"/><rect x="138" y="66" width="44" height="16" rx="7" fill="#2a9df4"/><path d="M112 87 H208" stroke="#2e353e" stroke-width="5" stroke-linecap="round"/><g fill="#2a9df4" opacity=".85"><circle class="rt-drop" cx="120" cy="93" r="4" style="animation-delay:0.00s"/><circle class="rt-drop" cx="136" cy="93" r="4" style="animation-delay:0.25s"/><circle class="rt-drop" cx="160" cy="93" r="4" style="animation-delay:0.50s"/><circle class="rt-drop" cx="184" cy="93" r="4" style="animation-delay:0.75s"/><circle class="rt-drop" cx="200" cy="93" r="4" style="animation-delay:1.00s"/></g></g><g fill="#3f7a34"><circle cx="42" cy="104" r="17"/><circle cx="282" cy="100" r="20"/><rect x="39" y="112" width="6" height="16" fill="#8a6a3b"/><rect x="279" y="110" width="6" height="18" fill="#8a6a3b"/></g><g font-size="13" font-weight="900" fill="#2f6b2a"><text x="18" y="28">小田區・果園</text><text x="238" y="28">機動精準</text></g></svg><b>輕型多旋翼植保機</b><span>小田、果園、坡地與不規則地形（單塊未達 1 公頃）：機身輕巧、起降空間小，適合精準點噴與補噴；藥桶較小，換藥次數較多。</span><div class="rb-tags"><span class="w">滿桶藥液就約 10–20 公斤</span><span>藥桶 10–20 L</span><span>多為 Ib-G2 起跳</span></div></div>
@@ -7093,8 +7604,58 @@ DETAIL.s4 = function(){ return `
     </div>
     <p class="s4-out rt-out" aria-live="polite">點一個選項看判斷。</p>
   </div>
-  <p class="rt-note"><b>查藥劑資訊：</b>不確定藥劑是否登記、適用哪些作物，先上農藥資訊服務網查詢，不要憑經驗猜。</p>
+  <a class="caa-link pest-link" href="https://pesticide.aphia.gov.tw" target="_blank" rel="noopener">
+    <span class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+    <span><b>農藥資訊服務網（農業部動植物防疫檢疫署）</b><span class="url">pesticide.aphia.gov.tw</span>
+    <small>查藥劑資訊：輸入登記證號、普通名稱或許可證，確認是否合法登記、適用作物與使用方法，不要憑經驗猜。</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
   <p class="sub-check"><b>檢核</b>三類非法農藥是什麼？代噴施藥後要登錄什麼、幾天內完成？</p>
+</section>
+
+<section class="subsec rt rt-a">
+  <h4><span class="no">10</span>登記藥標示：真的長這樣，假的這樣認</h4>
+  <p class="intro">合法登記藥的標示資訊完整、可查證。先看懂一張完整標示，再認非登記藥的紅旗。</p>
+  <div class="s4-label" role="img" aria-label="登記農藥完整標示教學示意圖：品名、登記證字號、普通名稱、有效成分含量、毒性色帶、適用作物、安全採收期、廠商與有效日期，掃描光帶上下移動">
+    <div class="s4-label-head"><b>示意農藥 25% 乳劑</b><span class="demo">教學示意・非真品牌</span><span class="s4-label-band">毒性色帶：中等毒（示意）</span></div>
+    <dl class="s4-label-grid">
+      <div><dt>登記證字號</dt><dd>農藥製字第 00000 號（示意）</dd></div>
+      <div><dt>品名／普通名稱</dt><dd>示意○○（殺蟲劑）</dd></div>
+      <div><dt>有效成分含量</dt><dd>有效成分 25%・乳劑 EC（示意）</dd></div>
+      <div><dt>適用作物・防治對象</dt><dd>水稻、蔬菜等（依標示範圍）</dd></div>
+      <div><dt>使用方法・安全採收期 PHI</dt><dd>稀釋倍數與停藥天數照標示</dd></div>
+      <div><dt>有效日期</dt><dd>2028 年 12 月（示意）</dd></div>
+      <div><dt>廠商名稱・地址電話</dt><dd>示意農化股份有限公司</dd></div>
+      <div><dt>淨含量・批號</dt><dd>1 公升・批號示意</dd></div>
+    </dl>
+    <p class="s4-label-warn">注意事項：穿 PPE 調配施用、遠離水源與蜂群、空容器回收；中毒急救與解毒資訊看標示。</p>
+  </div>
+  <div class="s4-redflags">
+    <h5>不是登記藥的紅旗（點看為什麼危險）</h5>
+    <div class="chiprow rt-pick" role="group" aria-label="非登記藥辨識紅旗">
+      <button type="button" aria-pressed="false" data-msg="沒有登記證字號，就查不到登記作物、用量與 PHI，成分與毒性都不明——視為非法農藥，不買不用不代噴。">無登記證號</button>
+      <button type="button" aria-pressed="false" data-msg="分裝瓶、寶特瓶裝的藥來路不明，可能混藥、稀釋或禁用成分，濃度全靠猜，藥害與殘留風險最高。">來路不明分裝</button>
+      <button type="button" aria-pressed="false" data-msg="標示缺漏、只有外文沒有中文標示，看不懂成分、用量與安全採收期，就不能合法使用。">標示缺漏／外文無中文</button>
+      <button type="button" aria-pressed="false" data-msg="過期藥藥效不穩、成分可能變質，屬劣藥；噴了沒效又增加殘留與抗藥性風險。">過期</button>
+      <button type="button" aria-pressed="false" data-msg="標籤印刷粗糙、字號查不到、封口被拆過，可能是偽造標籤的偽藥；對照登記證字號查詢就現形。">偽造標籤</button>
+      <button type="button" aria-pressed="false" data-msg="網路不明賣家、私訊交易沒有發票與來源，出事追不到人；合法藥劑向合法販賣業者購買並留憑證。">網路不明賣家</button>
+      <button type="button" aria-pressed="false" data-msg="價格異常便宜常是偽藥、劣藥或走私藥的訊號；省小錢，賠上作物、資格與賠償不划算。">價格異常便宜</button>
+    </div>
+    <p class="s4-out rt-out" aria-live="polite">點一個紅旗，看辨識理由。</p>
+  </div>
+  <div class="flow-steps rb-flow s4-label-flow">
+    <span class="fs">查登記證號<small>上網查得到</small></span><i>→</i>
+    <span class="fs">對標示<small>作物・用量・PHI</small></span><i>→</i>
+    <span class="fs">查來源發票<small>合法業者購買</small></span><i>→</i>
+    <span class="fs">不用來路不明藥<small>拒噴・檢舉</small></span>
+  </div>
+  <a class="caa-link pest-link" href="https://pesticide.aphia.gov.tw" target="_blank" rel="noopener">
+    <span class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+    <span><b>農藥資訊服務網查詢</b><span class="url">pesticide.aphia.gov.tw</span>
+    <small>農業部動植物防疫檢疫署：以登記證號、普通名稱或許可證查詢，查不到就不要用。</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <p class="sub-check"><b>檢核</b>完整標示至少要看哪五項？遇到無標示分裝藥，辨識四步怎麼做？</p>
 </section>
 
 <section class="subsec rt rt-a">
@@ -8259,7 +8820,87 @@ DETAIL.s6 = function(){ return `
 </section>
 
 <section class="subsec rt rt-b">
-  <h4><span class="no">5</span>現場作業日流程：報到到報離</h4>
+  <h4><span class="no">5</span>代噴作業車六分區</h4>
+  <p class="intro"><b>分區固定、動線順暢</b>，補藥換電才快、藥劑與油料不混。點分區看必備設備。</p>
+  <div class="rt-scene s6-truck-scene"><svg viewBox="0 0 640 296" role="img" aria-label="代噴作業車俯視分區示意圖：車斗分為飛行區、電力區、水藥區、清洗安全區、工具備品區、文件紀錄區，右側為駕駛艙，點選分區看設備說明">
+    <rect width="640" height="296" fill="#f4f1fd"/>
+    <g stroke="#8f83c4" stroke-width="2" opacity=".35"><path d="M0 74H640M0 148H640M0 222H640M160 0V296M320 0V296M480 0V296"/></g>
+    <rect x="34" y="42" width="448" height="200" rx="16" fill="#ffffff" stroke="#6b5ca5" stroke-width="4"/>
+    <path d="M492 66 h58 q34 0 44 30 l10 34 q3 12 -9 12 h-103Z" fill="#4a3f7d"/>
+    <path d="M500 78 h44 q24 0 32 22 l6 22 h-82Z" fill="#cfeaf6"/>
+    <rect x="492" y="150" width="104" height="72" rx="12" fill="#6b5ca5"/>
+    <text x="544" y="192" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">駕駛艙</text>
+    <g fill="#2e353e"><rect x="86" y="30" width="54" height="18" rx="8"/><rect x="86" y="236" width="54" height="18" rx="8"/><rect x="392" y="30" width="54" height="18" rx="8"/><rect x="392" y="236" width="54" height="18" rx="8"/><rect x="516" y="54" width="54" height="18" rx="8"/><rect x="516" y="216" width="54" height="18" rx="8"/></g>
+    <g class="s6-truck-hotspot" data-key="fly" tabindex="0" role="button" aria-label="飛行區"
+       data-title="1・飛行區：植保機固定架、起降墊、遙控器"
+       data-msg="植保機用固定架綁牢、槳葉收折保護，行車不晃傷；起降墊鋪在車旁平坦處當起降點；遙控器與平板放防震箱、電量充滿，航線先載入。機體靠近車尾，下車就能展開起飛。">
+      <rect class="zone" x="44" y="52" width="142" height="180" rx="12" fill="#e3f0fb" stroke="#0b6e99" stroke-width="3"/>
+      <rect class="halo" x="40" y="48" width="150" height="188" rx="14" fill="none" stroke="#0b6e99" stroke-width="5"/>
+      <g class="rt-bob"><g stroke="#2e353e" stroke-width="5" stroke-linecap="round"><path d="M104 108 L76 92M126 108 L154 92M104 118 L80 134M126 118 L150 134"/></g>
+      <g fill="#33524a" opacity=".55"><ellipse cx="72" cy="90" rx="17" ry="4"/><ellipse cx="158" cy="90" rx="17" ry="4"/><ellipse cx="76" cy="137" rx="17" ry="4"/><ellipse cx="154" cy="137" rx="17" ry="4"/></g>
+      <rect x="94" y="100" width="42" height="26" rx="10" fill="#2e353e"/><rect x="102" y="127" width="26" height="12" rx="4" fill="#2a9df4"/></g>
+      <text x="115" y="176" font-size="17" font-weight="900" fill="#0b4a66" text-anchor="middle">1 飛行區</text>
+      <text x="115" y="200" font-size="13" font-weight="800" fill="#33524a" text-anchor="middle">固定架・起降墊・遙控器</text></g>
+    <g class="s6-truck-hotspot" data-key="power" tabindex="0" role="button" aria-label="電力區"
+       data-title="2・電力區：發電機、快充、電池組輪替"
+       data-msg="發電機供電、快充充電器接力，飛行電池約 4 組輪替：一顆飛行、一顆冷卻、一顆充電、一顆備用。充電區留散熱空間，電池放防火電池箱；發電機油料與藥劑分開存放，不混放。">
+      <rect class="zone" x="196" y="52" width="132" height="86" rx="12" fill="#fdf0d8" stroke="#b25e09" stroke-width="3"/>
+      <rect class="halo" x="192" y="48" width="140" height="94" rx="14" fill="none" stroke="#b25e09" stroke-width="5"/>
+      <path d="M268 62 l-16 26 h12 l-8 22 24 -30 h-13 l9 -18Z" fill="#f2a81d"/>
+      <text x="262" y="122" font-size="16" font-weight="900" fill="#8a4d06" text-anchor="middle">2 電力區</text></g>
+    <g class="s6-truck-hotspot" data-key="wash" tabindex="0" role="button" aria-label="清洗安全區"
+       data-title="4・清洗安全區：洗手洗眼、PPE、溢漏處理"
+       data-msg="獨立清水供洗手洗眼，調配後立刻沖洗；PPE（手套、口罩／防毒面具、護目鏡、防護衣、雨靴）整套放這區；溢漏處理包、滅火器、急救箱隨手可拿，出事不用翻車找。">
+      <rect class="zone" x="196" y="148" width="132" height="84" rx="12" fill="#e2f2e7" stroke="#1d7a4f" stroke-width="3"/>
+      <rect class="halo" x="192" y="144" width="140" height="92" rx="14" fill="none" stroke="#1d7a4f" stroke-width="5"/>
+      <path d="M262 158 q14 18 14 28 a14 14 0 1 1 -28 0 q0 -10 14 -28Z" fill="#2a9df4"/>
+      <text x="262" y="218" font-size="16" font-weight="900" fill="#145c3a" text-anchor="middle">4 清洗安全</text></g>
+    <g class="s6-truck-hotspot" data-key="water" tabindex="0" role="button" aria-label="水藥區"
+       data-title="3・水藥區：清水箱、調配混藥、藥劑上鎖"
+       data-msg="清水箱（台灣小田規模約 200–1,000 L，依當日面積估算調整）接調配桶／混藥系統，量杯與電子秤量準劑量，加藥泵浦與流量計把藥液打上機、管線不漏；原藥放上鎖櫃，與油料、食物分開。">
+      <rect class="zone" x="338" y="52" width="134" height="118" rx="12" fill="#e0f2f7" stroke="#0b6e99" stroke-width="3"/>
+      <rect class="halo" x="334" y="48" width="142" height="126" rx="14" fill="none" stroke="#0b6e99" stroke-width="5"/>
+      <rect x="368" y="66" width="74" height="52" rx="10" fill="#2a9df4"/>
+      <path d="M368 92 q18 -10 37 0 q19 10 37 0 v26 h-74Z" fill="#0b6e99" opacity=".55"/>
+      <text x="405" y="98" font-size="15" font-weight="900" fill="#fff" text-anchor="middle">清水箱</text>
+      <text x="405" y="146" font-size="16" font-weight="900" fill="#0b4a66" text-anchor="middle">3 水藥區</text></g>
+    <g class="s6-truck-hotspot" data-key="tools" tabindex="0" role="button" aria-label="工具備品區"
+       data-title="5・工具備品：備用槳葉噴嘴、工具箱、警示旗、風速計"
+       data-msg="備用槳葉、噴嘴、濾網帶齊，現場堵嘴或傷槳立刻換；工具箱含基本維修工具與束帶膠帶；合法代噴旗、田界紅旗、障礙橘旗成捆放；風速計出發與到場各量一次，達 3 m/s 停飛。">
+      <rect class="zone" x="338" y="180" width="64" height="52" rx="10" fill="#f1eefb" stroke="#6b5ca5" stroke-width="3"/>
+      <rect class="halo" x="334" y="176" width="72" height="60" rx="12" fill="none" stroke="#6b5ca5" stroke-width="5"/>
+      <text x="370" y="204" font-size="14.5" font-weight="900" fill="#4a3f7d" text-anchor="middle">5 工具</text>
+      <text x="370" y="222" font-size="12.5" font-weight="800" fill="#4a3f7d" text-anchor="middle">備品・旗・風速計</text></g>
+    <g class="s6-truck-hotspot" data-key="docs" tabindex="0" role="button" aria-label="文件紀錄區"
+       data-title="6・文件紀錄：證照、核准、保險、紀錄表／平板"
+       data-msg="代噴證與操作證 G2、活動申請核准文件、保險證明放防水文件袋；作業紀錄表或平板隨車，當場記藥劑、用量、面積與時間，回家 3 日內上傳代噴登記系統。">
+      <rect class="zone" x="410" y="180" width="62" height="52" rx="10" fill="#fdeceb" stroke="#b3372f" stroke-width="3"/>
+      <rect class="halo" x="406" y="176" width="70" height="60" rx="12" fill="none" stroke="#b3372f" stroke-width="5"/>
+      <text x="441" y="204" font-size="14.5" font-weight="900" fill="#8f2a20" text-anchor="middle">6 文件</text>
+      <text x="441" y="222" font-size="12.5" font-weight="800" fill="#8f2a20" text-anchor="middle">證照・紀錄</text></g>
+    <text x="320" y="282" font-size="14.5" font-weight="900" fill="#4a3f7d" text-anchor="middle">俯視車斗：飛行靠車尾、水藥電力居中、文件靠駕駛艙，點分區看設備</text>
+  </svg></div>
+  <div class="s6-truck-chips" id="s6TruckChips" role="group" aria-label="作業車分區設備說明">
+    <button type="button" data-key="fly" aria-pressed="false">1 飛行區</button>
+    <button type="button" data-key="power" aria-pressed="false">2 電力區</button>
+    <button type="button" data-key="water" aria-pressed="false">3 水藥區</button>
+    <button type="button" data-key="wash" aria-pressed="false">4 清洗安全</button>
+    <button type="button" data-key="tools" aria-pressed="false">5 工具備品</button>
+    <button type="button" data-key="docs" aria-pressed="false">6 文件紀錄</button>
+  </div>
+  <p class="s6-truck-info" aria-live="polite"><b id="s6TruckTitle">先看全車，再點分區</b><span id="s6TruckMsg">六區分開的原則：藥劑上鎖、油料遠離藥劑、電池防火散熱、清水洗手洗眼獨立一份。分區固定，每趟照位置點名就不漏帶。</span></p>
+  <div class="flow-steps rb-flow s6-truck-flow">
+    <span class="fs">一顆飛行<small>機上作業中</small></span><i>→</i>
+    <span class="fs">一顆冷卻<small>降落先散熱</small></span><i>→</i>
+    <span class="fs">一顆充電<small>快充接力</small></span><i>→</i>
+    <span class="fs">補藥換電<small>約 1 分鐘內接續</small></span>
+  </div>
+  <p class="rt-note"><b>動線就是效率：</b>電池約 4 組輪替不斷電，加藥泵浦讓補藥不用提桶倒，停槳後補藥換電約 1 分鐘內完成、斷點續噴。清水箱容量依當日面積估算（小田約 200–1,000 L），水帶太少中途找水、帶太多耗油又壓車。</p>
+  <p class="sub-check"><b>檢核</b>六個分區各舉兩項必備設備；為什麼油料與藥劑、洗手清水都要分開？</p>
+</section>
+
+<section class="subsec rt rt-b">
+  <h4><span class="no">6</span>現場作業日流程：報到到報離</h4>
   <p class="intro">作業當日的節奏：<b>報到 → 查天氣風向 → 立旗管制 → 調配藥劑 → 航線噴灑 → 補藥補電斷點續噴 → 清洗回收 → 報離</b>。每一步都對應前面學過的守則，這一頁把它們排成一日的時間表。</p>
   <div class="rt-scene"><svg viewBox="0 0 640 252" role="img" aria-label="動畫：作業日太陽軌跡與田間噴灑，無人機沿航線來回噴藥">
     <rect width="640" height="252" fill="#dff0f7"/>
@@ -8306,7 +8947,7 @@ DETAIL.s6 = function(){ return `
 </section>
 
 <section class="subsec rt rt-b">
-  <h4><span class="no">6</span>異常處置：先停、先保人、再處理</h4>
+  <h4><span class="no">7</span>異常處置：先停、先保人、再處理</h4>
   <p class="intro">異常發生時順序只有一個：<b>先停止作業、確保人員安全，再處理機器與通報</b>。常見四種狀況——風變大、訊號干擾、墜機、藥害漂移申訴——各有處置步驟，先想好，現場才不慌。</p>
   <div class="rt-cards two s6-glow">
     <div class="rt-card">
@@ -8378,7 +9019,7 @@ DETAIL.s6 = function(){ return `
 </section>
 
 <section class="subsec rt rt-b">
-  <h4><span class="no">7</span>紀錄上傳與保存：3 日內上傳、保存 2 年</h4>
+  <h4><span class="no">8</span>紀錄上傳與保存：3 日內上傳、保存 2 年</h4>
   <p class="intro">作業結束不是任務結束：施藥後 <b>3 日內</b>把飛行軌跡與施藥紀錄上傳代噴登記管理系統，紀錄<b>保存 2 年</b>。紀錄是申訴時的證據、保險理賠的依據，也是下次接案的參考。</p>
   <div class="rt-scene"><svg viewBox="0 0 640 240" role="img" aria-label="動畫：飛行軌跡與施藥紀錄上傳到雲端系統，歸檔保存2年">
     <rect width="640" height="240" fill="#f1eefb"/>
@@ -8425,7 +9066,7 @@ DETAIL.s6 = function(){ return `
 </section>
 
 <section class="subsec rt rt-b">
-  <h4><span class="no">8</span>結案與客戶溝通：噴完要回報</h4>
+  <h4><span class="no">9</span>結案與客戶溝通：噴完要回報</h4>
   <p class="intro">結案是把任務交回農友手上：<b>回報施藥結果、提醒安全採收期 PHI、說明注意事項</b>，再完成費用與下次預約。溝通做得好，農友才會把下一季也交給你。</p>
   <div class="rt-scene"><svg viewBox="0 0 640 236" role="img" aria-label="動畫：結案回報單蓋章交付，提醒安全採收期與下次防治時間">
     <rect width="640" height="236" fill="#f1eefb"/>
@@ -8548,7 +9189,7 @@ function initDetail(){
     s6ApplyUpd();
   }
 
-  /* 階段 6-4／6-7 互動檢查表：同步勾選狀態與進度（點擊由簡報容器委派處理） */
+  /* 階段 6-4／6-8 互動檢查表：同步勾選狀態與進度（點擊由簡報容器委派處理） */
   window.__s6SyncCheck = function(){
     $$('.s6-check').forEach(function(group){
       var name = group.getAttribute('data-s6group');
@@ -8570,7 +9211,35 @@ function initDetail(){
   };
   window.__s6SyncCheck();
 
-  /* 階段 6-5 現場風速決策滑桿 */
+
+  /* 階段 6-5 代噴作業車：點選分區看設備說明 */
+  if($('#s6TruckChips')){
+    var s6TruckSpots = $$('.s6-truck-hotspot');
+    var s6TruckSelect = function(key){
+      s6TruckSpots.forEach(function(g){
+        var on = g.getAttribute('data-key') === key;
+        g.classList.toggle('sel', on);
+        if(on){
+          $('#s6TruckTitle').textContent = g.getAttribute('data-title');
+          $('#s6TruckMsg').textContent = g.getAttribute('data-msg');
+        }
+      });
+      $$('#s6TruckChips button').forEach(function(b){
+        b.setAttribute('aria-pressed', b.getAttribute('data-key') === key ? 'true' : 'false');
+      });
+    };
+    s6TruckSpots.forEach(function(g){
+      g.addEventListener('click', function(){ s6TruckSelect(g.getAttribute('data-key')); });
+      g.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); s6TruckSelect(g.getAttribute('data-key')); }
+      });
+    });
+    $$('#s6TruckChips button').forEach(function(b){
+      b.addEventListener('click', function(){ s6TruckSelect(b.getAttribute('data-key')); });
+    });
+  }
+
+  /* 階段 6-6 現場風速決策滑桿 */
   if($('#s6Wind')){
     var s6WindUpd = function(){
       var v = +$('#s6Wind').value;
@@ -11064,7 +11733,7 @@ function branchHTML(){
     + '<div class="branch-opts">'
     + '<button type="button" class="leisure" data-branch="leisure" aria-pressed="'+(b==='leisure')+'"><b>路線 A・休閒飛行</b><span>適合誰、合法守則、練飛運鏡、旅遊禮儀、高級證解鎖</span><span class="enter">'+seenLabel('rA')+'</span></button>'
     + '<button type="button" class="commercial" data-branch="commercial" aria-pressed="'+(b==='commercial')+'"><b>路線 B・商業攝影與產業應用</b><span>接案資格、任務圖卡、適合機種、活動申請紅黃綠、G1／G3、交付成果</span><span class="enter">'+seenLabel('rB')+'</span></button>'
-    + '<button type="button" class="dual" data-branch="dual" aria-pressed="'+(b==='dual')+'"><b>路線 C・農藥代噴雙證</b><span>雙證地圖、接續階段 4→5→6、田間一日流程、植保機種類</span><span class="enter">'+seenLabel('rC')+'</span></button>'
+    + '<button type="button" class="dual" data-branch="dual" aria-pressed="'+(b==='dual')+'"><b>路線 C・農藥代噴雙證</b><span>雙證地圖、防檢署上課資訊、接續階段 4→5→6、田間一日流程、植保機種類</span><span class="enter">'+seenLabel('rC')+'</span></button>'
     + '</div><p class="branch-note" id="branch-note">'+note+'</p></div></section>';
 }
 
@@ -11417,7 +12086,7 @@ function deckWeight(el){
     ['slogan',62],['s3-keys',62],['zones',62],['s4-four',60],['flow-steps',58],
     ['verdict',52],['s4-out',52],['s5-field-info',52],['s4-call',52],['s5-formula',52],
     ['chiprow',44],['controls',44],['s3-playbar',44],['s5-field-controls',44],
-    ['caa-link',44],['s3-legend',42],['case-chips',42],['sensor-chips',42],
+    ['rc-class-chart',118],['rc-class-rules',62],['caa-link',44],['s3-legend',42],['case-chips',42],['sensor-chips',42],
     ['mode-chips',42],['s3-dirchips',48],['s3-combo-groups',48],['s3-fieldcap',30],
     ['s3-miscap',30],['rb-cap',22],['ra-cap',22],['ext-grid',190],['ext-modules',52],['ext-out',52]];
   for(var i = 0; i < fixed.length; i++) if(h(fixed[i][0])) return fixed[i][1];
@@ -11979,6 +12648,13 @@ function goToSlide(p, dir){
   deckBodyEl.scrollTop = 0;
   var ds = deckState(deck.id);
   ds.seen[p] = true; ds.last = p; save();
+  /* 封面章節目錄即時刷新：看過打勾、下一站往後移（技能樹與圖示格皆然） */
+  if(slides[0]){
+    var tree = slides[0].querySelector('.route-skill-tree');
+    if(tree) tree.outerHTML = skillTreeHTML(stageById(deck.id), true);
+    var icons = slides[0].querySelector('.chapter-icons-wrap');
+    if(icons) icons.outerHTML = chapterIconsHTML(stageById(deck.id), true, false);
+  }
   document.getElementById('deckPage').textContent = p === 0
     ? '封面' : p+' / '+(deck.total-1)+' 頁';
   deckJumpEl.value = String(p);
@@ -12054,6 +12730,8 @@ deckSlidesEl.addEventListener('click', function(e){
     }, 60);
     return;
   }
+  var skillBtn = e.target.closest('[data-skill-page]');
+  if(skillBtn){ var sp = +skillBtn.getAttribute('data-skill-page'); goToSlide(sp, sp > deck.page ? 1 : -1); return; }
   if(e.target.closest('[data-cover-next]')){ goToSlide(1, 1); return; }
   if(e.target.closest('[data-deck-close]')){ closeDeck(); return; }
   if(e.target.closest('[data-deck-done]')){
