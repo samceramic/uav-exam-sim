@@ -3482,7 +3482,7 @@ body.deck-lock{overflow:hidden}
   background:#fff;border:3px solid #0d9488;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #0284c7}
 .toolbox .tool-lede{margin:5px 0 12px;color:var(--muted);font-size:13.5px;line-height:1.6}
 .toolbox .tool-lede b{color:var(--ink)}
-.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
 .tool-card{display:flex;flex-direction:column;width:100%;text-align:left;font:inherit;cursor:pointer;color:var(--ink);
   background:#ffffff;border:1.5px solid var(--line);border-radius:16px;padding:0;overflow:hidden;
   line-height:1.45;box-shadow:0 4px 14px rgba(31,84,110,.09);
@@ -4287,9 +4287,9 @@ ol.chapter-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin
       <button type="button" class="flow-toggle" id="flowToggle" aria-expanded="false" aria-controls="flowArea">查看完整流程圖 <span class="chev" aria-hidden="true">↓</span></button>
       <br>
       <button type="button" class="tool-open" id="toolOpen" aria-haspopup="dialog" aria-controls="toolPop"
-        aria-label="開啟整合工具箱：無人機群島、民航局學科刷題、民航局術科場地三個練習入口">
+        aria-label="開啟整合工具箱：無人機群島、民航局學科刷題、民航局術科場地、田區施藥計算與紀錄四個入口">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M3 12.5h18M10 12.5v2h4v-2"/></svg>
-        整合工具箱<span class="tool-count" aria-hidden="true">3</span>
+        整合工具箱<span class="tool-count" aria-hidden="true">4</span>
       </button>
     </div>
   </section>
@@ -4299,7 +4299,7 @@ ol.chapter-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin
   <div class="flow" id="flow"></div>
 
   <div class="foot">
-    <b>怎麼用：</b>在上方圓環點一個章節節點開始課程（中央顯示該章一句話，也可按「開始這一章」）；階段 0、1、2、3、4、5、6 與路線 A／B／C 進入簡報一頁一頁看（上一頁／下一頁、左右滑動或方向鍵換頁，也可跳頁）。完整流程圖可由封面按鈕展開。封面的「整合工具箱」圖示按鈕點開有無人機群島、民航局學科刷題、民航局術科場地三個入口，點小卡在本頁內開啟、按「返回教學」回工具箱，再關閉返回封面；相關章節最後的延伸練習卡同樣可點開。看完就按「完成這一階段」打勾。考照之後先選一條路，該路線的後續節點會接在主線後面；看過的頁面與完成打勾保存在這台裝置。<br>
+    <b>怎麼用：</b>在上方圓環點一個章節節點開始課程（中央顯示該章一句話，也可按「開始這一章」）；階段 0、1、2、3、4、5、6 與路線 A／B／C 進入簡報一頁一頁看（上一頁／下一頁、左右滑動或方向鍵換頁，也可跳頁）。完整流程圖可由封面按鈕展開。封面的「整合工具箱」圖示按鈕點開有無人機群島、民航局學科刷題、民航局術科場地、田區施藥計算與紀錄四個入口，點小卡在本頁內開啟、按「返回教學」回工具箱，再關閉返回封面；相關章節最後的延伸練習卡同樣可點開。看完就按「完成這一階段」打勾。考照之後先選一條路，該路線的後續節點會接在主線後面；看過的頁面與完成打勾保存在這台裝置。<br>
     <b>內容依據：</b>學科四章與術科 A–G 分開呈現，術科科目依 AC 107-005D；法規數字為民航局查證版（學習操作證 14 歲、操作證效期 3 年、註冊 250g／2 年）。13 個動畫已逐項檢視確認，依階段對應排列。<br>
     <button type="button" class="reset" id="reset">清除學習紀錄</button>
   </div>
@@ -4330,7 +4330,7 @@ ol.chapter-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin
       <h2>整合工具箱</h2>
       <button type="button" class="tool-close" id="toolClose">✕ 返回封面</button>
     </div>
-    <p class="tool-lede">三個練習入口：點小卡<b>直接在本頁內開啟</b>，看完按「← 返回教學」回工具箱，再關閉返回封面。</p>
+    <p class="tool-lede">四個入口：點小卡<b>直接在本頁內開啟</b>，看完按「← 返回教學」回工具箱，再關閉返回封面。</p>
     <div class="tool-grid" id="toolGrid"></div>
   </div>
 </div>
@@ -4354,7 +4354,7 @@ ol.chapter-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin
   </div>
   <div class="embed-frame-wrap">
     <iframe class="embed-frame" id="embedFrame" title="整合頁面內容" loading="lazy"
-      allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>
+      allow="fullscreen; accelerometer; gyroscope; geolocation" allowfullscreen></iframe>
     <div class="embed-loading" id="embedLoading"><span class="spin" aria-hidden="true"></span>
       <span>正在開啟整合頁…<br>若畫面一直空白，用下方按鈕開啟這一頁。</span></div>
   </div>
@@ -20199,7 +20199,7 @@ document.addEventListener('afterprint', function(){
 });
 
 /* ---------- 整合工具箱：其他對話網頁在本頁內開啟 ----------
-   三個工具頁已打包在本頁 assets/tools/ 底下（islands／exam／venue.html，
+   四個工具頁已打包在本頁 assets/tools/ 底下（islands／exam／venue／field.html，field 共用 assets/hatch-maps.* 與 map_helpers.js，
    共用 assets/three.min.js；封面中央植保機模型為 assets/plant-protection-drone.glb），
    入口卡點開後以全螢幕覆蓋層 iframe 嵌入。
    不可用 ../slug/ 連其他頁：本頁單獨放到 GitHub Pages 時那三頁不存在,
@@ -20215,7 +20215,10 @@ var INTEGRATED = [
   chips:['學科四章','一次一題','80 分及格']},
  {slug:'min-hang-ju-shu-ke-chang-di-ji-ben-ji-yu-gao-ji-g1-g3', file:'venue.html', name:'民航局術科場地 A–G／G1–G3', ch:'階段 3・考照', color:'#059669', art:'venue',
   desc:'基本級七科與高級 G1 夜間視距外、G2 噴灑、G3，8 字水平圓練飛',
-   chips:['基本級 A–G','G1／G2／G3','8 字水平圓']}
+   chips:['基本級 A–G','G1／G2／G3','8 字水平圓']},
+ {slug:'tian-qu-shi-yao-ji-suan-yu-ji-lu', file:'field.html', name:'田區施藥計算與紀錄', ch:'階段 5・田區作業', color:'#4d7c0f', art:'field',
+  desc:'衛星混合地圖 GPS 點邊界／走一圈量面積，空域半自動查詢與地段圖層、定位氣象、2–3 種藥劑與代噴費用、施藥紀錄',
+  chips:['量面積','空域查詢','氣象','藥劑計算','施藥紀錄']}
 ];
 var INTEGRATED_BY_SLUG = {};
 INTEGRATED.forEach(function(t){ INTEGRATED_BY_SLUG[t.slug] = t; });
@@ -20303,6 +20306,23 @@ function toolArt(kind){
     + '<g class="tc-tick"><path d="M296 52 L296 34" stroke="#b25e09" stroke-width="4" stroke-linecap="round"/></g>'
     + '<path d="M296 52 L308 58" stroke="#2e353e" stroke-width="4" stroke-linecap="round"/><circle cx="296" cy="52" r="3.5" fill="#2e353e"/>'
     + '<rect x="284" y="16" width="24" height="8" rx="4" fill="#b25e09"/></g>'
+    + '</svg>';
+  }
+  if(kind === 'field'){
+    return '<svg viewBox="0 0 360 200" role="img" aria-label="封面圖：植保機在田區上空噴灑，虛線邊界與定位點圍出田區">'
+    + '<rect width="360" height="200" fill="#e8f4dc"/><circle cx="322" cy="32" r="18" fill="#ffd66e"/><circle cx="322" cy="32" r="28" fill="#ffd66e" opacity=".25"/>'
+    + '<g fill="#ffffff" opacity=".95"><ellipse cx="62" cy="34" rx="36" ry="12"/><ellipse cx="88" cy="27" rx="24" ry="10"/></g>'
+    + '<path d="M0 200 L0 118 L360 96 L360 200Z" fill="#8fbf74"/>'
+    + '<g stroke="#6fa356" stroke-width="5" opacity=".8"><path d="M60 200 L96 112"/><path d="M140 200 L164 106"/><path d="M224 200 L232 102"/><path d="M306 200 L300 98"/></g>'
+    + '<path d="M0 152 L360 132" stroke="#6fa356" stroke-width="5" opacity=".8"/>'
+    + '<path class="tc-dash" d="M64 176 L96 122 L268 108 L302 162 L196 186Z" fill="rgba(255,214,110,.28)" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>'
+    + '<g fill="#b45309" stroke="#ffffff" stroke-width="2.5"><circle cx="64" cy="176" r="7"/><circle cx="96" cy="122" r="7"/><circle cx="268" cy="108" r="7"/><circle cx="302" cy="162" r="7"/><circle cx="196" cy="186" r="7"/></g>'
+    + '<g class="tc-bob"><g stroke="#2e353e" stroke-width="5" stroke-linecap="round"><path d="M158 58 L130 42M202 58 L230 42"/></g>'
+    + '<ellipse cx="124" cy="39" rx="21" ry="4.5" fill="#33524a"/><ellipse cx="236" cy="39" rx="21" ry="4.5" fill="#33524a"/>'
+    + '<rect x="160" y="50" width="40" height="22" rx="10" fill="#2e353e"/><rect x="168" y="72" width="24" height="16" rx="6" fill="#4d7c0f"/>'
+    + '<path d="M150 92 l-8 20M168 94 l-3 20M192 94 l3 20M210 92 l8 20" stroke="#7ec8e3" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 7"/></g>'
+    + '<g><rect x="18" y="150" width="86" height="34" rx="9" fill="#ffffff" stroke="#c9dcb8" stroke-width="2"/>'
+    + '<text x="61" y="172" text-anchor="middle" font-size="15" font-weight="900" fill="#4d7c0f">面積・費用</text></g>'
     + '</svg>';
   }
   return '<svg viewBox="0 0 360 200" role="img" aria-label="封面圖：術科考場俯視圖，H 起降點、角錐與 8 字水平圓航線">'
