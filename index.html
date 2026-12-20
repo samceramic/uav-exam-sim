@@ -2797,6 +2797,26 @@ button.lic-card[aria-pressed="true"]{border-color:var(--blue);background:var(--b
 .s5-dose-vs>div.bad .fx{color:#8f2a20}
 @media (max-width:640px){.s5-dose-eq,.s5-dose-vs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.s5-dose-eq .eq{animation:none}}
+
+/* 階段 5-29 稀釋倍數及用藥量對照表：容量×倍數互動查表 */
+.s5-dil-lab{font-weight:900;margin:12px 0 6px}
+.s5-dil-chips{display:flex;flex-wrap:wrap;gap:6px}
+.s5-dil-chips button{min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-weight:900;cursor:pointer;font-variant-numeric:tabular-nums}
+.s5-dil-chips button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.s5-dil-custom{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.s5-dil-custom label{font-weight:800;display:flex;align-items:center;gap:6px}
+.s5-dil-custom input{width:96px;min-height:44px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.s5-dil-result{margin-top:14px;border:2px solid var(--amber);background:var(--amber-soft);border-radius:14px;padding:14px;text-align:center;line-height:1.6}
+.s5-dil-result .big{display:block;font-size:30px;font-weight:900;color:var(--amber);font-variant-numeric:tabular-nums}
+.s5-dil-result .fx{display:block;font-weight:800;font-variant-numeric:tabular-nums}
+.s5-dil-table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+.s5-dil-table th,.s5-dil-table td{border:1px solid var(--line);padding:5px 2px;text-align:center;font-size:12.5px}
+.s5-dil-table thead th{background:var(--amber-soft);font-weight:900}
+.s5-dil-table tbody th{background:var(--surface2);font-weight:900;white-space:nowrap}
+.s5-dil-table td{cursor:pointer}
+.s5-dil-table td.hl-row,.s5-dil-table td.hl-col{background:var(--amber-soft)}
+.s5-dil-table td.hl{background:var(--amber);color:#fff;font-weight:900}
+@media (max-width:480px){.s5-dil-table th,.s5-dil-table td{font-size:11px;padding:4px 1px}}
 /* 階段 5-26 桶混試算／5-27 桶混順序考題／5-28 100 mL 相容性試驗 */
 .s5-calc-row{display:grid;grid-template-columns:124px 1fr 142px;gap:10px;align-items:center;margin-top:11px}
 .s5-calc-row[hidden]{display:none}
@@ -4469,7 +4489,7 @@ var DUAL = [
   one:'專業科目與術科：安全又精準地完成施藥。',
   anims:[[11,'精準施藥參數滑桿','高度噴幅速度'],[16,'病蟲草為害（獨立分頁）','發生・直接間接・作物害蟲・病害雜草・門檻 IPM'],[12,'噴幅間距 3D 動畫','重噴缺噴均勻'],[13,'飛行要領動畫','等高勻速、轉彎停噴、返航'],[14,'桶混順序互動','先固後液、先水後油'],[15,'航線規劃動畫','可任意變更風向']],
   nums:[['4m','植冠上方高度上限'],['<3 m/s','風速上限'],['35°C','超過禁飛（雨霧雷亦禁）'],['20m','距人車距離'],['150m','操作距離上限']],
-  checks:['動力劃分與各結構優缺點、飛行性能怎麼比，電動與油動各適合什麼田','機種安全距離、紅旗橘旗與警示各代表什麼','施藥三部曲三階段各做什麼（必考：準備→作業→完成）','起降場地、逆風、20 公尺距離、停槳與緊急降落','轉場搬運斷電拆槳、人員上風站位、移動不背對不入航線','申請提前幾日、施藥後幾日內上傳、紀錄保存幾年','施藥系統與飛行模式，飛與噴兩套系統怎麼分工','依風向排下風往上風航線，轉彎停噴、距田界幾公尺','勘查邊界障礙坡度水源鄰作蜂箱、緩衝禁噴區、仿地高度、紅旗與橘旗區別','平地與坡地噴灑方向、航線與高度速度怎麼不同，梯田為什麼分區','高度、噴幅、速度怎麼互相影響，用完整公式算作業面積、作業效率、流量、總用水量與配藥量（無稀釋倍數版）','病害蟲害草害發生條件與症狀怎麼判讀，防治門檻與 IPM 四層是什麼','航線間距小於／大於／等於有效噴幅各發生什麼，重噴與缺噴怎麼防','飛行要領六件事：等高勻速直線、轉彎停噴、高度速度穩定、航線對齊、風向修正、返航','風速幾 m/s 停飛、蒲福幾級開始注意、溫度範圍與禁飛天氣是什麼','說出固液氣劑型代號（DP SP WP WG SG、SL EC EW ME SC CS）與無人機適用性，增效劑抑制解毒酵素的機制與使用注意事項','桶混六步順序與 100 mL 相容性試驗怎麼做','用標示每公頃用藥量×施藥面積算配藥量、每公頃用水量×施藥面積算總用水量，分配每桶藥量與架次，說出與稀釋倍數法的區別','依藥桶與土地面積算總水量、總藥量、每桶藥量與趟數'],
+  checks:['動力劃分與各結構優缺點、飛行性能怎麼比，電動與油動各適合什麼田','機種安全距離、紅旗橘旗與警示各代表什麼','施藥三部曲三階段各做什麼（必考：準備→作業→完成）','起降場地、逆風、20 公尺距離、停槳與緊急降落','轉場搬運斷電拆槳、人員上風站位、移動不背對不入航線','申請提前幾日、施藥後幾日內上傳、紀錄保存幾年','施藥系統與飛行模式，飛與噴兩套系統怎麼分工','依風向排下風往上風航線，轉彎停噴、距田界幾公尺','勘查邊界障礙坡度水源鄰作蜂箱、緩衝禁噴區、仿地高度、紅旗與橘旗區別','平地與坡地噴灑方向、航線與高度速度怎麼不同，梯田為什麼分區','高度、噴幅、速度怎麼互相影響，用完整公式算作業面積、作業效率、流量、總用水量與配藥量（無稀釋倍數版）','病害蟲害草害發生條件與症狀怎麼判讀，防治門檻與 IPM 四層是什麼','航線間距小於／大於／等於有效噴幅各發生什麼，重噴與缺噴怎麼防','飛行要領六件事：等高勻速直線、轉彎停噴、高度速度穩定、航線對齊、風向修正、返航','風速幾 m/s 停飛、蒲福幾級開始注意、溫度範圍與禁飛天氣是什麼','說出固液氣劑型代號（DP SP WP WG SG、SL EC EW ME SC CS）與無人機適用性，增效劑抑制解毒酵素的機制與使用注意事項','桶混六步順序與 100 mL 相容性試驗怎麼做','用標示每公頃用藥量×施藥面積算配藥量、每公頃用水量×施藥面積算總用水量，分配每桶藥量與架次，說出與稀釋倍數法的區別','依藥桶與土地面積算總水量、總藥量、每桶藥量與趟數','用稀釋倍數對照表查任意容量×倍數的原藥用量，說出公式與無人機不可直接套倍數的原因'],
   src:'資料：15 精準施藥原則、16 製劑調配、17 操作示範、18 機種及安全操作（專業科目，與共同科目分開）'},
  {id:'s6', num:'6', group:'pro', icon:'list', tag:'階段 6 · 整合任務', title:'從報到到報離',
   one:'雙證＋法人＋申請＋保險，把全部串成一次真實任務。',
@@ -4540,7 +4560,7 @@ var DECK_TITLES = {
   rB:['適合誰','接案資格','任務類型','適合的無人機種類','接案流程','活動申請：紅黃綠區','G1／G3 需求','交付成果','延伸練習'],
   rC:['適合誰','雙證地圖','防檢署上課資訊','接續階段 4→5→6','田間一日流程','適合的植保機種類','延伸練習'],
   s4:['共同科目地圖','農藥概論：分類與登記','標示判讀與 PHI','登記藥標示與辨識','好的農藥特性與持久性','理化性、毒理準則與 Koc','除草劑使用原則','危害防範圖式背景帶（圖四）','危害防範圖示與毒性色帶','急性毒性分類表 LD50／LC50','LD50／LC50 劑量反應曲線','風險公式與 LD50','暴露途徑與誰會暴露','藥物動力學與代謝','各毒性影響：急毒與慢毒','PPE 防護著裝與噴向穿戴','PPE 使用與維護','個人防護具哪裡買','施藥時限制及預防措施','環境途徑','空氣、水體、土地的影響','降解半衰期與生物累積','農藥在環境中的影響：降解途徑','礦化作用','斯德哥爾摩公約與 POPs','水生毒性、蜂毒與生態安全','管理法：合法與非法','非法農藥罰則與檢舉','農藥業者管理注意事項','代噴業者、訓練與紀錄','中毒症狀辨識','中毒急救：除汙送醫'],
-  s5:['專業科目地圖','農噴機動力與結構','各結構優缺點','飛行性能比較','電動 vs 油動','植保機種與安全操作','施藥三部曲（必考）','起降注意事項','人員與無人機移動','申請與紀錄','施藥系統與飛行模式','航線規劃與風向','地形與噴灑區域確認','平地與坡地噴灑','精準施藥參數與公式','病蟲草為害（獨立分頁）','噴幅與航線間距','飛行要領','噴嘴與霧滴','天氣與風速','地面 vs 無人機施藥','劑型分類與調配','農藥特性與作用機制','桶混順序','藥劑配製公式','桶混試算','桶混順序考題','100 mL 相容性試驗','延伸練習'],
+  s5:['專業科目地圖','農噴機動力與結構','各結構優缺點','飛行性能比較','電動 vs 油動','植保機種與安全操作','施藥三部曲（必考）','起降注意事項','人員與無人機移動','申請與紀錄','施藥系統與飛行模式','航線規劃與風向','地形與噴灑區域確認','平地與坡地噴灑','精準施藥參數與公式','病蟲草為害（獨立分頁）','噴幅與航線間距','飛行要領','噴嘴與霧滴','天氣與風速','地面 vs 無人機施藥','劑型分類與調配','農藥特性與作用機制','桶混順序','藥劑配製公式','桶混試算','桶混順序考題','100 mL 相容性試驗','稀釋倍數對照表','延伸練習'],
   s6:['任務全貌地圖','接案與田區評估','申請文件與保險','行前準備檢查表','代噴作業車設備','現場作業日流程','異常處置','紀錄上傳與保存','結案與客戶溝通','延伸練習']
 };
 
@@ -4565,8 +4585,8 @@ var S5_GROUPS = [
   {from:2,  to:10, name:'第一科・施藥機種及安全操作'},
   {from:11, to:14, name:'第二科・施藥操作技術示範'},
   {from:15, to:21, name:'第三科・精準施藥原則'},
-  {from:22, to:28, name:'第四科・安全施藥製劑調配'},
-  {from:29, to:29, name:'延伸練習・整合驗收'}
+  {from:22, to:29, name:'第四科・安全施藥製劑調配'},
+  {from:30, to:30, name:'延伸練習・整合驗收'}
 ];
 function s5GroupOf(page){
   for(var i = 0; i < S5_GROUPS.length; i++){
@@ -4671,7 +4691,7 @@ var PAGE_ICONS = {
   rB:['user','id','layers','multi','workflow','zones','star','package','target'],
   rC:['user','cert','school','arrow','sun','sprayer','target'],
   s4:['zones','flask','label','labelCheck','target','beaker','weed','band','hazard','ld50','ld50','alert','body','adme','tox','ppe','wash','shop','restrict','env','wind','hourglass','degrade','leaf','treaty','wash','scale','gavel','store','clipboard','thermo','firstaid'],
-  s5:['zones','power','shapes','chart','battery','sprayer','steps','arrow','workflow','doc','multi','route','field','compass','crosshair','leaf','band','route','nozzle','wind','compass','flask','target','bucket','flask','calc','quiz','beaker','target'],
+  s5:['zones','power','shapes','chart','battery','sprayer','steps','arrow','workflow','doc','multi','route','field','compass','crosshair','leaf','band','route','nozzle','wind','compass','flask','target','bucket','flask','calc','quiz','beaker','calc','target'],
   s6:['zones','field','doc','checklist','truck','clock','alert','upload','chat','target']
 };
 function pageIconSVG(id, i){
@@ -5120,6 +5140,17 @@ function deckState(id){
     d5v.seen = seen5v;
     if((d5v.last || 0) >= 21) d5v.last += 1;
     d5v.vsV = 1;
+    save();
+  }
+  /* 階段 5 新增 5-29 稀釋倍數對照表頁：舊紀錄第 29 頁（延伸練習）起位移 +1 */
+  if(id === 's5' && !state.deck[id].dilV){
+    var d5x = state.deck[id], seen5x = {};
+    Object.keys(d5x.seen).forEach(function(k){
+      if(d5x.seen[k]) seen5x[+k >= 29 ? +k + 1 : +k] = true;
+    });
+    d5x.seen = seen5x;
+    if((d5x.last || 0) >= 29) d5x.last += 1;
+    d5x.dilV = 1;
     save();
   }
   return state.deck[id];
@@ -10233,7 +10264,7 @@ DETAIL.s5 = function(){ return `
 
 <section class="subsec rt rt-c">
   <h4><span class="no">1</span>專業科目地圖：空中施作四科</h4>
-  <p class="intro">階段 5 是農藥代噴證的<b>專業科目（空中施作）</b>，和階段 4 共同科目<b>分開學、分開測驗</b>。共同科目先建立「不傷人、不傷環境」的觀念；這一階段學的是<b>技術</b>，照<b>空中施作四科</b>順序連續學：<b>第一科機種及安全操作</b>（5-2～5-10），<b>第二科操作技術示範</b>（5-11～5-14），<b>第三科精準施藥原則</b>（5-15～5-21），<b>第四科安全施藥製劑調配</b>（5-22～5-28）。</p>
+  <p class="intro">階段 5 是農藥代噴證的<b>專業科目（空中施作）</b>，和階段 4 共同科目<b>分開學、分開測驗</b>。共同科目先建立「不傷人、不傷環境」的觀念；這一階段學的是<b>技術</b>，照<b>空中施作四科</b>順序連續學：<b>第一科機種及安全操作</b>（5-2～5-10），<b>第二科操作技術示範</b>（5-11～5-14），<b>第三科精準施藥原則</b>（5-15～5-21），<b>第四科安全施藥製劑調配</b>（5-22～5-29）。</p>
   <div class="rt-scene"><svg viewBox="0 0 640 216" role="img" aria-label="動畫：專業科目空中施作四科依序亮起，第一機種及安全操作、第二操作技術示範、第三精準施藥原則、第四安全施藥製劑調配">
     <rect width="640" height="216" fill="#fdf3e2"/>
     <path class="rb-dash" d="M84 86 H556" fill="none" stroke="#b25e09" stroke-width="4" stroke-dasharray="9 8" stroke-linecap="round"/>
@@ -10247,7 +10278,7 @@ DETAIL.s5 = function(){ return `
       <text x="398" y="148">參數・噴嘴・天氣</text><text x="556" y="148">劑型・桶混・試算</text></g>
     <g font-size="14" font-weight="800" fill="#96702e" text-anchor="middle">
       <text x="84" y="172">5-2～5-10</text><text x="241" y="172">5-11～5-14</text>
-      <text x="398" y="172">5-15～5-21</text><text x="556" y="172">5-22～5-28</text></g>
+      <text x="398" y="172">5-15～5-21</text><text x="556" y="172">5-22～5-29</text></g>
     <text x="320" y="204" font-size="15" font-weight="900" fill="#8a4d06" text-anchor="middle">專業科目學技術，共同科目守安全，兩套課程不合併</text>
   </svg></div>
   <p class="rb-cap">四科依序亮起：第一機種及安全操作、第二操作技術示範、第三精準施藥原則、第四安全施藥製劑調配，延伸練習整合驗收。</p>
@@ -10255,7 +10286,7 @@ DETAIL.s5 = function(){ return `
     <div class="rt-card"><b>第一科・機種及安全操作（5-2～5-10）</b><span>動力劃分與結構、各結構優缺點、飛行性能、電動 vs 油動、機種與安全操作、施藥三部曲、起降、移動、申請紀錄。先回答：<b>這台機器怎麼飛、怎麼安全合法完成任務？</b></span></div>
     <div class="rt-card"><b>第二科・操作技術示範（5-11～5-14）</b><span>施藥系統與飛行模式、航線規劃與風向、地形與噴灑區域確認（3D 田區）、平地與坡地噴灑。先回答：<b>機器怎麼幫你飛穩、航線怎麼排？</b></span></div>
     <div class="rt-card"><b>第三科・精準施藥原則（5-15～5-21）</b><span>精準參數、病蟲草為害（5-16 獨立分頁，全部集中該頁：發生、直接／間接、水稻蔬菜果樹、病害、雜草、防治門檻、IPM）、噴幅與航線間距（重噴／缺噴）、飛行要領、噴嘴與霧滴及覆蓋粒數、天氣季節溫度、地面與無人機施藥對照、降低飄散。先回答：<b>參數怎麼定才噴得準又不飄散？</b></span></div>
-    <div class="rt-card"><b>第四科・安全施藥製劑調配（5-22～5-28）</b><span>劑型分類與調配、農藥特性與作用機制、桶混順序、藥劑配製公式、桶混試算、順序考題、100 mL 相容性試驗。先回答：<b>藥怎麼配才不沉澱失效？</b></span></div>
+    <div class="rt-card"><b>第四科・安全施藥製劑調配（5-22～5-29）</b><span>劑型分類與調配、農藥特性與作用機制、桶混順序、藥劑配製公式、桶混試算、順序考題、100 mL 相容性試驗、稀釋倍數對照表。先回答：<b>藥怎麼配才不沉澱失效？</b></span></div>
   </div>
   <h5 style="margin:16px 0 9px;font-size:17px;color:var(--amber)">施藥三部曲：每一趟任務都照這個節奏</h5>
   <div class="flow-steps rb-flow">
@@ -12934,6 +12965,52 @@ DETAIL.s5 = function(){ return `
   <div class="s5-panel" id="s5JarQuiz"></div>
   <p class="sub-check"><b>檢核</b>整桶配方縮小到 100 mL 時，每種藥各除以幾倍？靜置後看到什麼，就絕對不能整桶混？</p>
 </section>
+
+<section class="subsec rt rt-c">
+  <h4><span class="no">29</span>稀釋倍數及用藥量對照表：容量 × 倍數查原藥量</h4>
+  <p class="intro">標示寫<b>稀釋倍數</b>時，用這張表查：先選<b>噴霧器／藥桶容量</b>（8～200 公升），再選<b>稀釋倍數</b>（100～20,000 倍），交叉格就是要加的<b>原藥用量</b>——乳劑看<b>公撮（mL）</b>、可濕性粉劑看<b>公克（g）</b>，數字相同、單位不同。也可以直接點表格任一格，或輸入表外容量與倍數用公式算。</p>
+  <div class="s5-panel" id="s5Dilution">
+    <h5>互動查表：點容量、點倍數，答案立刻出來</h5>
+    <p class="s5-dil-lab">① 劑型（決定單位）</p>
+    <div class="s5-dil-chips" id="s5DilForm" role="group" aria-label="劑型"></div>
+    <p class="s5-dil-lab">② 噴霧器容量（公升）</p>
+    <div class="s5-dil-chips" id="s5DilCap" role="group" aria-label="噴霧器容量"></div>
+    <p class="s5-dil-lab">③ 稀釋倍數</p>
+    <div class="s5-dil-chips" id="s5DilMul" role="group" aria-label="稀釋倍數"></div>
+    <div class="s5-dil-custom">
+      <label>自訂容量 <input type="number" id="s5DilCapNum" min="0.1" step="any" inputmode="decimal" aria-label="自訂容量，公升"> 公升</label>
+      <label>自訂倍數 <input type="number" id="s5DilMulNum" min="1" step="any" inputmode="decimal" aria-label="自訂稀釋倍數"> 倍</label>
+    </div>
+    <div class="s5-dil-result" aria-live="polite">
+      <span id="s5DilResultLab">原藥用量</span>
+      <span class="big" id="s5DilResult">—</span>
+      <span class="fx" id="s5DilFormula"></span>
+    </div>
+    <div id="s5DilTableWrap"></div>
+    <p class="lead" style="margin-top:10px">表格數字為公式計算的約略值（原表四捨五入方式略有出入），<b>以公式為準</b>：原藥用量 ＝ 噴霧器容量（mL）÷ 稀釋倍數。例：20 公升、1,000 倍 → 20,000 ÷ 1,000 ＝ <b>20 mL（或 20 g）</b>。</p>
+  </div>
+  <div class="s5-panel">
+    <h5>公式與單位換算（原表附錄）</h5>
+    <div class="rt-cards s5-glow">
+      <div class="rt-card"><b>原藥用量</b><span>原藥用量（mL 或 g）＝ 噴霧器容量（mL）÷ 稀釋倍數。容量先換 mL：公升 × 1,000。</span></div>
+      <div class="rt-card"><b>反推稀釋倍數</b><span>稀釋倍數 ＝ 噴霧器容量（mL）÷ 原藥用量（mL 或 g）。已知加多少藥，可反查實際倍數。</span></div>
+      <div class="rt-card"><b>常用換算</b><span>1 公升（L）＝ 1,000 公撮（mL）；1 公斤（kg）＝ 1,000 公克（g）＝ 2.2 磅（lb）；1 磅 ＝ 453.6 公克。</span></div>
+      <div class="rt-card"><b>微量單位</b><span>ppm ＝ 百萬分率 ＝ 1 毫克／公斤（mg/kg）；ppb ＝ 十億分之一；ppt ＝ 一兆分之一。</span></div>
+    </div>
+  </div>
+  <div class="s5-panel">
+    <h5>調配安全重點</h5>
+    <div class="rt-cards s5-glow">
+      <div class="rt-card"><b>先看標示</b><span>稀釋倍數、適用作物與安全採收期照標示，不自行加倍或減半；量藥用專用量杯／秤，不憑感覺倒。</span></div>
+      <div class="rt-card"><b>穿好防護</b><span>調配是暴露最高的步驟：手套、口罩、護目鏡、長袖長褲先穿好，站在上風處，遠離食物與水源。</span></div>
+      <div class="rt-card"><b>照桶混順序</b><span>先加 1/3–1/2 水，固體預混過篩，先固後液、先水後油，補足水量攪拌均勻（5-24）；新組合先做 100 mL 相容性試驗（5-28）。</span></div>
+      <div class="rt-card"><b>現配現用</b><span>配多少噴多少，混好盡快施用、不隔夜；剩藥液與空容器依規定處理，不倒進水溝河川，器具三沖三洗。</span></div>
+    </div>
+    <p class="s5-warn"><b>無人機特別注意：</b>稀釋倍數是「藥跟水走」，無人機低水量作業要先用<b>每公頃用藥量 × 面積</b>算總藥量（5-25），不能把地面高水量的倍數直接套上來，否則藥量嚴重不足。這張表適合查地面噴霧與核對濃度。</p>
+    <p class="lead">資料來源：農業部農業知識入口網「農藥稀釋倍數及用藥量對照表」<a href="https://kmweb.moa.gov.tw/redirect_files.php?theme=knowledgebase&amp;id=226046" target="_blank" rel="noopener">開啟原文 ↗</a>，實際用量以藥劑標示為準。</p>
+  </div>
+  <p class="sub-check"><b>檢核</b>16 公升藥桶、標示稀釋 800 倍，乳劑要加多少 mL？可濕性粉劑呢？為什麼無人機不能直接照地面倍數配藥？</p>
+</section>
 `; };
 
 DETAIL.s6 = function(){ return `
@@ -15206,6 +15283,51 @@ function initDetail(){
       });
     });
     s5DoseUpd();
+  }
+
+
+  /* 階段 5-29 稀釋倍數對照表：容量 8-200 公升 × 100-20000 倍互動查表 */
+  if($('#s5Dilution')){
+    var dilCaps=[8,10,14,16,20,50,100,200];
+    var dilMuls=[100,200,300,400,500,600,700,800,900,1000,1200,1500,1800,2000,2500,3000,4000,5000,10000,20000];
+    var dilCap=20, dilMul=1000, dilUnit='mL', dilFormName='乳劑';
+    var dilFmt=function(v){var x=v>=100?Math.round(v):Math.round(v*10)/10;return x.toLocaleString('zh-TW');};
+    var dilChips=function(id,vals,cur,lab){
+      $(id).innerHTML=vals.map(function(v){return '<button type="button" data-v="'+v+'" aria-pressed="'+(v===cur)+'">'+lab(v)+'</button>';}).join('');
+    };
+    var dilTable=function(){
+      var h='<table class="s5-dil-table" aria-label="農藥稀釋倍數及用藥量對照表，單位乳劑公撮、可濕性粉劑公克"><thead><tr><th>倍數＼容量</th>'
+        +dilCaps.map(function(c){return '<th>'+c+' L</th>';}).join('')+'</tr></thead><tbody>';
+      dilMuls.forEach(function(m){
+        h+='<tr><th>'+m.toLocaleString()+' 倍</th>'+dilCaps.map(function(c){
+          var cls=(c===dilCap&&m===dilMul)?'hl':(m===dilMul?'hl-row':(c===dilCap?'hl-col':''));
+          return '<td class="'+cls+'" data-cap="'+c+'" data-mul="'+m+'" title="'+c+' 公升、'+m.toLocaleString()+' 倍">'+dilFmt(c*1000/m)+'</td>';
+        }).join('')+'</tr>';
+      });
+      $('#s5DilTableWrap').innerHTML=h+'</tbody></table>';
+      $$('#s5DilTableWrap td').forEach(function(td){
+        td.addEventListener('click',function(){dilCap=+td.getAttribute('data-cap');dilMul=+td.getAttribute('data-mul');dilUpd();});
+      });
+    };
+    var dilUpd=function(){
+      $('#s5DilForm').innerHTML=[['mL','乳劑（公撮 mL）'],['g','可濕性粉劑（公克 g）']].map(function(o){
+        return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(o[0]===dilUnit)+'">'+o[1]+'</button>';}).join('');
+      $$('#s5DilForm button').forEach(function(b){b.addEventListener('click',function(){
+        dilUnit=b.getAttribute('data-v');dilFormName=dilUnit==='mL'?'乳劑':'可濕性粉劑';dilUpd();});});
+      dilChips('#s5DilCap',dilCaps,dilCap,function(v){return v+' 公升';});
+      dilChips('#s5DilMul',dilMuls,dilMul,function(v){return v.toLocaleString()+' 倍';});
+      $$('#s5DilCap button').forEach(function(b){b.addEventListener('click',function(){dilCap=+b.getAttribute('data-v');dilUpd();});});
+      $$('#s5DilMul button').forEach(function(b){b.addEventListener('click',function(){dilMul=+b.getAttribute('data-v');dilUpd();});});
+      if(document.activeElement!==$('#s5DilCapNum'))$('#s5DilCapNum').value=dilCap; if(document.activeElement!==$('#s5DilMulNum'))$('#s5DilMulNum').value=dilMul;
+      var amt=dilCap*1000/dilMul;
+      $('#s5DilResultLab').textContent=dilCap+' 公升、稀釋 '+dilMul.toLocaleString()+' 倍，'+dilFormName+'原藥用量';
+      $('#s5DilResult').textContent=dilFmt(amt)+' '+dilUnit;
+      $('#s5DilFormula').textContent='公式：'+dilCap+' 公升 ＝ '+(dilCap*1000).toLocaleString()+' mL，'+(dilCap*1000).toLocaleString()+' ÷ '+dilMul.toLocaleString()+' ＝ '+dilFmt(amt)+' '+dilUnit;
+      dilTable();
+    };
+    $('#s5DilCapNum').addEventListener('input',function(){var v=parseFloat(this.value);if(v>0){dilCap=v;dilUpd();this.focus();}});
+    $('#s5DilMulNum').addEventListener('input',function(){var v=parseFloat(this.value);if(v>0){dilMul=v;dilUpd();this.focus();}});
+    dilUpd();
   }
 
   /* 階段 5-26 桶混試算：藥桶容量 × 土地面積（分地／甲／公頃）× 用水量，
