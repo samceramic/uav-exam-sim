@@ -557,6 +557,67 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     border:0;box-shadow:none;border-radius:0;padding:8mm 6mm;page-break-after:always;margin:0}
   .prac-card.a4-sheet .opt,.prac-card.a4-sheet .chip-btn,.prac-card.a4-sheet .slot{break-inside:avoid}
 }
+
+/* ===== 主題加強（與無人機新手教學同一白色系科技主題，一眼可辨） ===== */
+body{background:
+  radial-gradient(circle at 12% 70px,rgba(13,148,136,.18),transparent 300px),
+  radial-gradient(circle at 90% 30px,rgba(2,132,199,.18),transparent 340px),
+  linear-gradient(180deg,#ffffff 0,#e9f3f7 420px,#f4f9fa 100%)}
+body::before{opacity:1;
+  background-image:
+    radial-gradient(circle,rgba(13,148,136,.55) 1.8px,transparent 2px),
+    radial-gradient(circle,rgba(2,132,199,.45) 1.5px,transparent 1.8px),
+    linear-gradient(rgba(2,132,199,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.13) 1px,transparent 1px);
+  background-size:170px 170px,250px 250px,34px 34px,34px 34px}
+/* 七入口：圓環節點編號（同教學頁 orbit node-ring） */
+.topbar .seg{padding-top:12px}
+.topbar .seg button{border-radius:18px;padding-top:14px;
+  background:radial-gradient(ellipse 95% 80% at 50% 0%,#ffffff,#eef7fa 85%)}
+.topbar .seg button::before{top:-11px;right:8px;min-width:26px;height:26px;padding:0;
+  border-radius:50%;color:var(--blue);border:1.5px solid var(--blue);
+  background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.95) 72%);
+  box-shadow:0 4px 14px rgba(2,132,199,.30),0 0 0 4px rgba(2,132,199,.10),inset 0 0 10px rgba(56,189,248,.20)}
+.topbar .seg button.sel{background:linear-gradient(135deg,#0284c7,#059669);
+  box-shadow:0 10px 26px rgba(2,132,199,.38)}
+.topbar .seg button.sel::before{color:#fff;border-color:transparent;
+  background:linear-gradient(135deg,#059669,#16a34a);
+  box-shadow:0 4px 14px rgba(5,150,105,.45),0 0 0 4px rgba(5,150,105,.14)}
+/* 標題區：全息圓環面板 */
+.intro{position:relative;overflow:hidden;margin:22px 0 6px;padding:24px 24px 22px;
+  border:1.5px solid #c4dbe6;border-radius:22px;box-shadow:0 14px 40px rgba(15,45,65,.12);
+  background:
+    radial-gradient(circle at 88% 18%,rgba(13,148,136,.20),transparent 180px),
+    radial-gradient(circle at 6% 110%,rgba(2,132,199,.16),transparent 220px),
+    linear-gradient(rgba(2,132,199,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.07) 1px,transparent 1px),
+    radial-gradient(ellipse 95% 90% at 50% 0%,#ffffff,#eef7fa 88%);
+  background-size:auto,auto,34px 34px,34px 34px,auto}
+.intro::before{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;
+  border-radius:50%;border:1.5px dashed rgba(2,132,199,.50);pointer-events:none}
+.intro::after{content:"";position:absolute;right:-8px;top:-8px;width:94px;height:94px;
+  border-radius:50%;border:2px solid rgba(13,148,136,.45);
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.9),rgba(224,242,248,.55) 72%);
+  box-shadow:inset 0 0 22px rgba(56,189,248,.25);pointer-events:none}
+.intro h1{position:relative;z-index:1;display:inline-block;
+  background:linear-gradient(92deg,#0b6e99,#0284c7 45%,#059669);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{position:relative;z-index:1;max-width:34em}
+/* 分數與卡片：藍綠強調更明顯 */
+.score{border-color:#c4dbe6;box-shadow:0 10px 30px rgba(31,84,110,.10)}
+.score b{background:linear-gradient(92deg,#0284c7,#059669);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.card{border-color:#c4dbe6;box-shadow:0 10px 30px rgba(31,84,110,.10)}
+.btn{background:linear-gradient(135deg,#0284c7,#059669);
+  box-shadow:0 8px 22px rgba(2,132,199,.34)}
+.cat-tag.pro{background:linear-gradient(135deg,#059669,#16a34a)}
+.cat-tag.com{background:linear-gradient(135deg,#0284c7,#0b6e99)}
+.bar i{background:linear-gradient(90deg,#0284c7,#059669)}
+@media(max-width:640px){
+  .intro{padding:20px 18px 18px;border-radius:20px}
+  .topbar .seg button{padding-top:12px}
+}
+@media print{.intro::before,.intro::after{display:none!important}}
 </style>
 </head>
 <body>
