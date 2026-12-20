@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>田區施藥計算與紀錄</title>
+<link rel="stylesheet" href="../hatch-maps.css">
+<style>
+:root{
+  --bg:#eef3ec; --card:#ffffff; --ink:#17251a; --muted:#5c6f60; --line:#d5dfd2;
+  --green:#1e7a3c; --green-d:#145c2b; --green-soft:#e2f2e4; --amber:#b45309; --amber-soft:#fdf0dc;
+  --red:#b42318; --red-soft:#fdecea; --blue:#175cd3; --blue-soft:#e6efff;
+  --plot:#f4f8ef; --plot-grid:#cfe0c6; --shadow:0 2px 10px rgba(23,60,35,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10160f; --card:#1b241a; --ink:#e8f2e6; --muted:#a7bba4; --line:#33422f;
+    --green:#3fae62; --green-d:#2c8a4a; --green-soft:#1e3624; --amber:#f2b25c; --amber-soft:#3a2c14;
+    --red:#ff8a7a; --red-soft:#3d1d18; --blue:#8db4ff; --blue-soft:#1c2c4d;
+    --plot:#16200f; --plot-grid:#2c4023; --shadow:none; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 12px 40px}
+
+/* top status */
+.statusbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px}
+.statusrow{display:flex;gap:8px;align-items:stretch}
+.verdict{flex:1;border-radius:14px;padding:8px 12px;font-weight:800;font-size:16px;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line)}
+.verdict small{font-weight:600;color:var(--muted);font-size:12px}
+.verdict.ok{background:var(--green-soft);color:var(--green-d)}
+.verdict.warn{background:var(--amber-soft);color:var(--amber)}
+.verdict.stop{background:var(--red-soft);color:var(--red)}
+nav.tabs{display:flex;gap:6px;margin-top:8px}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:10px 4px;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:center}
+nav.tabs a:active{background:var(--green-soft)}
+
+section.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+h2{margin:0 0 4px;font-size:20px}
+h2 .step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
+  background:var(--green);color:#fff;font-size:15px;margin-right:8px;vertical-align:-4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.55}
+
+.mapstack{position:relative;height:440px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e8f0e4}
+#map{position:absolute;inset:0;transform-origin:0 0}
+/* Google-Maps-like physical street look: the colourful "light" basemap is
+   pastel by default, so lift saturation/contrast until roads, water,
+   buildings and green areas read clearly. Grayscale/dark stay untouched. */
+.mapstack.base-light #map canvas{filter:saturate(1.5) contrast(1.07) brightness(1.01)}
+.mapstack.base-hybrid{background:#33402f}
+#tileLayer{position:absolute;inset:0;transform-origin:0 0;display:none}
+.mapstack.base-hybrid #tileLayer{display:block}
+#tileLayer img{position:absolute;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:contrast(1.06) saturate(1.1)}
+#tileAttrib{display:none;position:absolute;right:8px;bottom:6px;z-index:4;pointer-events:none;
+  font-size:10px;line-height:1.3;color:#243024;background:rgba(255,255,255,.78);
+  border-radius:6px;padding:2px 6px}
+.mapstack.base-hybrid #tileAttrib{display:block}
+#mapFallback{display:none;position:absolute;top:10px;left:68px;right:72px;z-index:6;background:var(--card);
+  border:1px dashed var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:13px;line-height:1.5}
+.areabadge{position:absolute;left:10px;bottom:36px;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);
+  border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:var(--shadow);pointer-events:none}
+.areabadge .k{font-size:11px;color:var(--muted);font-weight:800}
+.areabadge .v{display:inline;font-size:20px;font-weight:900;color:var(--green-d);margin-left:4px;font-variant-numeric:tabular-nums}
+.areabadge .s{font-size:11px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.wxbadge{position:absolute;left:10px;bottom:96px;z-index:5;pointer-events:none;max-width:calc(100% - 84px);
+  background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:12px;
+  padding:6px 10px;box-shadow:var(--shadow);font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums}
+.wxbadge .judge{font-weight:900;font-size:13px}
+.wxbadge .judge.ok{color:var(--green-d)} .wxbadge .judge.warn{color:var(--amber)}
+.wxbadge .judge.stop,.wxbadge .judge.fail{color:var(--red)}
+.wxbadge .line{color:var(--ink);font-weight:700;white-space:nowrap}
+.wxbadge .line .k{color:var(--muted);font-weight:800}
+.fab{position:absolute;right:10px;bottom:36px;z-index:5;border:0;border-radius:999px;background:var(--green);color:#fff;
+  font-weight:900;font-size:14px;padding:9px 14px;min-height:40px;box-shadow:var(--shadow)}
+.fab:active{background:var(--green-d)}
+.fab.recording{background:var(--red)}
+/* walk mode: manual-point button sits left of the start/finish button */
+.mapstack.walkmode .fab{padding:9px 11px}
+.mapstack.walkmode #gpsPtBtn{right:88px}
+.coordline{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.coordline b{color:var(--ink)}
+
+/* segmented */
+.maprail{position:absolute;top:10px;right:10px;z-index:6;display:flex;flex-direction:column;gap:6px}
+.maprail button{width:52px;height:44px;min-height:44px;border:1px solid var(--line);border-radius:14px;
+  background:color-mix(in srgb,var(--card) 94%,transparent);color:var(--ink);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
+.maprail button svg{width:19px;height:19px;flex:none}
+.maprail button span{font-size:10px;font-weight:800;line-height:1}
+.maprail button.on{background:var(--green);border-color:var(--green);color:#fff}
+.maprail button.danger{color:var(--red)}
+.maprail button:disabled{opacity:.45}
+.maprail button:active{transform:scale(.96)}
+.zoomctl{position:absolute;left:10px;top:64px;z-index:6;display:flex;flex-direction:column;
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+  background:color-mix(in srgb,var(--card) 94%,transparent)}
+.zoomctl button{width:48px;height:48px;min-height:48px;border:0;background:transparent;color:var(--ink);
+  font-size:26px;font-weight:800;line-height:1;padding:0}
+.zoomctl button+button{border-top:1px solid var(--line)}
+.zoomctl button:active{background:var(--green-soft)}
+.zoomctl button.atlimit{opacity:.35}
+#plot{position:absolute;inset:0;width:100%;height:100%;display:block;background:transparent;touch-action:none;cursor:crosshair;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mapstack.no-map #plot{background:var(--plot)}
+.plottools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45}
+.btn.recording{background:var(--red);border-color:var(--red);color:#fff}
+select.scale{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-weight:700;min-height:44px}
+
+.area{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.area .big{grid-column:1/-1;background:var(--green-soft);border-radius:14px;padding:12px 14px}
+.area .big .v{font-size:34px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;line-height:1.1}
+.area .cell{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.area .cell .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.area .k{font-size:13px;color:var(--muted);font-weight:700}
+.hint{font-size:13px;color:var(--muted);line-height:1.6;margin-top:8px}
+
+/* layers */
+.layerrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.layerrow:first-of-type{border-top:0}
+.layerrow .grow{flex:1}
+.layerrow .t{font-weight:800;font-size:16px}
+.layerrow .d{color:var(--muted);font-size:13px;line-height:1.5}
+.switch{position:relative;width:58px;height:44px;flex:none;border:0;background:transparent;padding:4px 0}
+.switch .tr{position:absolute;left:0;right:0;top:4px;height:36px;background:var(--line);border-radius:999px;transition:.15s;pointer-events:none}
+.switch .tr::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch[aria-checked="true"] .tr{background:var(--green)}
+.switch[aria-checked="true"] .tr::after{left:26px}
+.layerpanel{display:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 12px}
+.layerpanel.open{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.legend span{border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.lg-red{background:var(--red-soft);color:var(--red)} .lg-yellow{background:var(--amber-soft);color:var(--amber)}
+.lg-green{background:var(--green-soft);color:var(--green-d)}
+.airquery{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.airquery .coord{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;word-break:break-all}
+.airquery .src{color:var(--muted);font-size:13px;font-weight:700;margin-bottom:8px}
+.airquery .acts{display:flex;flex-wrap:wrap;gap:8px}
+.airquery .acts .btn{flex:1;text-align:center;justify-content:center}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7}
+.zonepick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+.zonepick button{border:2px solid var(--line);border-radius:14px;padding:12px 4px;font-weight:900;font-size:16px;background:var(--card)}
+.zonepick button small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.zonepick button.z-red{color:var(--red)} .zonepick button.z-yellow{color:var(--amber)} .zonepick button.z-green{color:var(--green-d)}
+.zonepick button.on.z-red{background:var(--red-soft);border-color:var(--red)}
+.zonepick button.on.z-yellow{background:var(--amber-soft);border-color:var(--amber)}
+.zonepick button.on.z-green{background:var(--green-soft);border-color:var(--green)}
+.airjudge{border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.65;background:var(--bg);border:1px solid var(--line)}
+.airjudge b{font-size:18px}
+.airjudge.ok{background:var(--green-soft);color:var(--green-d)}
+.airjudge.warn{background:var(--amber-soft);color:var(--amber)}
+.airjudge.stop{background:var(--red-soft);color:var(--red)}
+#wxImgWrap{display:none;margin-top:12px}
+#wxImgWrap.open{display:block}
+#wxImgWrap img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.official{display:inline-flex;align-items:center;min-height:44px;background:var(--blue-soft);color:var(--blue);
+  font-weight:800;text-decoration:none;border-radius:12px;padding:8px 14px;margin:4px 6px 4px 0}
+
+/* forms */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-weight:800;font-size:15px}
+label .opt{color:var(--muted);font-weight:600;font-size:13px}
+input[type=text],input[type=number],select.inp,textarea{border:1.5px solid var(--line);background:var(--card);
+  border-radius:12px;padding:12px;font-size:17px;min-height:48px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+.unitrow{display:flex;gap:8px}.unitrow input{flex:1;min-width:0}.unitrow select{width:80px;flex:none}
+
+/* chemicals (up to 3) */
+.chem-block{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg)}
+.chem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.chem-title{font-weight:900;font-size:16px;color:var(--green-d)}
+.chem-remove{border:1px solid var(--line);background:var(--card);color:var(--red);border-radius:999px;
+  padding:6px 12px;font-weight:800;font-size:14px;min-height:40px}
+.addchem{width:100%;border:1.5px dashed var(--green);background:var(--green-soft);color:var(--green-d);
+  border-radius:12px;padding:12px;font-weight:900;font-size:16px;margin-bottom:12px}
+.addchem:disabled{opacity:.45}
+.chem-block .grid{grid-template-columns:1fr}
+@media(min-width:760px){
+  .chem-block .grid{grid-template-columns:2fr 1fr}
+  .chem-block .field.full{grid-column:auto}
+}
+
+/* weather */
+.wx{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wx .cell{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.wx .k{font-size:13px;color:var(--muted);font-weight:700}
+.wx .v{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+.wx .v small{font-size:13px;color:var(--muted);font-weight:700}
+.wx-error{display:none;background:var(--red-soft);color:var(--red);border-radius:12px;
+  padding:12px 14px;margin-top:12px;font-weight:700;line-height:1.6;font-size:15px}
+.wx-error.open{display:block}
+
+/* calc results */
+.results{margin-top:14px;background:var(--green-soft);border-radius:14px;padding:14px}
+.results .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.results>.row:first-child{border-top:0}
+.results .row span{min-width:0;overflow-wrap:anywhere}
+.results .row b{font-variant-numeric:tabular-nums;text-align:right;flex:none}
+.results .row.chem-sub{font-size:15px;color:var(--muted);padding-left:14px}
+.results .row.total{font-size:19px;font-weight:900;color:var(--green-d)}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.item .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item .name{font-weight:900;font-size:17px}
+.item .meta{color:var(--muted);font-size:13px}
+.item .body{font-size:14px;line-height:1.7;margin-top:4px;font-variant-numeric:tabular-nums}
+.item .acts{display:flex;gap:8px;margin-top:8px}
+.item .acts .btn{flex:1}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);line-height:1.6}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;z-index:60;display:none;max-width:92vw;text-align:center}
+@media(min-width:760px){
+  .area{grid-template-columns:repeat(4,1fr)} .area .big{grid-column:span 2}
+  .wx{grid-template-columns:repeat(4,1fr)} .grid{grid-template-columns:repeat(3,1fr)}
+  .mapstack{height:520px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="statusbar">
+    <div class="statusrow">
+      <div class="verdict" id="verdict"><span id="verdictMain">尚未定位</span><small id="verdictSub">按地圖右側定位圖示，定位後判斷可否施藥</small></div>
+    </div>
+    <nav class="tabs">
+      <a href="#sec-map">量面積</a><a href="#sec-weather">氣象</a><a href="#sec-calc">藥劑計算</a><a href="#sec-records">紀錄</a>
+    </nav>
+  </div>
+
+  <!-- 1 map + measure -->
+  <section class="card" id="sec-map">
+    <h2><span class="step">1</span>田區位置與面積</h2>
+    <p class="sub">定位、點邊界、走一圈、民航局空域與土地地段圖層都在<b>同一張地圖</b>上完成：右側小圖示切換、不跳頁，面積與氣象即時顯示在左下角小面板。先按右側「定位」圖示，再選量測方式；「空域」「地段」圖示開關對應圖層，底圖預設<b>衛星混合圖</b>（國土測繪正射影像＋中文路名，像 Google 地圖混合圖，對照田界最清楚），點右側「混合」圖示可切換街道／灰階／深色，直接在地圖上點邊界、走一圈對照田界；左側「＋／－」或雙指捏合縮放、拖曳移動地圖（輕點才加邊界點）。</p>
+    <div class="mapstack base-hybrid" id="mapStack">
+      <div id="map" aria-label="地圖"></div>
+      <div id="tileLayer" aria-hidden="true"></div>
+      <div id="tileAttrib">影像＋路名 © 內政部國土測繪中心</div>
+      <canvas id="plot" aria-label="田區地圖，輕點加入邊界點，拖曳移動地圖，雙指捏合縮放"></canvas>
+      <div class="maprail" role="group" aria-label="定位與量測方式">
+        <button type="button" id="locBtn" aria-label="定位並抓氣象" title="定位＋抓氣象">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
+          <span>定位</span>
+        </button>
+        <button type="button" id="modeTap" class="on" aria-label="點邊界量面積" title="點邊界">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 6l9-2.5L20 10l-3.5 9L7 17.5 3.5 10z"/><circle cx="5" cy="6" r="1.7" fill="currentColor" stroke="none"/><circle cx="14" cy="3.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="16.5" cy="19" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="17.5" r="1.7" fill="currentColor" stroke="none"/></svg>
+          <span>點邊界</span>
+        </button>
+        <button type="button" id="modeWalk" aria-label="走一圈量面積" title="走一圈">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3.5 3"><path d="M6 19c-2.5-4 1-6.5 4-7.5S17 9 16 5.5"/><circle cx="6" cy="19" r="2" fill="currentColor" stroke="none" stroke-dasharray="none"/><path d="M13.5 3.5L16 5.5l-2.8 1.2" stroke-dasharray="none"/></svg>
+          <span>走一圈</span>
+        </button>
+        <button type="button" id="airRailBtn" aria-label="民航局空域圖層開關" aria-pressed="false" title="民航局空域圖層">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.5 3"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/></svg>
+          <span>空域</span>
+        </button>
+        <button type="button" id="landRailBtn" aria-label="土地地段圖層開關" aria-pressed="false" title="土地地段圖層">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4.5h16v15H4z"/><path d="M4 12h7.5M11.5 4.5V12M11.5 12v7.5M11.5 16h8.5"/></svg>
+          <span>地段</span>
+        </button>
+        <button type="button" id="baseBtn" aria-label="底圖切換，目前衛星混合圖，點按切換街道、灰階與深色圖" title="底圖：衛星混合／街道／灰階／深色">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5"/><path d="M3 17l9 4.5 9-4.5"/></svg>
+          <span id="baseLabel">混合</span>
+        </button>
+        <button type="button" id="clearPtsBtn" class="danger" aria-label="清除點邊界" title="清除點邊界" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7M10 11v5M14 11v5"/></svg>
+          <span>清除</span>
+        </button>
+      </div>
+      <div class="zoomctl" role="group" aria-label="地圖縮放">
+        <button type="button" id="zoomInBtn" aria-label="放大地圖" title="放大">＋</button>
+        <button type="button" id="zoomOutBtn" aria-label="縮小地圖" title="縮小">－</button>
+      </div>
+      <div id="mapFallback">地圖底圖無法載入，仍可在這張田區圖上點邊界、走一圈量面積。</div>
+      <div class="areabadge" aria-live="polite">
+        <span class="k">面積</span><span class="v" id="badgeFen">— 分地</span>
+        <div class="s" id="badgeSub">點至少 3 個角開始計算</div>
+      </div>
+      <div class="wxbadge" id="wxBadge" aria-live="polite">
+        <div class="judge" id="wxBadgeJudge">氣象抓取中…</div>
+        <div class="line" id="wxBadgeMain"><span class="k">風</span> — ・ — °C ・ <span class="k">濕</span> —%</div>
+        <div class="line" id="wxBadgeSun"><span class="k">日出</span> — ・ <span class="k">日落</span> —</div>
+      </div>
+      <button class="fab" id="gpsPtBtn" type="button">＋ GPS 點</button>
+      <button class="fab" id="walkBtn" type="button" hidden>▶ 開始</button>
+    </div>
+    <div class="coordline">
+      <span>GPS：<b id="gpsText">尚未定位</b></span>
+      <span>精確度：<b id="accText">—</b></span>
+      <span>邊界點：<b id="ptText">0 點</b></span>
+      <span>軌跡距離：<b id="distText">0 m</b></span>
+    </div>
+    <div class="plottools">
+      <button class="btn" id="recenterBtn" type="button">◎ 回到目前位置</button>
+      <button class="btn" id="undoBtn" type="button">復原一點</button>
+      <button class="btn danger" id="clearBtn" type="button">清除重測</button>
+      <select class="scale" id="scaleSel" aria-label="地圖寬度">
+        <option value="60">地圖寬 60 m</option>
+        <option value="120" selected>地圖寬 120 m</option>
+        <option value="240">地圖寬 240 m</option>
+        <option value="480">地圖寬 480 m</option>
+        <option value="custom" id="scaleCustom" hidden>地圖寬 120 m</option>
+      </select>
+    </div>
+    <p class="hint" id="measureHint">直接在地圖上依序輕點田的每個角（拖曳移動地圖、雙指捏合或左側＋／－縮放，移動／縮放不會誤加點），至少 3 點即時算面積；站在角落也可按右下角「＋ GPS 點」。點錯按「復原一點」。</p>
+
+    <div class="area">
+      <div class="big"><div class="k">田區面積</div><div class="v" id="areaFen">— 分地</div></div>
+      <div class="cell"><div class="k">公頃</div><div class="v" id="areaHa">—</div></div>
+      <div class="cell"><div class="k">平方公尺</div><div class="v" id="areaM2">—</div></div>
+      <div class="cell"><div class="k">甲</div><div class="v" id="areaJia">—</div></div>
+      <div class="cell"><div class="k">坪</div><div class="v" id="areaPing">—</div></div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="manualArea">手動輸入面積（分地）<span class="opt">量測不準或已知面積時用，會覆蓋量測值</span></label>
+      <input type="number" id="manualArea" inputmode="decimal" min="0" step="0.01" placeholder="例如 5.2">
+    </div>
+  </section>
+
+  <!-- layers -->
+  <section class="card" id="sec-layers">
+    <h2><span class="step">2</span>空域與土地圖層</h2>
+    <p class="sub">開啟圖層後，到官方圖資確認這塊田的空域別與地段地號，再填回來存進田區與紀錄。</p>
+
+    <div class="layerrow">
+      <div class="grow"><div class="t">民航局空域圖層</div><div class="d">紅區禁航／黃區限高 60 m／綠區 120 m 以下</div></div>
+      <button type="button" class="switch" id="airToggle" role="switch" aria-checked="false" aria-label="民航局空域圖層"><span class="tr"></span></button>
+    </div>
+    <div class="layerpanel" id="airPanel">
+      <div class="legend"><span class="lg-red">紅區 禁航</span><span class="lg-yellow">黃區 限高 60 m</span><span class="lg-green">綠區 120 m 以下</span></div>
+      <div class="airquery">
+        <div class="src" id="airCoordSrc">查詢座標（地圖中心，先定位或點邊界會自動更新）</div>
+        <div class="coord" id="airCoord">—</div>
+        <div class="acts" style="margin-top:10px">
+          <a class="btn primary" id="airCopyOpen" href="https://drone.caa.gov.tw/" target="_blank" rel="noopener">複製座標並開啟民航局查詢 ↗</a>
+          <button class="btn" id="airCopyBtn" type="button">只複製座標</button>
+        </div>
+        <ol class="steps">
+          <li>按上面按鈕，座標自動複製並開啟民航局 Drone Map 空域查詢。</li>
+          <li>在官方查詢貼上座標（或移動地圖到田區位置），看田區落在紅／黃／綠哪一區。</li>
+          <li>回來點下面對應顏色填回，判斷與申請提前天數會即時顯示，並存進田區與紀錄。</li>
+        </ol>
+      </div>
+      <label>查詢結果：這塊田的空域別</label>
+      <div class="zonepick" role="group" aria-label="選擇查詢到的空域別">
+        <button type="button" class="z-green" data-zone="綠區（120 m 以下）">綠區<small>120 m 以下</small></button>
+        <button type="button" class="z-yellow" data-zone="黃區（限高 60 m）">黃區<small>限高 60 m</small></button>
+        <button type="button" class="z-red" data-zone="紅區（禁航）">紅區<small>禁航</small></button>
+      </div>
+      <div class="airjudge" id="airJudge" aria-live="polite"><b>尚未查詢</b><br>先用上面按鈕帶座標到民航局查詢，再點顏色填回。</div>
+      <div class="field" style="margin-top:12px">
+        <label for="airZone">空域別（存進田區與紀錄）</label>
+        <select class="inp" id="airZone">
+          <option value="未查詢">未查詢</option>
+          <option value="綠區（120 m 以下）">綠區（120 m 以下）</option>
+          <option value="黃區（限高 60 m）">黃區（限高 60 m）</option>
+          <option value="紅區（禁航）">紅區（禁航）</option>
+        </select>
+      </div>
+      <p class="hint">活動申請一般至少 15 日前、紅區 30 日前；空域別以民航局正式公告與申請核准為準，田區跨區時以較嚴格的一區為準。</p>
+    </div>
+
+    <div class="layerrow">
+      <div class="grow"><div class="t">土地地段圖層</div><div class="d">土地地址、地段、地號</div></div>
+      <button type="button" class="switch" id="landToggle" role="switch" aria-checked="false" aria-label="土地地段圖層"><span class="tr"></span></button>
+    </div>
+    <div class="layerpanel" id="landPanel">
+      <a class="official" href="https://maps.nlsc.gov.tw" target="_blank" rel="noopener">開啟國土測繪圖資服務雲 ↗</a>
+      <p class="hint">在圖資服務雲定位到田區，點選查詢可看地段地號；界址以地政事務所鑑界為準。田區圖上的虛線格為示意，不是地籍界線。</p>
+      <div class="grid">
+        <div class="field full"><label for="landAddr">土地地址</label><input type="text" id="landAddr" placeholder="縣市 鄉鎮 村里 路段"></div>
+        <div class="field"><label for="landSection">地段</label><input type="text" id="landSection" placeholder="例如 ○○段"></div>
+        <div class="field"><label for="landNo">地號</label><input type="text" id="landNo" placeholder="例如 123-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- weather -->
+  <section class="card" id="sec-weather">
+    <h2><span class="step">3</span>定位氣象</h2>
+    <p class="sub" id="wxSub">氣象抓取中…先以預設位置（新竹）顯示，按地圖右側「定位」圖示後改依田區 GPS 位置更新，存進施藥紀錄。</p>
+    <div class="wx">
+      <div class="cell"><div class="k">天氣</div><div class="v" id="wxDesc">—</div></div>
+      <div class="cell"><div class="k">風速</div><div class="v" id="wxWind">—</div></div>
+      <div class="cell"><div class="k">風向</div><div class="v" id="wxDir">—</div></div>
+      <div class="cell"><div class="k">降雨機率</div><div class="v" id="wxRain">—</div></div>
+      <div class="cell"><div class="k">溫度</div><div class="v" id="wxTemp">—</div></div>
+      <div class="cell"><div class="k">濕度</div><div class="v" id="wxHum">—</div></div>
+      <div class="cell"><div class="k">日出</div><div class="v" id="wxSunrise">—</div></div>
+      <div class="cell"><div class="k">日落</div><div class="v" id="wxSunset">—</div></div>
+    </div>
+    <div class="wx-error" id="wxError" role="alert"></div>
+    <div id="wxImgWrap"><p class="hint" style="margin:0 0 6px">數據來源連不上，先以 wttr.in 氣象圖顯示（依查詢座標）：</p><img id="wxImg" alt="wttr.in 氣象圖，含目前天氣與預報"></div>
+    <div class="plottools">
+      <button class="btn" id="wxRetryBtn" type="button">↻ 重新抓氣象</button>
+    </div>
+    <p class="hint">判斷原則：風速 3 m/s 以上建議停噴、2–3 m/s 注意飄散；溫度不在 15–35°C、降雨機率 50% 以上、日出前／日落後作業都提醒注意。氣象來源：Open-Meteo、MET Norway、wttr.in 三來源同時抓取、先成功者顯示（依定位座標，未定位時先用預設位置新竹），都連不上時改顯示 wttr.in 氣象圖；正式版接中央氣象署開放資料需會員授權碼，介面先以此確認。</p>
+  </section>
+
+  <!-- field info -->
+  <section class="card" id="sec-field">
+    <h2><span class="step">4</span>田區資料</h2>
+    <p class="sub">田區命名、田主與操作人會一起存進施藥紀錄。</p>
+    <div class="grid">
+      <div class="field"><label for="fieldName">田區命名</label><input type="text" id="fieldName" placeholder="例如 阿明伯水稻田"></div>
+      <div class="field"><label for="ownerName">田主名字</label><input type="text" id="ownerName" placeholder="田主姓名"></div>
+      <div class="field"><label for="operatorName">操作人名字</label><input type="text" id="operatorName" placeholder="操作人姓名"></div>
+      <div class="field"><label for="cropName">作物</label><input type="text" id="cropName" placeholder="例如 水稻"></div>
+    </div>
+    <div class="plottools">
+      <button class="btn primary" id="saveFieldBtn" type="button">儲存田區</button>
+    </div>
+    <div class="list" id="fieldList"><div class="empty">還沒有儲存的田區。量好面積、填好資料後按「儲存田區」。</div></div>
+  </section>
+
+  <!-- calc -->
+  <section class="card" id="sec-calc">
+    <h2><span class="step">5</span>藥劑計算</h2>
+    <p class="sub">照藥劑標示填每公頃用量，可混用 2–3 種藥劑一起計算；依田區面積自動算每種藥的配藥量、每桶量、用水量、桶數與代噴費用。</p>
+    <div id="chemList">
+      <div class="chem-block">
+        <div class="chem-head"><span class="chem-title">藥劑 1</span></div>
+        <div class="grid">
+          <div class="field full"><label>藥劑名稱</label><input type="text" class="chem-name" placeholder="藥劑商品名／有效成分" aria-label="藥劑 1 名稱"></div>
+          <div class="field"><label>每公頃用藥量</label>
+            <div class="unitrow"><input type="number" class="chem-dose" inputmode="decimal" min="0" step="any" placeholder="例如 1000" aria-label="藥劑 1 每公頃用藥量">
+            <select class="inp chem-unit" aria-label="藥劑 1 用藥量單位"><option>mL</option><option>g</option><option>L</option><option>kg</option></select></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="addchem" id="addChemBtn" type="button">＋ 加入第 2 種藥劑（混藥）</button>
+    <div class="grid">
+      <div class="field"><label for="waterPerHa">每公頃用水量（L）</label><input type="number" id="waterPerHa" inputmode="decimal" min="0" step="any" placeholder="例如 16"></div>
+      <div class="field"><label for="tankL">藥桶容量（L）</label><input type="number" id="tankL" inputmode="decimal" min="0" step="any" value="20"></div>
+      <div class="field"><label for="feePerFen">代噴費用（元／分地）</label><input type="number" id="feePerFen" inputmode="decimal" min="0" step="any" value="300"></div>
+    </div>
+    <div class="results" id="calcResults">
+      <div class="row"><span>田區面積</span><b id="rArea">—</b></div>
+      <div id="rChems"></div>
+      <div class="row"><span>總用水量</span><b id="rWater">—</b></div>
+      <div class="row"><span>桶數</span><b id="rTanks">—</b></div>
+      <div class="row"><span>每桶用水</span><b id="rPerTank">—</b></div>
+      <div class="row"><span>最後一桶用水</span><b id="rLastTank">—</b></div>
+      <div class="row total"><span>代噴費用估算</span><b id="rFee">—</b></div>
+    </div>
+    <p class="hint">代噴費用＝面積（分地）× 每分地單價，單價可改。實際用量以藥劑標示與現場狀況為準。</p>
+  </section>
+
+  <!-- records -->
+  <section class="card" id="sec-records">
+    <h2><span class="step">6</span>施藥紀錄</h2>
+    <p class="sub">把田區、藥劑、費用與當時氣象存成一筆紀錄。本次開啟期間保存，離開前請匯出 CSV 備份。</p>
+    <div class="field full" style="margin-bottom:12px">
+      <label for="noteText">備註 <span class="opt">選填</span></label>
+      <input type="text" id="noteText" placeholder="例如 病蟲害情形、田況">
+    </div>
+    <div class="plottools" style="margin-top:0">
+      <button class="btn primary" id="addRecordBtn" type="button">＋ 加入施藥紀錄</button>
+      <button class="btn" id="exportBtn" type="button">匯出 CSV</button>
+    </div>
+    <div class="list" id="recordList"><div class="empty">還沒有紀錄。算好藥劑後按「加入施藥紀錄」。</div></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../hatch-maps.js"></script>
+<script src="../map_helpers.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var FEN_M2=969.917, JIA_M2=9699.17, PING_M2=3.30579;
+var state={
+  center:{lat:24.8138,lng:120.9675}, gps:null, accuracy:null,
+  mode:"tap", points:[], walking:false, watchId:null, walkDist:0, lastWalkPt:null,
+  manualSeed:false, walkDone:false,
+  weather:null, fields:[], records:[], wakeLock:null, effWidthM:120, widthM:120,
+  mountedCenter:null, mountedEffM:120, commitTimer:null, baseStyle:"hybrid"
+};
+function fmt(n,d){ if(n==null||!isFinite(n)) return "—"; return n.toLocaleString("zh-TW",{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display="none"},2600); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
+
+/* ---------- map (Meta map control) ---------- */
+var mapHandle=null;
+var MAX_WIDTH_M=960;
+function metersPerPixel0(){ return 156543.03392*Math.cos(toRad(state.center.lat)); }
+/* narrowest width the base map zoom cap (20) can show at this canvas width */
+function minWidthM(){
+  var w=$("plot").clientWidth||360;
+  return metersPerPixel0()*w/Math.pow(2,20);
+}
+function clampWidthM(width){
+  return Math.max(minWidthM(),Math.min(MAX_WIDTH_M,width));
+}
+/* derive the effective on-screen width from state.widthM (base zoom clamped 14-20,
+   so the canvas overlay always lines up with the base map) */
+function updateEffWidth(){
+  var w=$("plot").clientWidth||360;
+  var mpp0=metersPerPixel0();
+  var z=Math.log2(mpp0*w/(state.widthM||120));
+  z=Math.max(14,Math.min(20,z));
+  state.effWidthM=mpp0*w/Math.pow(2,z);
+  return z;
+}
+function syncedZoom(){ return updateEffWidth(); }
+
+/* ---------- satellite hybrid basemap (default) ----------
+   Like the Google Maps hybrid view in the user's screenshot: satellite
+   imagery with Chinese street-name labels. Primary source is Taiwan's
+   NLSC (國土測繪中心) PHOTO_MIX orthophoto+labels WMTS, which has real
+   z19 tiles at field scale in Taiwan (verified 2026-12-20 at the user's
+   GPS position 24.669250,120.923358: 21.8 KB imagery+labels tile).
+   The previous Esri World Imagery source returned its grey
+   "Map data not yet available" placeholder tile at z19 there (2.5 KB,
+   identical hash across no-data areas; real imagery stops at z18), and
+   because the placeholder loads as a normal image, the old error-based
+   fallback never fired — that was the reported bug. Esri is kept as the
+   automatic fallback (capped at z18, labels one level coarser) for
+   places outside NLSC coverage or if the NLSC host is unreachable, and
+   placeholder / no-data tiles are detected by pixel sampling (uniform
+   light grey) so a placeholder can never sit on screen again: NLSC
+   no-data switches to Esri, an Esri placeholder drops the zoom cap,
+   and total failure falls back to the street basemap.
+   Tiles are positioned with the same projection as the boundary canvas,
+   so tapped corners line up with the imagery. */
+var TILE_SOURCES={
+  nlsc:{maxZ:19,attrib:"影像＋路名 © 內政部國土測繪中心",layers:[
+    {id:"img",zOff:0,url:"https://wmts.nlsc.gov.tw/wmts/PHOTO_MIX/default/GoogleMapsCompatible/{z}/{y}/{x}"}
+  ]},
+  esri:{maxZ:18,attrib:"影像 © Esri, Maxar, Earthstar Geographics｜標籤 © Esri",layers:[
+    {id:"img", zOff:0,  url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"},
+    {id:"road",zOff:0, url:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"},
+    {id:"place",zOff:0,url:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"}
+  ]}
+};
+var tileSource="nlsc", esriMaxZ=18, nlscFailed=false;
+var tilePool={}, tilePoolOrder=[], hybridLoaded=false, hybridErrors=0, hybridFallbackDone=false;
+var placeholderTiles=0, realTiles=0;
+function tileLayers(){ return TILE_SOURCES[tileSource].layers; }
+function tileMaxZ(){ return tileSource==="esri"?esriMaxZ:TILE_SOURCES[tileSource].maxZ; }
+function tileZoom(){
+  /* Pick the deepest tile level whose 256px source still covers the
+     on-screen (retina) pixels: rounding to the nearest level used to
+     upscale a 256px tile to ~420px and the imagery/labels looked blurry.
+     Ceil + devicePixelRatio keeps tiles at or below native size, capped
+     by each source's real max zoom (NLSC 19, Esri 18). */
+  var w=$("plot").clientWidth||360;
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var z=Math.ceil(Math.log2(40075016.686*Math.cos(toRad(state.center.lat))*w*dpr/((state.effWidthM||120)*256)));
+  return Math.max(14,Math.min(tileMaxZ(),z));
+}
+function clearTilePool(){
+  tilePoolOrder.forEach(function(key){ if(tilePool[key]) tilePool[key].remove(); });
+  tilePool={}; tilePoolOrder=[];
+  hybridLoaded=false; hybridErrors=0; placeholderTiles=0; realTiles=0;
+}
+/* A placeholder/no-data tile is >85% uniform light grey; real field
+   imagery never is. Both hosts send Access-Control-Allow-Origin: *, so
+   crossOrigin tiles can be sampled; if sampling is blocked, skip. */
+var sampleCanvas=null;
+function isPlaceholderTile(img){
+  try{
+    if(!sampleCanvas) sampleCanvas=document.createElement("canvas");
+    sampleCanvas.width=32; sampleCanvas.height=32;
+    var sctx=sampleCanvas.getContext("2d",{willReadFrequently:true});
+    sctx.drawImage(img,0,0,32,32);
+    var d=sctx.getImageData(0,0,32,32).data, light=0, total=0;
+    for(var i=0;i<d.length;i+=4){
+      total++;
+      var r=d[i],g=d[i+1],b=d[i+2];
+      if(r>190&&g>190&&b>190&&Math.max(r,g,b)-Math.min(r,g,b)<14) light++;
+    }
+    return total>0&&light/total>0.85;
+  }catch(e){ return false; }
+}
+var placeholderTimer=null;
+function schedulePlaceholderCheck(){
+  if(placeholderTimer) return;
+  placeholderTimer=setTimeout(function(){
+    placeholderTimer=null;
+    /* only act when placeholders dominate: edge/no-data tiles can load
+       before the real ones, so never switch on the first few alone */
+    if(state.baseStyle==="hybrid"&&realTiles===0&&placeholderTiles>=3)
+      hybridSourceFailed("placeholder");
+  },700);
+}
+function hybridSourceFailed(reason){
+  if(state.baseStyle!=="hybrid") return;
+  if(tileSource==="nlsc"){
+    nlscFailed=true; tileSource="esri";
+    clearTilePool();
+    $("tileAttrib").textContent=TILE_SOURCES.esri.attrib;
+    renderTiles();
+    toast("國土測繪衛星圖"+(reason==="placeholder"?"無此區影像":reason)+"，改用 Esri 衛星圖");
+  }else if(reason==="placeholder"&&esriMaxZ>16){
+    esriMaxZ--; clearTilePool(); renderTiles();
+  }else if(!hybridFallbackDone){
+    hybridFallbackDone=true;
+    state.baseStyle="light"; setBaseUI(); mountMap(); drawPlot();
+    toast("衛星圖載入失敗，已切回街道圖");
+  }
+}
+function tileCornerLatLng(z,tx,ty){
+  var n=Math.pow(2,z);
+  return {lng:tx/n*360-180,
+          lat:Math.atan(Math.sinh(Math.PI*(1-2*ty/n)))*180/Math.PI};
+}
+function lngLatToTileFloat(z,pt){
+  var n=Math.pow(2,z), latR=toRad(Math.max(-85,Math.min(85,pt.lat)));
+  return {x:(pt.lng+180)/360*n,
+          y:(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n};
+}
+function renderTiles(){
+  var layer=$("tileLayer"), plot=$("plot");
+  var w=plot.clientWidth,h=plot.clientHeight;
+  if(!w||!h) return;
+  updateEffWidth();
+  var zImg=tileZoom(), needed={};
+  /* render past the edges so pan/pinch preview transforms stay covered */
+  var mx=w*0.65, my=h*0.65;
+  var nw=unprojectAt(-mx,-my,state.center,plotWidthM(),w,h);
+  var se=unprojectAt(w+mx,h+my,state.center,plotWidthM(),w,h);
+  tileLayers().forEach(function(tl,li){
+    var z=Math.max(13,Math.min(tileMaxZ(),zImg+tl.zOff));
+    var a=lngLatToTileFloat(z,nw), b=lngLatToTileFloat(z,se);
+    var x0=Math.floor(Math.min(a.x,b.x)), x1=Math.floor(Math.max(a.x,b.x));
+    var y0=Math.floor(Math.min(a.y,b.y)), y1=Math.floor(Math.max(a.y,b.y));
+    var n=Math.pow(2,z);
+    for(var tx=x0;tx<=x1;tx++) for(var ty=y0;ty<=y1;ty++){
+      if(ty<0||ty>=n) continue;
+      var wx=((tx%n)+n)%n;
+      var key=tileSource+"/"+tl.id+"/"+z+"/"+wx+"/"+ty;
+      needed[key]=true;
+      var img=tilePool[key];
+      if(!img){
+        img=document.createElement("img");
+        img.alt=""; img.draggable=false; img.decoding="async";
+        img.crossOrigin="anonymous";
+        img.style.zIndex=li;
+        if(tl.id==="img"){
+          img.addEventListener("load",function(){
+            if(isPlaceholderTile(img)){
+              placeholderTiles++;
+              schedulePlaceholderCheck();
+            }else{
+              hybridLoaded=true; realTiles++;
+            }
+          });
+          img.addEventListener("error",function(){
+            /* CORS-stripping webviews reject crossOrigin tiles even though
+               the plain image would load: retry once without it (the
+               placeholder pixel check then just skips via its catch). */
+            if(img.crossOrigin&&!img.dataset.retried){
+              img.dataset.retried="1"; img.removeAttribute("crossorigin");
+              var src=img.src; img.src=""; img.src=src; return;
+            }
+            hybridErrors++;
+            if(!hybridLoaded&&hybridErrors>=3) hybridSourceFailed("載入失敗");
+          });
+        }
+        img.src=tl.url.replace("{z}",z).replace("{y}",ty).replace("{x}",wx);
+        tilePool[key]=img; tilePoolOrder.push(key);
+        layer.appendChild(img);
+      }
+      var pNW=project(tileCornerLatLng(z,tx,ty),w,h);
+      var pSE=project(tileCornerLatLng(z,tx+1,ty+1),w,h);
+      img.style.display="";
+      img.style.left=(pNW.x-0.5)+"px";
+      img.style.top=(pNW.y-0.5)+"px";
+      img.style.width=(pSE.x-pNW.x+1)+"px";
+      img.style.height=(pSE.y-pNW.y+1)+"px";
+    }
+  });
+  /* hide tiles outside the current view; prune the pool when it grows */
+  tilePoolOrder=tilePoolOrder.filter(function(key){
+    var img=tilePool[key];
+    if(!needed[key]) img.style.display="none";
+    return true;
+  });
+  if(tilePoolOrder.length>240){
+    var excess=tilePoolOrder.length-180, kept=[];
+    tilePoolOrder.forEach(function(key){
+      if(!needed[key]&&excess>0){ excess--; tilePool[key].remove(); delete tilePool[key]; }
+      else kept.push(key);
+    });
+    tilePoolOrder=kept;
+  }
+}
+function mountMap(){
+  var el=$("map"), stack=$("mapStack");
+  if(mapHandle&&mapHandle.destroy) mapHandle.destroy();
+  mapHandle=null;
+  el.innerHTML=""; el.style.transform="";
+  $("tileLayer").style.transform="";
+  state.mountedCenter={lat:state.center.lat,lng:state.center.lng};
+  stack.classList.remove("no-map");
+  stack.classList.toggle("base-light",state.baseStyle==="light");
+  stack.classList.toggle("base-hybrid",state.baseStyle==="hybrid");
+  $("mapFallback").style.display="none";
+  updateEffWidth();
+  state.mountedEffM=state.effWidthM;
+  if(state.baseStyle==="hybrid"){
+    el.style.display="none";
+    $("tileAttrib").textContent=TILE_SOURCES[tileSource].attrib;
+    renderTiles();
+    return;
+  }
+  el.style.display="";
+  try{
+    mapHandle=MapHelpers.mountMap(el,{places:[],center:state.center,zoom:syncedZoom(),baseStyle:state.baseStyle},function(){
+      el.style.display="none";
+      stack.classList.add("no-map");
+      $("mapFallback").style.display="block";
+      drawPlot();
+    });
+    state.mountedEffM=state.effWidthM;
+  }catch(e){
+    el.style.display="none";
+    stack.classList.add("no-map");
+    $("mapFallback").style.display="block";
+  }
+}
+mountMap();
+
+/* ---------- basemap switch: satellite hybrid (default) / street / gray / dark ----------
+   Street/gray/dark are Meta's vector styles (the runtime proxies their
+   tiles same-origin, so they load in the app). Boundary tapping and the
+   walk track draw on the canvas overlay above whichever base is shown. */
+var BASE_STYLES=[{id:"hybrid",label:"混合",name:"衛星混合"},
+                 {id:"light",label:"街道",name:"彩色街道"},
+                 {id:"grayscale",label:"灰階",name:"灰階"},
+                 {id:"dark",label:"深色",name:"深色"}];
+function setBaseUI(){
+  var cur=BASE_STYLES.find(function(b){return b.id===state.baseStyle;})||BASE_STYLES[0];
+  $("baseLabel").textContent=cur.label;
+  $("baseBtn").setAttribute("aria-label","底圖切換，目前"+cur.name+"圖，點按切換衛星混合、街道、灰階與深色圖");
+  $("baseBtn").title="底圖：衛星混合／街道／灰階／深色（目前"+cur.name+"）";
+}
+setBaseUI();
+$("baseBtn").addEventListener("click",function(){
+  var i=BASE_STYLES.findIndex(function(b){return b.id===state.baseStyle;});
+  var next=BASE_STYLES[(i+1)%BASE_STYLES.length];
+  state.baseStyle=next.id;
+  if(next.id==="hybrid"){
+    hybridErrors=0; hybridFallbackDone=false; hybridLoaded=false;
+    placeholderTiles=0; realTiles=0;
+    if(!nlscFailed) tileSource="nlsc";
+    /* drop pooled tiles that failed before so they retry; keep loaded ones */
+    tilePoolOrder=tilePoolOrder.filter(function(key){
+      var img=tilePool[key];
+      if(img.complete&&img.naturalWidth===0){ img.remove(); delete tilePool[key]; return false; }
+      if(key.indexOf("/img/")>=0&&img.complete&&img.naturalWidth>0&&!isPlaceholderTile(img)){
+        hybridLoaded=true; realTiles++;
+      }
+      return true;
+    });
+  }
+  setBaseUI();
+  mountMap(); drawPlot();
+  toast("底圖："+next.name+"圖");
+});
+
+/* ---------- geometry ---------- */
+function toRad(d){return d*Math.PI/180}
+function distM(a,b){
+  var R=6371000,dLat=toRad(b.lat-a.lat),dLng=toRad(b.lng-a.lng);
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function polygonAreaM2(pts){
+  if(pts.length<3) return 0;
+  var R=6371000,total=0;
+  for(var i=0;i<pts.length;i++){
+    var p1=pts[i],p2=pts[(i+1)%pts.length];
+    total+=toRad(p2.lng-p1.lng)*(2+Math.sin(toRad(p1.lat))+Math.sin(toRad(p2.lat)));
+  }
+  return Math.abs(total*R*R/2);
+}
+function perimeterM(pts){
+  if(pts.length<2) return 0; var s=0;
+  for(var i=0;i<pts.length;i++) s+=distM(pts[i],pts[(i+1)%pts.length]);
+  return s;
+}
+function measuredM2(){ return polygonAreaM2(state.points); }
+function areaM2(){
+  var manual=parseFloat($("manualArea").value);
+  if(isFinite(manual)&&manual>0) return manual*FEN_M2;
+  return measuredM2();
+}
+
+/* ---------- field plot canvas ---------- */
+var canvas=$("plot"), ctx=canvas.getContext("2d");
+function plotWidthM(){ return state.effWidthM||state.widthM||120; }
+function projectAt(pt,center,widthM,w,h){
+  var mPerDegLat=111320, mPerDegLng=111320*Math.cos(toRad(center.lat));
+  var scale=w/widthM;
+  return { x:w/2+(pt.lng-center.lng)*mPerDegLng*scale,
+           y:h/2-(pt.lat-center.lat)*mPerDegLat*scale };
+}
+function unprojectAt(x,y,center,widthM,w,h){
+  var mPerDegLat=111320, mPerDegLng=111320*Math.cos(toRad(center.lat));
+  var scale=w/widthM;
+  return { lat:center.lat-(y-h/2)/scale/mPerDegLat,
+           lng:center.lng+(x-w/2)/scale/mPerDegLng };
+}
+function project(pt,w,h){ return projectAt(pt,state.center,plotWidthM(),w,h); }
+function unproject(x,y,w,h){ return unprojectAt(x,y,state.center,plotWidthM(),w,h); }
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function drawPlot(){
+  var dpr=window.devicePixelRatio||1;
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==w*dpr){canvas.width=w*dpr;canvas.height=h*dpr;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  /* Reference grid only on the no-basemap fallback: over the street map it
+     would cover road names and buildings, so the basemap stays clean like
+     a regular maps app. The scale bar below still gives distance. */
+  var scale=w/plotWidthM();
+  var stepM=plotWidthM()<=90?10:plotWidthM()<=200?20:50, step=stepM*scale;
+  if($("mapStack").classList.contains("no-map")){
+    ctx.strokeStyle=cssVar("--plot-grid"); ctx.lineWidth=1;
+    ctx.beginPath();
+    for(var x=w/2%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h);}
+    for(var y=h/2%step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y);}
+    ctx.stroke();
+  }
+  /* cadastral schematic dashed grid */
+  if($("landToggle").getAttribute("aria-checked")==="true"){
+    ctx.strokeStyle=cssVar("--blue"); ctx.setLineDash([6,5]); ctx.lineWidth=1.4;
+    ctx.beginPath();
+    var parcel=30*scale;
+    for(var px=w/2%parcel;px<w;px+=parcel){ctx.moveTo(px,0);ctx.lineTo(px,h);}
+    for(var py=h/2%parcel;py<h;py+=parcel){ctx.moveTo(0,py);ctx.lineTo(w,py);}
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=cssVar("--blue"); ctx.font="700 12px sans-serif";
+    var sec=$("landSection").value.trim(), no=$("landNo").value.trim();
+    ctx.fillText("地段示意"+(sec?"・"+sec:"")+(no?" "+no:""),10,h-10);
+  }
+  /* airspace tint frame */
+  if($("airToggle").getAttribute("aria-checked")==="true"){
+    var zone=$("airZone").value;
+    var col=zone.indexOf("紅")===0?cssVar("--red"):zone.indexOf("黃")===0?cssVar("--amber"):zone.indexOf("綠")===0?cssVar("--green"):cssVar("--muted");
+    ctx.strokeStyle=col; ctx.lineWidth=5; ctx.strokeRect(3,3,w-6,h-6);
+    ctx.fillStyle=col; ctx.font="800 13px sans-serif";
+    ctx.fillText("空域："+zone,10,20);
+  }
+  /* north + scale (white halo so they stay readable on satellite imagery) */
+  ctx.font="800 13px sans-serif";
+  ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=3.5; ctx.lineJoin="round";
+  ctx.strokeText("N ↑",10,22);
+  ctx.fillStyle="#17251a"; ctx.fillText("N ↑",10,22);
+  ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fillRect(9,33,stepM*scale+2,6);
+  ctx.fillStyle="#17251a"; ctx.fillRect(10,34,stepM*scale,4);
+  ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.strokeText(stepM+" m",12,52);
+  ctx.fillText(stepM+" m",12,52);
+  /* GPS position + accuracy */
+  if(state.gps){
+    var gp=project(state.gps,w,h);
+    if(state.accuracy){
+      ctx.beginPath();ctx.arc(gp.x,gp.y,Math.max(10,state.accuracy*scale),0,Math.PI*2);
+      ctx.fillStyle="rgba(23,92,211,.14)";ctx.fill();
+      ctx.strokeStyle="rgba(23,92,211,.45)";ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(gp.x,gp.y,8,0,Math.PI*2);
+    ctx.fillStyle=cssVar("--blue");ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+  }
+  /* polygon */
+  var pts=state.points.map(function(p){return project(p,w,h)});
+  if(pts.length>=2){
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
+    if(pts.length>=3){ ctx.closePath(); ctx.fillStyle="rgba(30,160,70,.20)"; ctx.fill(); }
+    /* white casing under the green line: field boundaries stay visible on imagery */
+    ctx.strokeStyle="rgba(255,255,255,.92)"; ctx.lineWidth=6.5; ctx.lineJoin="round"; ctx.stroke();
+    ctx.strokeStyle=cssVar("--green"); ctx.lineWidth=3; ctx.stroke();
+  }
+  pts.forEach(function(p,i){
+    var manual=!!(state.points[i]&&state.points[i].manual);
+    ctx.beginPath();ctx.arc(p.x,p.y,i===0?8:manual?7:6,0,Math.PI*2);
+    ctx.fillStyle=(i===0||manual)?cssVar("--amber"):cssVar("--green");ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+    if(state.mode==="tap"||i===0||manual){ctx.font="800 12px sans-serif";ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3.5;ctx.lineJoin="round";ctx.strokeText(String(i+1),p.x+9,p.y-7);ctx.fillStyle="#17251a";ctx.fillText(String(i+1),p.x+9,p.y-7);}
+  });
+  if(pts.length===0){
+    ctx.fillStyle=cssVar("--muted");ctx.font="700 15px sans-serif";ctx.textAlign="center";
+    var msg=state.mode==="tap"?"依序點田區的每個角":"開始走一圈，或輕點／手動加點";
+    var tw=ctx.measureText(msg).width;
+    ctx.fillStyle="rgba(255,255,255,.82)";
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(w/2-tw/2-12,h/2+14,tw+24,32,10);ctx.fill();}
+    else ctx.fillRect(w/2-tw/2-12,h/2+14,tw+24,32);
+    ctx.fillStyle="#33422f";ctx.fillText(msg,w/2,h/2+35);
+    ctx.textAlign="left";
+  }
+}
+/* ---------- pan / pinch zoom / tap ----------
+   One finger (or mouse) drags the map, two fingers pinch to zoom, and only a
+   still tap adds a boundary point: any drag or pinch in the same touch
+   sequence cancels the tap, so measuring never gains stray points.
+   The base map has no live pan/zoom API, so during a gesture the base is
+   previewed with a CSS transform that matches the canvas overlay exactly,
+   then remounted once at the final center/zoom when the gesture ends. */
+function applyBasePreview(){
+  var el=state.baseStyle==="hybrid"?$("tileLayer"):$("map");
+  if(!state.mountedCenter){ el.style.transform=""; return; }
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  var k=state.mountedEffM/plotWidthM();
+  var c=project(state.mountedCenter,w,h);
+  var tx=c.x-k*w/2, ty=c.y-k*h/2;
+  el.style.transform=(Math.abs(k-1)<0.001&&Math.abs(tx)<0.5&&Math.abs(ty)<0.5)
+    ?"":"translate("+tx+"px,"+ty+"px) scale("+k+")";
+}
+function commitMapView(){
+  if(state.commitTimer){clearTimeout(state.commitTimer);state.commitTimer=null;}
+  mountMap(); drawPlot(); updateZoomUI();
+}
+function scheduleMapCommit(){
+  if(state.commitTimer) clearTimeout(state.commitTimer);
+  state.commitTimer=setTimeout(commitMapView,350);
+}
+/* move center/width so the geo point under (fromX,fromY) in the start view
+   ends up under (toX,toY) at the new width (pinch/wheel anchor math) */
+function setViewAnchored(startCenter,startEffM,fromX,fromY,toX,toY,newWidthM){
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  var anchor=unprojectAt(fromX,fromY,startCenter,startEffM,w,h);
+  var scale=w/newWidthM;
+  var mPerDegLat=111320, mPerDegLng=111320*Math.cos(toRad(anchor.lat));
+  state.center={ lat:anchor.lat+(toY-h/2)/scale/mPerDegLat,
+                 lng:anchor.lng-(toX-w/2)/scale/mPerDegLng };
+  state.widthM=newWidthM;
+  updateEffWidth();
+}
+function updateZoomUI(){
+  var eff=plotWidthM();
+  $("zoomInBtn").classList.toggle("atlimit",eff<=minWidthM()*1.02);
+  $("zoomOutBtn").classList.toggle("atlimit",eff>=MAX_WIDTH_M-2);
+  var sel=$("scaleSel"), custom=$("scaleCustom"), presets=[60,120,240,480], match=null;
+  for(var i=0;i<presets.length;i++)
+    if(Math.abs(eff-presets[i])/presets[i]<0.03) match=presets[i];
+  if(match!=null){
+    if(sel.value!==String(match)) sel.value=String(match);
+    custom.hidden=true;
+  }else{
+    var label="地圖寬 "+Math.round(eff)+" m";
+    if(custom.textContent!==label) custom.textContent=label;
+    custom.hidden=false;
+    if(sel.value!=="custom") sel.value="custom";
+  }
+}
+function zoomBy(factor){
+  var desired=clampWidthM(plotWidthM()/factor);
+  if(Math.abs(desired-plotWidthM())<0.5){
+    toast((factor>1?"已放大到最大":"已縮小到最小")+"，地圖寬約 "+Math.round(plotWidthM())+" m");
+    return;
+  }
+  state.widthM=desired;
+  updateEffWidth();
+  drawPlot(); applyBasePreview(); updateZoomUI(); scheduleMapCommit();
+}
+$("zoomInBtn").addEventListener("click",function(){zoomBy(1.5);});
+$("zoomOutBtn").addEventListener("click",function(){zoomBy(1/1.5);});
+canvas.addEventListener("wheel",function(ev){
+  ev.preventDefault();
+  var r=canvas.getBoundingClientRect();
+  var x=ev.clientX-r.left, y=ev.clientY-r.top;
+  var desired=clampWidthM(plotWidthM()*Math.exp(ev.deltaY*0.0015));
+  if(Math.abs(desired-plotWidthM())<0.5) return;
+  setViewAnchored(state.center,plotWidthM(),x,y,x,y,desired);
+  drawPlot(); applyBasePreview(); updateZoomUI(); scheduleMapCommit();
+},{passive:false});
+
+var gesture=null;
+function gestureMid(g){
+  var pts=Array.from(g.pointers.values());
+  var x=0,y=0;
+  pts.forEach(function(p){x+=p.x;y+=p.y;});
+  return {x:x/pts.length,y:y/pts.length};
+}
+function gestureDist(g){
+  var pts=Array.from(g.pointers.values());
+  if(pts.length<2) return 0;
+  return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+}
+function rebaseGesture(g){
+  g.startCenter={lat:state.center.lat,lng:state.center.lng};
+  g.startEffM=plotWidthM();
+  g.startMid=gestureMid(g);
+  g.startDist=gestureDist(g);
+}
+canvas.addEventListener("pointerdown",function(ev){
+  if(ev.pointerType==="mouse"&&ev.button!==0) return;
+  var r=canvas.getBoundingClientRect();
+  if(!gesture) gesture={pointers:new Map(),moved:false,pinched:false,tapOk:true,
+    downX:ev.clientX-r.left,downY:ev.clientY-r.top};
+  gesture.pointers.set(ev.pointerId,{x:ev.clientX-r.left,y:ev.clientY-r.top});
+  if(gesture.pointers.size>1){ gesture.pinched=true; gesture.tapOk=false; }
+  if(state.commitTimer){clearTimeout(state.commitTimer);state.commitTimer=null;}
+  rebaseGesture(gesture);
+  try{canvas.setPointerCapture(ev.pointerId);}catch(e){}
+});
+canvas.addEventListener("pointermove",function(ev){
+  var g=gesture;
+  if(!g||!g.pointers.has(ev.pointerId)) return;
+  var r=canvas.getBoundingClientRect();
+  g.pointers.set(ev.pointerId,{x:ev.clientX-r.left,y:ev.clientY-r.top});
+  var mid=gestureMid(g), dist=gestureDist(g);
+  if(!g.moved){
+    var midMoved=Math.hypot(mid.x-g.startMid.x,mid.y-g.startMid.y);
+    var pinchMoved=g.pointers.size>1&&Math.abs(dist-g.startDist)>=12;
+    if(midMoved<10&&!pinchMoved) return;
+    g.moved=true; g.tapOk=false;
+  }
+  var desired=g.startEffM;
+  if(g.pointers.size>1&&g.startDist>0) desired=clampWidthM(g.startEffM*g.startDist/dist);
+  setViewAnchored(g.startCenter,g.startEffM,g.startMid.x,g.startMid.y,mid.x,mid.y,desired);
+  drawPlot(); applyBasePreview(); updateZoomUI();
+});
+function endPointer(ev,cancelled){
+  var g=gesture;
+  if(!g||!g.pointers.has(ev.pointerId)) return;
+  var r=canvas.getBoundingClientRect();
+  var upX=ev.clientX-r.left, upY=ev.clientY-r.top;
+  g.pointers.delete(ev.pointerId);
+  if(g.pointers.size>0){ rebaseGesture(g); return; }
+  gesture=null;
+  if(g.moved||g.pinched){ commitMapView(); return; }
+  if(cancelled||!g.tapOk) return;
+  /* a still tap adds a boundary point in both modes (walk mode: manual point) */
+  var tapPt=unproject(upX,upY,r.width,r.height);
+  tapPt.manual=true;
+  addPoint(tapPt,true);
+  refresh();
+  if(state.mode==="walk") toast("已手動加入邊界點 "+state.points.length+"（地圖點選）");
+}
+canvas.addEventListener("pointerup",function(ev){endPointer(ev,false);});
+canvas.addEventListener("pointercancel",function(ev){endPointer(ev,true);});
+var lastCanvasW=canvas.clientWidth;
+window.addEventListener("resize",function(){
+  var w=canvas.clientWidth;
+  if(lastCanvasW&&Math.abs(w-lastCanvasW)>1){
+    /* keep the same zoom level across rotation/resize: visible width scales with canvas */
+    state.widthM=clampWidthM(state.widthM*w/lastCanvasW);
+    updateEffWidth();
+    drawPlot(); applyBasePreview(); updateZoomUI(); scheduleMapCommit();
+  }else drawPlot();
+  lastCanvasW=w;
+});
+
+/* ---------- refresh outputs ---------- */
+function refresh(){
+  var m2=areaM2(), measured=measuredM2();
+  $("ptText").textContent=state.points.length+" 點";
+  $("clearPtsBtn").disabled=state.points.length===0&&!$("manualArea").value;
+  $("distText").textContent=fmt(state.mode==="walk"?state.walkDist:perimeterM(state.points))+" m";
+  if(m2>0){
+    $("badgeFen").textContent=fmt(m2/FEN_M2,2)+" 分地";
+    $("badgeSub").textContent=fmt(m2/10000,3)+" 公頃・"+fmt(m2)+" ㎡";
+    $("areaFen").textContent=fmt(m2/FEN_M2,2)+" 分地";
+    $("areaHa").textContent=fmt(m2/10000,3);
+    $("areaM2").textContent=fmt(m2);
+    $("areaJia").textContent=fmt(m2/JIA_M2,3);
+    $("areaPing").textContent=fmt(m2/PING_M2);
+  }else{
+    $("badgeFen").textContent="— 分地";
+    $("badgeSub").textContent=state.points.length?("已點 "+state.points.length+" 點，至少 3 點算面積"):"點至少 3 個角開始計算";
+    $("areaFen").textContent="— 分地";$("areaHa").textContent="—";$("areaM2").textContent="—";$("areaJia").textContent="—";$("areaPing").textContent="—";
+  }
+  drawPlot(); updateZoomUI(); calc(); updateAirQuery();
+}
+/* chemicals: 1-3 kinds, each with name + dose per hectare */
+function chemInputs(){
+  return Array.prototype.map.call(document.querySelectorAll("#chemList .chem-block"),function(block){
+    return {name:block.querySelector(".chem-name").value.trim(),
+      dose:parseFloat(block.querySelector(".chem-dose").value),
+      unit:block.querySelector(".chem-unit").value};
+  });
+}
+function renumberChems(){
+  var blocks=document.querySelectorAll("#chemList .chem-block");
+  blocks.forEach(function(block,i){
+    block.querySelector(".chem-title").textContent="藥劑 "+(i+1);
+    block.querySelector(".chem-name").setAttribute("aria-label","藥劑 "+(i+1)+" 名稱");
+    block.querySelector(".chem-dose").setAttribute("aria-label","藥劑 "+(i+1)+" 每公頃用藥量");
+    block.querySelector(".chem-unit").setAttribute("aria-label","藥劑 "+(i+1)+" 用藥量單位");
+    var rm=block.querySelector(".chem-remove");
+    if(rm) rm.setAttribute("aria-label","移除藥劑 "+(i+1));
+  });
+  var btn=$("addChemBtn");
+  if(blocks.length>=3){ btn.disabled=true; btn.textContent="已加入 3 種藥劑（最多 3 種）"; }
+  else{ btn.disabled=false; btn.textContent="＋ 加入第 "+(blocks.length+1)+" 種藥劑（混藥）"; }
+}
+$("addChemBtn").addEventListener("click",function(){
+  var count=document.querySelectorAll("#chemList .chem-block").length;
+  if(count>=3) return;
+  var block=document.createElement("div");
+  block.className="chem-block";
+  block.innerHTML='<div class="chem-head"><span class="chem-title"></span>'+
+    '<button type="button" class="chem-remove">移除</button></div>'+
+    '<div class="grid">'+
+    '<div class="field full"><label>藥劑名稱</label><input type="text" class="chem-name" placeholder="藥劑商品名／有效成分"></div>'+
+    '<div class="field"><label>每公頃用藥量</label>'+
+    '<div class="unitrow"><input type="number" class="chem-dose" inputmode="decimal" min="0" step="any" placeholder="例如 500">'+
+    '<select class="inp chem-unit"><option>mL</option><option>g</option><option>L</option><option>kg</option></select></div>'+
+    '</div></div>';
+  block.querySelector(".chem-remove").addEventListener("click",function(){
+    block.remove(); renumberChems(); calc();
+  });
+  $("chemList").appendChild(block);
+  renumberChems(); calc();
+  block.querySelector(".chem-name").focus();
+});
+$("chemList").addEventListener("input",calc);
+$("chemList").addEventListener("change",calc);
+function calc(){
+  var m2=areaM2(), ha=m2/10000, fen=m2/FEN_M2;
+  var waterHa=parseFloat($("waterPerHa").value), tank=parseFloat($("tankL").value);
+  var feeRate=parseFloat($("feePerFen").value);
+  var water=(isFinite(waterHa)&&ha>0)?waterHa*ha:null;
+  var tanks=null, firstWater=null, lastWater=null;
+  if(water!=null&&isFinite(tank)&&tank>0){
+    tanks=Math.ceil(water/tank-1e-9);
+    lastWater=water-(tanks-1)*tank;
+    firstWater=Math.min(tank,water);
+  }
+  var chems=chemInputs().map(function(c,i){
+    var total=(isFinite(c.dose)&&ha>0)?c.dose*ha:null;
+    var perL=(total!=null&&water!=null&&water>0)?total/water:null;
+    return {index:i+1,name:c.name,dose:isFinite(c.dose)?c.dose:null,unit:c.unit,total:total,
+      perTank:(perL!=null&&firstWater!=null)?perL*firstWater:null,
+      lastTank:(perL!=null&&lastWater!=null&&tanks>1)?perL*lastWater:null};
+  });
+  $("rArea").textContent=m2>0?fmt(fen,2)+" 分地（"+fmt(ha,3)+" 公頃）":"尚未量測";
+  $("rChems").innerHTML=chems.map(function(c){
+    var label="藥劑 "+c.index+(c.name?"「"+esc(c.name)+"」":"");
+    var perTankText=c.perTank!=null
+      ?fmt(c.perTank,c.perTank<10?2:1)+" "+esc(c.unit)+(c.lastTank!=null?"（最後一桶 "+fmt(c.lastTank,c.lastTank<10?2:1)+" "+esc(c.unit)+"）":"")
+      :"填用水量與藥桶容量後計算";
+    return '<div class="row"><span>'+label+' 配藥量（總）</span><b>'+
+      (c.total!=null?fmt(c.total,c.total<10?2:1)+" "+esc(c.unit):"—")+'</b></div>'+
+      '<div class="row chem-sub"><span>'+label+' 每桶量</span><b>'+perTankText+'</b></div>';
+  }).join("");
+  $("rWater").textContent=water!=null?fmt(water,1)+" L":"—";
+  if(tanks!=null){
+    $("rTanks").textContent=tanks+" 桶";
+    $("rPerTank").textContent=fmt(firstWater,1)+" L";
+    $("rLastTank").textContent=tanks>1?fmt(lastWater,1)+" L":"只有一桶";
+  }else{ $("rTanks").textContent="—";$("rPerTank").textContent="—";$("rLastTank").textContent="—"; }
+  $("rFee").textContent=(m2>0&&isFinite(feeRate))?"NT$ "+fmt(Math.round(fen*feeRate))+"（"+fmt(fen,2)+" 分 × "+fmt(feeRate)+" 元）":"—";
+  return {m2:m2,ha:ha,fen:fen,chems:chems,water:water,tanks:tanks,
+    fee:(m2>0&&isFinite(feeRate))?Math.round(fen*feeRate):null,feeRate:isFinite(feeRate)?feeRate:null};
+}
+["waterPerHa","tankL","feePerFen","manualArea"].forEach(function(id){$(id).addEventListener("input",refresh);});
+renumberChems();
+$("scaleSel").addEventListener("change",function(){
+  if($("scaleSel").value==="custom") return;
+  state.widthM=parseFloat($("scaleSel").value)||120;
+  mountMap();refresh();
+});
+$("recenterBtn").addEventListener("click",function(){
+  if(!state.gps){toast("先按地圖右側「定位」圖示");return;}
+  state.center=state.gps;mountMap();refresh();
+});
+
+/* ---------- mode / measure tools ---------- */
+/* append a boundary point; in walk mode keep track distance/last point in
+   step so auto GPS points continue from a manually added point */
+function addPoint(pt,manual){
+  if(state.mode==="walk"){
+    if(state.lastWalkPt) state.walkDist+=distM(state.lastWalkPt,pt);
+    state.lastWalkPt=pt;
+    if(manual&&!state.walking&&!state.walkDone) state.manualSeed=true;
+  }
+  state.points.push(pt);
+}
+function recomputeWalk(){
+  state.walkDist=0;
+  for(var i=1;i<state.points.length;i++) state.walkDist+=distM(state.points[i-1],state.points[i]);
+  state.lastWalkPt=state.points.length?state.points[state.points.length-1]:null;
+  if(!state.points.length) state.manualSeed=false;
+}
+function setMode(mode){
+  state.mode=mode;
+  $("modeTap").classList.toggle("on",mode==="tap");
+  $("modeWalk").classList.toggle("on",mode==="walk");
+  $("walkBtn").hidden=mode!=="walk";
+  $("mapStack").classList.toggle("walkmode",mode==="walk");
+  var gpsBtn=$("gpsPtBtn");
+  gpsBtn.textContent=mode==="walk"?"＋ 手動點":"＋ GPS 點";
+  gpsBtn.setAttribute("aria-label",mode==="walk"?"手動加入邊界點（目前 GPS 位置）":"以目前 GPS 位置加入邊界點");
+  gpsBtn.title=mode==="walk"?"手動加入邊界點（目前 GPS 位置）":"以目前 GPS 位置加入邊界點";
+  $("measureHint").textContent=mode==="tap"
+    ?"直接在地圖上依序輕點田的每個角（拖曳移動地圖、雙指捏合或左側＋／－縮放，移動／縮放不會誤加點），至少 3 點即時算面積；站在角落也可按右下角「＋ GPS 點」。點錯按「復原一點」。"
+    :"先按右側「定位」，再按地圖右下角「▶ 開始」沿田邊走一圈，回到起點按「完成」，軌跡與面積即時顯示。走到田角可按「＋ 手動點」以目前 GPS 位置加邊界點，也可直接輕點地圖加點（拖曳移動、雙指捏合或左側＋／－縮放不會誤加）；手動點以橘色標示。走的時候保持螢幕開啟，GPS 精確度越小越準。";
+  refresh();
+}
+$("modeTap").addEventListener("click",function(){setMode("tap")});
+$("modeWalk").addEventListener("click",function(){setMode("walk")});
+$("undoBtn").addEventListener("click",function(){
+  state.points.pop();
+  if(state.mode==="walk") recomputeWalk();
+  refresh();
+});
+$("clearBtn").addEventListener("click",function(){
+  state.points=[];state.walkDist=0;state.lastWalkPt=null;state.manualSeed=false;state.walkDone=false;
+  $("manualArea").value="";refresh();toast("已清除，重新量測");
+});
+$("clearPtsBtn").addEventListener("click",function(){
+  if(state.walking) stopWalk();
+  state.points=[];state.walkDist=0;state.lastWalkPt=null;state.manualSeed=false;state.walkDone=false;
+  $("manualArea").value="";refresh();
+  toast("已清除邊界點，重新點選");
+});
+$("gpsPtBtn").addEventListener("click",function(){
+  if(!state.gps){toast("先按地圖右側「定位」圖示");return;}
+  addPoint({lat:state.gps.lat,lng:state.gps.lng,manual:true},true);refresh();
+  toast(state.mode==="walk"
+    ?"已手動加入邊界點 "+state.points.length+"（目前 GPS）"
+    :"已加入邊界點 "+state.points.length);
+});
+
+/* ---------- GPS + weather ---------- */
+var WX_DESC={0:"晴",1:"大致晴",2:"多雲",3:"陰",45:"霧",48:"霧",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",
+ 61:"小雨",63:"雨",65:"大雨",71:"雪",73:"雪",75:"大雪",80:"陣雨",81:"陣雨",82:"強陣雨",95:"雷雨",96:"雷雨",99:"雷雨"};
+var DIRS=["北","東北","東","東南","南","西南","西","西北"];
+function setVerdict(level,main,sub){
+  var v=$("verdict");v.className="verdict "+level;
+  $("verdictMain").textContent=main;$("verdictSub").textContent=sub;
+}
+var DEFAULT_POS={lat:24.8138,lng:120.9675,label:"預設位置（新竹）"};
+function updateWxBadge(level,wx,sourceLabel){
+  var judge=$("wxBadgeJudge");
+  var labels={ok:"✓ 可施藥",warn:"⚠ 注意",stop:"✕ 建議停噴",fail:"⚠ 氣象抓取失敗",loading:"氣象抓取中…"};
+  judge.className="judge "+level;
+  judge.textContent=(labels[level]||labels.loading)+
+    (wx&&sourceLabel&&sourceLabel.indexOf("預設")===0?"（預設位置）":"");
+  if(wx){
+    $("wxBadgeMain").innerHTML='<span class="k">風</span> '+wx.windMs.toFixed(1)+" m/s "+esc(wx.windDir)+"風・"+
+      wx.temp+'°C・<span class="k">濕</span> '+wx.hum+"%";
+    $("wxBadgeSun").innerHTML='<span class="k">日出</span> '+(wx.sunrise||"—")+
+      '・<span class="k">日落</span> '+(wx.sunset||"—");
+  }
+}
+function judgeWeather(wx,sourceLabel){
+  var reasons=[],level="ok";
+  if(wx.windMs>=3){level="stop";reasons.push("風速 "+wx.windMs.toFixed(1)+" m/s 達停噴門檻");}
+  else if(wx.windMs>=2){level="warn";reasons.push("風速偏大，注意飄散");}
+  if(wx.temp<15||wx.temp>35){if(level==="ok")level="warn";reasons.push("溫度 "+wx.temp+"°C 不在 15–35°C");}
+  if(wx.rainProb!=null&&wx.rainProb>=50){if(level==="ok")level="warn";reasons.push("降雨機率 "+wx.rainProb+"%");}
+  var now=new Date(), mins=now.getHours()*60+now.getMinutes();
+  if(wx.sunriseMin!=null&&(mins<wx.sunriseMin||mins>wx.sunsetMin)){if(level==="ok")level="warn";reasons.push("日出前／日落後作業");}
+  var suffix=sourceLabel&&sourceLabel.indexOf("預設")===0?"（預設位置，定位後更新）":"";
+  if(level==="ok") setVerdict("ok","✓ 可施藥","風速、溫度在適合範圍"+suffix);
+  else if(level==="warn") setVerdict("warn","⚠ 注意",reasons.join("；")+suffix);
+  else setVerdict("stop","✕ 建議停噴",reasons.join("；")+suffix);
+  updateWxBadge(level,wx,sourceLabel);
+}
+function wxFail(reason){
+  /* Last resort in webviews that block fetch() to weather hosts but load
+     images (map tiles prove img transport works): show the wttr.in
+     weather picture for the same coordinates so real weather is visible
+     even when no JSON source answers. */
+  if(state.wxPos){
+    var img=$("wxImg");
+    var src="https://wttr.in/"+state.wxPos.lat.toFixed(4)+","+state.wxPos.lng.toFixed(4)+".png";
+    if(img.getAttribute("src")!==src) img.src=src;
+    $("wxImgWrap").classList.add("open");
+  }
+  var box=$("wxError");
+  box.textContent="氣象抓取失敗："+reason+"。請檢查網路後按「重新抓氣象」再試"+
+    (state.weather?"（下方仍顯示上次抓到的氣象）":"")+"。";
+  box.classList.add("open");
+  if(!state.weather){
+    setVerdict("warn","⚠ 氣象抓取失敗",reason+"，按「重新抓氣象」再試");
+    updateWxBadge("fail",null);
+  }
+  $("wxRetryBtn").textContent="↻ 重新抓氣象（重試）";
+}
+/* Weather providers, tried in order until one answers. A single source
+   failing (host blocked in the app webview, service down) used to leave
+   the badge stuck on 氣象抓取失敗 with no data at all. */
+function fetchJSON(url,timeoutMs){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},timeoutMs||7000):null;
+  return fetch(url,Object.assign({mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"},ctrl?{signal:ctrl.signal}:{})).then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function toMin(s){ if(!s) return null; var p=s.split(":"); return (+p[0])*60+(+p[1]); }
+function ampmTo24(s){
+  var m=/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i.exec(String(s||"").trim());
+  if(!m) return "";
+  var h=+m[1]%12; if(/pm/i.test(m[3])) h+=12;
+  return (h<10?"0":"")+h+":"+m[2];
+}
+/* sunrise/sunset computed locally (NOAA solar approximation, Taipei time)
+   so the MET Norway path needs no extra network call */
+function sunTimes(lat,lng){
+  var now=new Date();
+  var start=new Date(now.getFullYear(),0,0);
+  var doy=Math.floor((now-start)/86400000);
+  var lngHour=lng/15;
+  function calc(isSunrise){
+    var t=doy+((isSunrise?6:18)-lngHour)/24;
+    var M=(0.9856*t)-3.289;
+    var L=M+1.916*Math.sin(toRad(M))+0.020*Math.sin(toRad(2*M))+282.634;
+    L=((L%360)+360)%360;
+    var RA=Math.atan(0.91764*Math.tan(toRad(L)))*180/Math.PI;
+    RA=((RA%360)+360)%360;
+    RA+=(Math.floor(L/90)*90-Math.floor(RA/90)*90);
+    RA/=15;
+    var sinDec=0.39782*Math.sin(toRad(L));
+    var cosDec=Math.cos(Math.asin(sinDec));
+    var cosH=(Math.cos(toRad(90.833))-sinDec*Math.sin(toRad(lat)))/
+      (cosDec*Math.cos(toRad(lat)));
+    if(cosH>1||cosH<-1) return "";
+    var H=isSunrise?360-Math.acos(cosH)*180/Math.PI:Math.acos(cosH)*180/Math.PI;
+    H/=15;
+    var T=H+RA-0.06571*t-6.622;
+    var UT=((T-lngHour)%24+24)%24;
+    var local=(UT+8)%24; /* Asia/Taipei UTC+8, no DST */
+    var h=Math.floor(local), m=Math.round((local-h)*60);
+    if(m===60){ m=0; h=(h+1)%24; }
+    return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+  }
+  return {sunrise:calc(true),sunset:calc(false)};
+}
+function wxOpenMeteo(lat,lng){
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lng+
+    "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m"+
+    "&hourly=precipitation_probability&daily=sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=1";
+  return fetchJSON(url).then(function(d){
+    if(!d||!d.current) throw new Error("資料不完整");
+    var c=d.current, hour=new Date().getHours();
+    var sunrise=((d.daily&&d.daily.sunrise&&d.daily.sunrise[0])||"").slice(11,16);
+    var sunset=((d.daily&&d.daily.sunset&&d.daily.sunset[0])||"").slice(11,16);
+    return {provider:"Open-Meteo",timeText:String(c.time).replace("T"," "),
+      wx:{desc:WX_DESC[c.weather_code]||"—",temp:c.temperature_2m,hum:c.relative_humidity_2m,
+        windMs:c.wind_speed_10m/3.6,windDir:DIRS[Math.round(c.wind_direction_10m/45)%8],
+        rainProb:d.hourly&&d.hourly.precipitation_probability?d.hourly.precipitation_probability[hour]:null,
+        sunrise:sunrise,sunset:sunset}};
+  });
+}
+function metDesc(symbol){
+  var s=String(symbol||"");
+  if(s.indexOf("thunder")>=0) return "雷雨";
+  if(s.indexOf("heavyrain")>=0) return "大雨";
+  if(s.indexOf("lightrain")>=0||s.indexOf("rainshowers")>=0) return "陣雨";
+  if(s.indexOf("rain")>=0) return "雨";
+  if(s.indexOf("snow")>=0||s.indexOf("sleet")>=0) return "雪";
+  if(s.indexOf("fog")>=0) return "霧";
+  if(s.indexOf("partlycloudy")>=0) return "多雲";
+  if(s.indexOf("cloudy")>=0) return "陰";
+  if(s.indexOf("fair")>=0) return "大致晴";
+  if(s.indexOf("clearsky")>=0) return "晴";
+  return "—";
+}
+function wxMetNorway(lat,lng){
+  var url="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+
+    lat.toFixed(4)+"&lon="+lng.toFixed(4);
+  return fetchJSON(url).then(function(d){
+    var sun=sunTimes(lat,lng);
+    var ts=d&&d.properties&&d.properties.timeseries;
+    if(!ts||!ts.length) throw new Error("資料不完整");
+    var now=Date.now(), best=ts[0];
+    ts.forEach(function(t){
+      if(Math.abs(new Date(t.time)-now)<Math.abs(new Date(best.time)-now)) best=t;
+    });
+    var det=best.data.instant.details;
+    var symbol=((best.data.next_1_hours||best.data.next_6_hours||{}).summary||{}).symbol_code;
+    return {provider:"MET Norway",
+      timeText:new Date(best.time).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false}),
+      wx:{desc:metDesc(symbol),temp:Math.round(det.air_temperature*10)/10,
+        hum:Math.round(det.relative_humidity),
+        windMs:det.wind_speed,windDir:DIRS[Math.round(det.wind_from_direction/45)%8],
+        rainProb:null,sunrise:sun.sunrise||"",sunset:sun.sunset||""}};
+  });
+}
+var WWO_DESC={113:"晴",116:"多雲",119:"陰",122:"陰",143:"霧",176:"局部陣雨",179:"局部雪",
+ 182:"雨雪",185:"毛毛雨",200:"雷雨",227:"雪",230:"大雪",248:"霧",260:"霧",263:"毛毛雨",
+ 266:"毛毛雨",281:"毛毛雨",284:"毛毛雨",293:"小雨",296:"小雨",299:"雨",302:"雨",305:"大雨",
+ 308:"大雨",311:"雨",314:"雨",317:"雨雪",320:"雪",323:"雪",326:"雪",329:"雪",332:"大雪",
+ 335:"大雪",338:"大雪",350:"雨雪",353:"陣雨",356:"陣雨",359:"強陣雨",362:"雨雪",365:"雨雪",
+ 368:"雪",371:"雪",374:"雨雪",377:"雨雪",386:"雷陣雨",389:"雷雨",392:"雷雪",395:"大雪"};
+function wxWttr(lat,lng){
+  var url="https://wttr.in/"+lat.toFixed(4)+","+lng.toFixed(4)+"?format=j1";
+  return fetchJSON(url,9000).then(function(d){
+    var c=d&&d.current_condition&&d.current_condition[0];
+    if(!c) throw new Error("資料不完整");
+    var day=(d.weather&&d.weather[0])||{};
+    var astro=(day.astronomy&&day.astronomy[0])||{};
+    var hour=new Date().getHours(), rainProb=null;
+    (day.hourly||[]).forEach(function(h){
+      if(Math.abs((+h.time)/100-hour)<=1&&h.chanceofrain!=null) rainProb=+h.chanceofrain;
+    });
+    return {provider:"wttr.in",timeText:"觀測 "+(c.observation_time||""),
+      wx:{desc:WWO_DESC[+c.weatherCode]||((c.weatherDesc&&c.weatherDesc[0]&&c.weatherDesc[0].value)||"—"),
+        temp:+c.temp_C,hum:+c.humidity,
+        windMs:(+c.windspeedKmph)/3.6,windDir:DIRS[Math.round((+c.winddirDegree)/45)%8],
+        rainProb:rainProb,
+        sunrise:ampmTo24(astro.sunrise),sunset:ampmTo24(astro.sunset)}};
+  });
+}
+var wxSeq=0;
+function fetchWeather(lat,lng,sourceLabel){
+  var seq=++wxSeq;
+  $("wxRetryBtn").disabled=true;
+  $("wxRetryBtn").textContent="抓氣象中…";
+  if(!state.weather) updateWxBadge("loading",null);
+  state.wxPos={lat:lat,lng:lng};
+  var providers=[wxOpenMeteo,wxMetNorway,wxWttr];
+  /* Race all providers at once (first success wins) instead of waiting
+     out each timeout in sequence, then one retry round: in the app
+     webview a single blocked/slow host used to stall or fail the badge
+     even when another source would have answered. */
+  function raceOnce(){
+    return new Promise(function(resolve,reject){
+      var pending=providers.length, errors=[], done=false;
+      providers.forEach(function(fn){
+        fn(lat,lng).then(function(res){ if(!done){done=true;resolve(res);} },
+        function(err){
+          errors.push(err&&err.name==="AbortError"?"連線逾時":(err&&err.message?err.message:"連線失敗"));
+          if(--pending===0&&!done) reject(new Error(errors.join("；")));
+        });
+      });
+    });
+  }
+  return raceOnce().catch(function(){
+    return new Promise(function(r){setTimeout(r,1500);}).then(raceOnce);
+  }).then(function(res){
+    if(seq!==wxSeq) return;
+    var wx=res.wx;
+    wx.sunriseMin=toMin(wx.sunrise); wx.sunsetMin=toMin(wx.sunset);
+    wx.time=res.timeText; wx.source=sourceLabel;
+    state.weather=wx;
+    $("wxDesc").textContent=wx.desc;
+    $("wxWind").innerHTML=wx.windMs.toFixed(1)+' <small>m/s</small>';
+    $("wxDir").textContent=wx.windDir+"風";
+    $("wxRain").innerHTML=(wx.rainProb==null?"—":wx.rainProb+' <small>%</small>');
+    $("wxTemp").innerHTML=wx.temp+' <small>°C</small>';
+    $("wxHum").innerHTML=wx.hum+' <small>%</small>';
+    $("wxSunrise").textContent=wx.sunrise||"—";
+    $("wxSunset").textContent=wx.sunset||"—";
+    $("wxError").classList.remove("open");
+    $("wxImgWrap").classList.remove("open");
+    $("wxSub").textContent="已依"+sourceLabel+"更新（"+res.provider+"，"+res.timeText+"，座標 "+
+      lat.toFixed(4)+", "+lng.toFixed(4)+"）。"+
+      (sourceLabel.indexOf("預設")===0?"按地圖右側「定位」改依田區 GPS 位置。":"再按一次定位可重新抓取。");
+    judgeWeather(wx,sourceLabel);
+  }).catch(function(err){
+    if(seq!==wxSeq) return;
+    wxFail("三個氣象來源都連不上（"+(err&&err.message?err.message:"網路連線失敗")+"）");
+  }).then(function(){
+    if(seq!==wxSeq) return;
+    $("wxRetryBtn").disabled=false;
+    if(!$("wxError").classList.contains("open")) $("wxRetryBtn").textContent="↻ 重新抓氣象";
+  });
+}
+function loadWeather(){
+  if(state.gps) return fetchWeather(state.gps.lat,state.gps.lng,"定位座標");
+  return fetchWeather(DEFAULT_POS.lat,DEFAULT_POS.lng,DEFAULT_POS.label);
+}
+$("wxRetryBtn").addEventListener("click",loadWeather);
+function onPosition(pos,fetchWx){
+  state.gps={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  state.accuracy=pos.coords.accuracy;
+  state.center=state.gps;
+  $("gpsText").textContent=state.gps.lat.toFixed(6)+", "+state.gps.lng.toFixed(6);
+  $("accText").textContent="±"+Math.round(state.accuracy)+" m";
+  mountMap(); drawPlot(); updateAirQuery();
+  if(fetchWx){
+    setVerdict("","抓氣象中…","依定位座標查詢");
+    fetchWeather(state.gps.lat,state.gps.lng,"定位座標");
+  }
+}
+$("locBtn").addEventListener("click",function(){
+  if(!navigator.geolocation){
+    toast("這台裝置不支援定位，氣象先用預設位置");
+    wxFail("這台裝置不支援定位");
+    return;
+  }
+  setVerdict("","定位中…","請允許定位權限");
+  navigator.geolocation.getCurrentPosition(function(pos){onPosition(pos,true);},
+    function(err){
+      var reason=err.code===1?"定位權限被拒絕，請在 Safari 允許定位"
+        :err.code===3?"定位逾時，訊號較弱":"定位失敗（"+err.message+"）";
+      toast(reason);
+      if(state.weather){
+        judgeWeather(state.weather,state.weather.source);
+        $("wxSub").textContent=reason+"。目前顯示"+(state.weather.source||"先前")+"的氣象，允許定位後再按定位圖示更新。";
+      }else{
+        setVerdict("warn","⚠ 定位失敗",reason);
+        loadWeather();
+      }
+    },
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+/* page load: show weather right away from the default position,
+   replaced by GPS weather once the user locates */
+loadWeather();
+
+/* walk tracking */
+$("walkBtn").addEventListener("click",function(){
+  if(state.walking){ stopWalk(); return; }
+  if(!navigator.geolocation){toast("這台裝置不支援定位");return;}
+  /* keep boundary points manually added before starting; a fresh re-walk clears */
+  if(!(state.manualSeed&&state.points.length)){
+    state.points=[];state.walkDist=0;state.lastWalkPt=null;
+  }
+  state.manualSeed=false;state.walkDone=false;state.walking=true;
+  if(state.gps){state.center=state.gps;mountMap();}
+  var btn=$("walkBtn");btn.textContent="■ 完成";btn.classList.add("recording");
+  if(navigator.wakeLock&&navigator.wakeLock.request){
+    navigator.wakeLock.request("screen").then(function(wl){state.wakeLock=wl;}).catch(function(){});
+  }
+  state.watchId=navigator.geolocation.watchPosition(function(pos){
+    var pt={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    state.gps=pt;state.accuracy=pos.coords.accuracy;
+    if(distM(state.center,pt)>plotWidthM()*0.36){state.center=pt;mountMap();}
+    $("gpsText").textContent=pt.lat.toFixed(6)+", "+pt.lng.toFixed(6);
+    $("accText").textContent="±"+Math.round(state.accuracy)+" m";
+    if(!state.lastWalkPt||distM(state.lastWalkPt,pt)>=2) addPoint(pt,false);
+    refresh();
+  },function(err){toast("GPS 訊號問題："+err.message);},
+  {enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  toast("開始記錄，沿田邊走一圈");
+  refresh();
+});
+function stopWalk(){
+  state.walking=false;state.walkDone=true;state.manualSeed=false;
+  if(state.watchId!=null) navigator.geolocation.clearWatch(state.watchId);
+  state.watchId=null;
+  if(state.wakeLock){state.wakeLock.release().catch(function(){});state.wakeLock=null;}
+  var btn=$("walkBtn");btn.textContent="▶ 開始";btn.classList.remove("recording");
+  mountMap();refresh();
+  toast(state.points.length>=3?"完成，面積 "+fmt(areaM2()/FEN_M2,2)+" 分地":"點數太少，請沿田邊多走一段");
+}
+
+/* ---------- layers ---------- */
+function bindToggle(id,panelId){$(id).addEventListener("click",function(){
+  var on=$(id).getAttribute("aria-checked")!=="true";
+  $(id).setAttribute("aria-checked",String(on));
+  $(panelId).classList.toggle("open",on);drawPlot();
+});}
+/* land parcel layer: map rail icon and section-2 switch stay in sync */
+function setLandLayer(on){
+  $("landToggle").setAttribute("aria-checked",String(on));
+  $("landPanel").classList.toggle("open",on);
+  $("landRailBtn").classList.toggle("on",on);
+  $("landRailBtn").setAttribute("aria-pressed",String(on));
+  drawPlot();
+}
+function toggleLandLayer(fromRail){
+  var on=$("landToggle").getAttribute("aria-checked")!=="true";
+  setLandLayer(on);
+  if(fromRail){
+    var sec=$("landSection").value.trim(), no=$("landNo").value.trim();
+    toast(on?("地段圖層開啟"+(sec||no?"："+sec+" "+no:"（到第 2 區填地段地號）")):"地段圖層關閉");
+  }
+}
+$("landToggle").addEventListener("click",function(){toggleLandLayer(false);});
+$("landRailBtn").addEventListener("click",function(){toggleLandLayer(true);});
+/* airspace layer: map rail icon and section-2 switch stay in sync */
+function setAirLayer(on){
+  if(on) updateAirQuery();
+  $("airToggle").setAttribute("aria-checked",String(on));
+  $("airPanel").classList.toggle("open",on);
+  $("airRailBtn").classList.toggle("on",on);
+  $("airRailBtn").setAttribute("aria-pressed",String(on));
+  drawPlot();
+}
+function toggleAirLayer(fromRail){
+  var on=$("airToggle").getAttribute("aria-checked")!=="true";
+  setAirLayer(on);
+  if(fromRail) toast(on?("空域圖層開啟："+$("airZone").value+"（到第 2 區確認空域別）"):"空域圖層關閉");
+}
+$("airToggle").addEventListener("click",function(){toggleAirLayer(false);});
+$("airRailBtn").addEventListener("click",function(){toggleAirLayer(true);});
+/* ---------- airspace semi-auto coordinate query ----------
+   Official airspace data has no public query API for web pages, so this
+   carries the field coordinate to the CAA Drone Map in one tap (copy +
+   open), and the pilot fills back the red/yellow/green result, which
+   immediately shows the fly/no-fly judgement and application lead time. */
+function airQueryPoint(){
+  if(state.points.length>=3){
+    var lat=0,lng=0;
+    state.points.forEach(function(p){lat+=p.lat;lng+=p.lng;});
+    return {lat:lat/state.points.length,lng:lng/state.points.length,src:"田區中心（邊界點平均）"};
+  }
+  if(state.gps) return {lat:state.gps.lat,lng:state.gps.lng,src:"目前 GPS 定位"};
+  return {lat:state.center.lat,lng:state.center.lng,src:"地圖中心（先定位或點邊界會自動更新）"};
+}
+function airCoordText(){
+  var q=airQueryPoint();
+  return q.lat.toFixed(6)+", "+q.lng.toFixed(6);
+}
+function updateAirQuery(){
+  var q=airQueryPoint();
+  $("airCoord").textContent=q.lat.toFixed(6)+", "+q.lng.toFixed(6);
+  $("airCoordSrc").textContent="查詢座標（"+q.src+"）";
+  var zone=$("airZone").value, judge=$("airJudge");
+  document.querySelectorAll(".zonepick button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-zone")===zone);
+  });
+  if(zone.indexOf("綠")===0){
+    judge.className="airjudge ok";
+    judge.innerHTML="<b>✓ 綠區：可飛（120 m 以下）</b><br>仍須依規定提出活動申請，一般至少 <b>15 日前</b>；作業高度 120 m 以下，並遵守視距內、人群與建物距離等法規。";
+  }else if(zone.indexOf("黃")===0){
+    judge.className="airjudge warn";
+    judge.innerHTML="<b>⚠ 黃區：限高 60 m 可飛</b><br>作業高度不得超過 60 m；活動申請一般至少 <b>15 日前</b>，以核准內容為準。";
+  }else if(zone.indexOf("紅")===0){
+    judge.className="airjudge stop";
+    judge.innerHTML="<b>✕ 紅區：禁航，不可直接飛</b><br>須專案申請核准後才能作業，申請至少 <b>30 日前</b>提出；未核准前不要起飛。";
+  }else{
+    judge.className="airjudge";
+    judge.innerHTML="<b>尚未查詢</b><br>先用上面按鈕帶座標到民航局查詢，再點顏色填回。";
+  }
+}
+function copyAirCoord(){
+  var text=airCoordText(), done=false;
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ done=document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    toast(done?"座標已複製："+text:"複製失敗，請手動抄下座標："+text);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast("座標已複製："+text);
+    },fallback);
+  }else fallback();
+}
+$("airCopyBtn").addEventListener("click",copyAirCoord);
+/* anchor keeps its href so the official site opens in a new tab reliably;
+   the click handler only copies the coordinate first */
+$("airCopyOpen").addEventListener("click",copyAirCoord);
+document.querySelectorAll(".zonepick button").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("airZone").value=b.getAttribute("data-zone");
+    updateAirQuery(); drawPlot();
+    toast("空域別已填回："+$("airZone").value);
+  });
+});
+$("airZone").addEventListener("change",function(){updateAirQuery();drawPlot();});
+updateAirQuery();
+$("landSection").addEventListener("input",drawPlot);
+$("landNo").addEventListener("input",drawPlot);
+
+/* ---------- saved fields ---------- */
+function fieldSnapshot(){
+  return {name:$("fieldName").value.trim(),owner:$("ownerName").value.trim(),
+    operator:$("operatorName").value.trim(),crop:$("cropName").value.trim(),
+    m2:areaM2(),points:state.points.slice(),center:state.center,
+    airZone:$("airZone").value,landAddr:$("landAddr").value.trim(),
+    landSection:$("landSection").value.trim(),landNo:$("landNo").value.trim()};
+}
+function renderFields(){
+  var box=$("fieldList");
+  if(!state.fields.length){box.innerHTML='<div class="empty">還沒有儲存的田區。量好面積、填好資料後按「儲存田區」。</div>';return;}
+  box.innerHTML=state.fields.map(function(f,i){
+    return '<div class="item"><div class="head"><span class="name">'+esc(f.name||"未命名田區")+'</span>'+
+      '<span class="meta">'+fmt(f.m2/FEN_M2,2)+' 分地</span></div>'+
+      '<div class="body">田主 '+esc(f.owner||"—")+'・操作人 '+esc(f.operator||"—")+'・作物 '+esc(f.crop||"—")+'<br>'+
+      '空域 '+esc(f.airZone)+(f.landSection||f.landNo?'・'+esc(f.landSection)+' '+esc(f.landNo):'')+(f.landAddr?'・'+esc(f.landAddr):'')+'</div>'+
+      '<div class="acts"><button class="btn" type="button" data-load="'+i+'">載入這塊田</button>'+
+      '<button class="btn danger" type="button" data-delfield="'+i+'">刪除</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-load]").forEach(function(b){b.addEventListener("click",function(){
+    var f=state.fields[+b.getAttribute("data-load")];
+    $("fieldName").value=f.name;$("ownerName").value=f.owner;$("operatorName").value=f.operator;$("cropName").value=f.crop;
+    $("airZone").value=f.airZone;updateAirQuery();$("landAddr").value=f.landAddr;$("landSection").value=f.landSection;$("landNo").value=f.landNo;
+    state.points=f.points.slice();state.center=f.center;$("manualArea").value="";
+    if(!state.points.length&&f.m2>0) $("manualArea").value=(f.m2/FEN_M2).toFixed(2);
+    mountMap();refresh();toast("已載入「"+(f.name||"未命名田區")+"」");
+    document.getElementById("sec-calc").scrollIntoView({behavior:"smooth"});
+  });});
+  box.querySelectorAll("[data-delfield]").forEach(function(b){b.addEventListener("click",function(){
+    state.fields.splice(+b.getAttribute("data-delfield"),1);renderFields();
+  });});
+}
+$("saveFieldBtn").addEventListener("click",function(){
+  var f=fieldSnapshot();
+  if(!f.name){toast("先填田區命名");$("fieldName").focus();return;}
+  if(!(f.m2>0)){toast("先量面積或手動輸入面積");return;}
+  state.fields.unshift(f);renderFields();toast("已儲存田區「"+f.name+"」");
+});
+
+/* ---------- records ---------- */
+function renderRecords(){
+  var box=$("recordList");
+  if(!state.records.length){box.innerHTML='<div class="empty">還沒有紀錄。算好藥劑後按「加入施藥紀錄」。</div>';return;}
+  box.innerHTML=state.records.map(function(r,i){
+    return '<div class="item"><div class="head"><span class="name">'+esc(r.field||"未命名田區")+'</span>'+
+      '<span class="meta">'+esc(r.when)+'</span></div><div class="body">'+
+      '田主 '+esc(r.owner||"—")+'・操作人 '+esc(r.operator||"—")+'・作物 '+esc(r.crop||"—")+'<br>'+
+      '面積 '+fmt(r.fen,2)+' 分地（'+fmt(r.ha,3)+' 公頃）・空域 '+esc(r.airZone)+
+      (r.landSection||r.landNo?'・'+esc(r.landSection)+' '+esc(r.landNo):'')+(r.landAddr?'・'+esc(r.landAddr):'')+'<br>'+
+      (r.chems&&r.chems.length?r.chems.map(function(c){
+        return '藥劑 '+c.index+' '+esc(c.name||"—")+'：配藥 '+(c.total!=null?fmt(c.total,1)+" "+esc(c.unit):"—")+
+          '・每桶 '+(c.perTank!=null?fmt(c.perTank,1)+" "+esc(c.unit):"—")+
+          (c.lastTank!=null?'（最後一桶 '+fmt(c.lastTank,1)+" "+esc(c.unit)+'）':'');
+      }).join('<br>')+'<br>':'')+
+      '用水 '+(r.water!=null?fmt(r.water,1)+" L":"—")+'・'+(r.tanks!=null?r.tanks+" 桶":"—")+'<br>'+
+      '代噴費用 '+(r.fee!=null?"NT$ "+fmt(r.fee)+"（"+fmt(r.feeRate)+" 元/分）":"—")+
+      (r.weather?'<br>氣象 '+esc(r.weather):'')+
+      (r.note?'<br>備註 '+esc(r.note):'')+
+      '</div><div class="acts"><button class="btn danger" type="button" data-delrec="'+i+'">刪除這筆</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-delrec]").forEach(function(b){b.addEventListener("click",function(){
+    state.records.splice(+b.getAttribute("data-delrec"),1);renderRecords();
+  });});
+}
+$("addRecordBtn").addEventListener("click",function(){
+  var c=calc(), f=fieldSnapshot();
+  if(!(c.m2>0)){toast("先量面積或手動輸入面積");return;}
+  if(!f.name){toast("先填田區命名");$("fieldName").focus();return;}
+  var now=new Date();
+  var when=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+" "+
+    String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  var wx=state.weather?state.weather.desc+"，風速 "+state.weather.windMs.toFixed(1)+" m/s（"+state.weather.windDir+"風），"+
+    state.weather.temp+"°C，濕度 "+state.weather.hum+"%，日出 "+state.weather.sunrise+"／日落 "+state.weather.sunset:"";
+  state.records.unshift({when:when,field:f.name,owner:f.owner,operator:f.operator,crop:f.crop,
+    fen:c.fen,ha:c.ha,airZone:f.airZone,landAddr:f.landAddr,landSection:f.landSection,landNo:f.landNo,
+    chems:c.chems.filter(function(ch){return ch.name||ch.total!=null;}),
+    water:c.water,tanks:c.tanks,
+    fee:c.fee,feeRate:c.feeRate,weather:wx,note:$("noteText").value.trim(),
+    lat:state.gps?state.gps.lat:"",lng:state.gps?state.gps.lng:""});
+  renderRecords();toast("已加入施藥紀錄");
+});
+$("exportBtn").addEventListener("click",function(){
+  if(!state.records.length){toast("還沒有紀錄可匯出");return;}
+  var head=["日期時間","田區命名","田主","操作人","作物","面積(分地)","面積(公頃)","空域別","土地地址","地段","地號",
+    "藥劑1","每公頃用量1","單位1","配藥量1","每桶量1","最後一桶量1",
+    "藥劑2","每公頃用量2","單位2","配藥量2","每桶量2","最後一桶量2",
+    "藥劑3","每公頃用量3","單位3","配藥量3","每桶量3","最後一桶量3",
+    "用水量(L)","桶數","代噴費用(元)","單價(元/分地)","氣象","備註","緯度","經度"];
+  function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+  function chemCells(r){
+    var out=[];
+    for(var i=0;i<3;i++){
+      var c=(r.chems||[])[i];
+      if(c) out.push(c.name,c.dose==null?"":c.dose,c.unit,
+        c.total!=null?c.total.toFixed(1):"",c.perTank!=null?c.perTank.toFixed(1):"",
+        c.lastTank!=null?c.lastTank.toFixed(1):"");
+      else out.push("","","","","","");
+    }
+    return out;
+  }
+  var lines=[head.map(cell).join(",")].concat(state.records.map(function(r){
+    return [r.when,r.field,r.owner,r.operator,r.crop,r.fen.toFixed(2),r.ha.toFixed(3),r.airZone,r.landAddr,r.landSection,r.landNo]
+      .concat(chemCells(r))
+      .concat([r.water!=null?r.water.toFixed(1):"",r.tanks==null?"":r.tanks,
+      r.fee==null?"":r.fee,r.feeRate==null?"":r.feeRate,r.weather,r.note,r.lat,r.lng]).map(cell).join(",");
+  }));
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="施藥紀錄.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("已匯出 CSV");
+});
+
+refresh();
+})();
+</script>
+</body>
+</html>
