@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>民航局術科場地 基本級與高級G1-G3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,6 +264,232 @@ body.mode-g2.plan-uploaded #execPlanBtn{display:block}
   .stick{width:104px;height:104px;bottom:12px}
   #stepText{display:none}
 }
+
+/* ===== 主題：與「無人機新手教學」相同白色系科技主題 =====
+   白／淺灰底、藍綠格線光點、圓環節點編號、藍綠強調色、白色面板。
+   只換介面外觀；3D 場地、飛行、判定、語音與場地語意色（夜間、角錐、
+   不合格紅、ATTI 警告、投放標記）不變。 */
+:root{
+  --bg:#f5f8fa;--surface:#ffffff;--surface2:#f1f6f8;--ink:#14232e;--muted:#526b7a;
+  --line:#d3e2ea;--blue:#0b6e99;--blue-bright:#0284c7;--blue-soft:#e0f0f7;
+  --green:#1d7a4f;--green-bright:#059669;--green-soft:#e2f2e8;
+  --amber:#b25e09;--amber-soft:#fbeedd;--red:#b3372f;--red-soft:#fbe7e5;
+  --shadow:0 10px 30px rgba(15,45,65,.16);--shadow-sm:0 2px 10px rgba(20,50,70,.10);
+}
+html,body{background:linear-gradient(180deg,#ffffff 0,#eef4f7 460px,#f7fafb 100%);color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+::selection{background:var(--blue-soft)}
+button:focus-visible{outline:3px solid var(--blue-bright);outline-offset:2px}
+/* 藍綠格線＋光點：只在畫面邊緣，中央場地保持乾淨、不擋操作 */
+#app::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(13,148,136,.38) 1.5px,transparent 1.7px),
+    linear-gradient(rgba(2,132,199,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.10) 1px,transparent 1px);
+  background-size:68px 68px,34px 34px,34px 34px;background-position:17px 17px,0 0,0 0;
+  -webkit-mask-image:radial-gradient(ellipse 74% 64% at 50% 50%,transparent 56%,#000 100%);
+          mask-image:radial-gradient(ellipse 74% 64% at 50% 50%,transparent 56%,#000 100%)}
+body.bvlos #app::before{display:none}
+/* 上方白色標題帶（格線底） */
+#topbar{background-color:rgba(255,255,255,.94);
+  background-image:linear-gradient(rgba(2,132,199,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.07) 1px,transparent 1px),
+    linear-gradient(180deg,rgba(255,255,255,.96),rgba(238,247,250,.92));
+  background-size:34px 34px,34px 34px,100% 100%}
+#controls{background:rgba(255,255,255,.86);border-bottom:1.5px solid var(--line);
+  box-shadow:0 6px 18px rgba(15,45,65,.08);backdrop-filter:blur(8px)}
+.tab{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+.tab small{color:var(--muted);opacity:1}
+.tab.on{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));color:#fff;
+  border-color:transparent;box-shadow:0 8px 22px rgba(2,132,199,.35)}
+.tab.on small{color:rgba(255,255,255,.85)}
+.iconbtn{background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.95) 72%);
+  border:1.5px solid #9fc9dd;color:var(--blue);border-radius:50%;
+  box-shadow:0 4px 14px rgba(2,132,199,.20),inset 0 0 12px rgba(56,189,248,.16)}
+.ctl{background:rgba(255,255,255,.94);border:1.5px solid #bcd9e6;color:var(--ink);box-shadow:var(--shadow-sm)}
+.ctl.on{background:var(--blue-soft);border-color:var(--blue-bright);color:var(--blue);
+  box-shadow:inset 0 0 0 1.5px rgba(2,132,199,.35),var(--shadow-sm)}
+.ctl.warn.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.ctl.primary{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));
+  border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(2,132,199,.32)}
+/* 白色面板 */
+#panel,#hud{background:rgba(255,255,255,.93);border:1.5px solid var(--line);
+  box-shadow:var(--shadow);color:var(--ink)}
+#panel h1{color:#102a3a}
+#panel h1 .code{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 6px;
+  border-radius:50%;vertical-align:middle;margin-right:8px;font-size:20px;color:var(--blue);
+  background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.95) 72%);
+  border:1.5px solid var(--blue-bright);
+  box-shadow:0 4px 14px rgba(2,132,199,.28),inset 0 0 12px rgba(56,189,248,.18)}
+#stepText{color:#334e5e}
+#targetLine{color:var(--green)}
+.dot{background:var(--green-bright);box-shadow:0 0 0 4px rgba(5,150,105,.18),0 0 10px rgba(5,150,105,.55)}
+#hoverBar{background:var(--surface2);border:1px solid var(--line)}
+#hoverFill{background:linear-gradient(90deg,var(--blue-bright),var(--green-bright))}
+#hoverLabel{color:var(--green)}
+#panelToggle{background:var(--surface);border:1.5px solid var(--line);border-radius:50%;color:var(--blue)}
+#hud b{color:var(--blue)}
+#hud .lab{color:var(--muted);opacity:1}
+#attiWarn{color:var(--amber)}
+#orbitHint,#keysHint{color:var(--ink);background:rgba(255,255,255,.92);
+  border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+#cross:before,#cross:after{background:rgba(14,124,134,.95);box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+#cross i{border-color:rgba(14,124,134,.95);box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+/* 搖桿與底部動作 */
+.stick{background:radial-gradient(circle,rgba(255,255,255,.55) 0 34%,rgba(255,255,255,.88) 35% 100%);
+  border:1.5px solid #9fc9dd;box-shadow:var(--shadow),inset 0 0 18px rgba(56,189,248,.16)}
+.stick .knob{background:radial-gradient(circle at 35% 28%,#ffffff,#cfeaf5 72%);
+  border:2px solid var(--blue-bright);box-shadow:0 6px 16px rgba(15,45,65,.28)}
+.stick .cap{color:var(--ink);text-shadow:none}
+.stick .cap span,.stick .cap{background:rgba(255,255,255,.88);border:1px solid var(--line);
+  border-radius:999px;padding:2px 10px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+.stick .dir{color:var(--muted)}
+.act{background:rgba(255,255,255,.94);border:1.5px solid #bcd9e6;color:var(--ink);box-shadow:var(--shadow-sm)}
+.act.primary{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));
+  border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(2,132,199,.32)}
+/* 科目清單抽屜：圓環節點編號 */
+#drawer{color:var(--ink);border-right:1.5px solid var(--line);
+  background-color:#ffffff;
+  background-image:linear-gradient(rgba(2,132,199,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.06) 1px,transparent 1px),
+    linear-gradient(180deg,#ffffff,#eef7fa);
+  background-size:34px 34px,34px 34px,100% 100%}
+#drawer.open{box-shadow:24px 0 60px rgba(15,45,65,.25)}
+#drawer h2{color:#102a3a}
+.subj{background:rgba(255,255,255,.9);border:1.5px solid var(--line);color:var(--ink);box-shadow:var(--shadow-sm)}
+.subj.on{background:var(--blue-soft);border-color:var(--blue-bright)}
+.subj .n{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
+  padding:0;font-size:20px;color:var(--blue);
+  background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.95) 72%);
+  border:1.5px solid var(--blue-bright);
+  box-shadow:0 4px 14px rgba(2,132,199,.25),inset 0 0 12px rgba(56,189,248,.16)}
+.subj.on .n{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));
+  border-color:transparent;color:#fff}
+.subj span{color:var(--muted)}
+.subj .done{color:var(--green)}
+#drawer footer{color:var(--muted);border-top:1.5px solid var(--line)}
+#drawer footer a{color:var(--blue)}
+/* 科目卡 */
+#sheet{background:#ffffff;color:var(--ink);border:1.5px solid var(--line);
+  box-shadow:0 -14px 44px rgba(15,45,65,.22)}
+#sheet h2{color:#102a3a}
+#sheet p{color:var(--muted)}
+#sheetClose{background:var(--surface2);border:1.5px solid var(--line);border-radius:50%;color:var(--blue)}
+.check{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
+.check .box{background:#fff;border-color:#9fc9dd;color:#fff}
+.check.marked .box{background:var(--green-bright);border-color:var(--green-bright)}
+#sheet .foot button{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
+#sheet .foot .go{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));
+  border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(2,132,199,.30)}
+/* 提示、倒數、停懸讀秒 */
+#toast{background:rgba(255,255,255,.96);border:1.5px solid var(--green-bright);
+  color:var(--green);box-shadow:var(--shadow)}
+#countNum{color:var(--blue);
+  text-shadow:0 3px 0 #ffffff,0 6px 0 rgba(2,132,199,.35),0 14px 44px rgba(15,45,65,.35)}
+#countdown.go #countNum{color:var(--green);
+  text-shadow:0 3px 0 #ffffff,0 6px 0 rgba(5,150,105,.35),0 14px 44px rgba(15,45,65,.35)}
+#countSub{color:var(--ink);background:rgba(255,255,255,.94);border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+#bigHoverDisc{background:radial-gradient(circle,rgba(255,255,255,.94) 0 58%,rgba(224,242,248,.75) 72%,transparent 74%);
+  border:3px solid var(--blue-bright);box-shadow:0 10px 44px rgba(15,45,65,.28),inset 0 0 22px rgba(56,189,248,.20)}
+#bigHoverNum{color:var(--blue);text-shadow:0 4px 0 rgba(224,242,248,.95)}
+#bigHoverLabel{color:var(--ink);background:rgba(255,255,255,.94);border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+#bigHoverBar{background:rgba(255,255,255,.85);border:1px solid var(--line)}
+#bigHoverFill{background:linear-gradient(90deg,var(--blue-bright),var(--green-bright))}
+/* 不合格判定：紅色語意保留，改白卡 */
+#failOverlay{background:rgba(179,55,47,.30)}
+#failCard{background:#ffffff;border-color:var(--red)}
+@keyframes failPulse{from{box-shadow:0 0 0 4px rgba(179,55,47,.22),0 24px 80px rgba(15,45,65,.35)}
+  to{box-shadow:0 0 0 16px rgba(179,55,47,.42),0 24px 80px rgba(15,45,65,.35)}}
+#failTitle{color:var(--red);text-shadow:none}
+#failReason{color:var(--amber)}
+#failSub{color:var(--muted)}
+#failNote{color:#334e5e}
+#failBtns button{background:var(--surface2);border:2px solid var(--line);color:var(--ink)}
+#failBtns #failRestart{background:var(--red);border-color:var(--red);color:#fff}
+/* G1 視距外儀表：白色玻璃面板（夜間鏡頭畫面本身不變） */
+.osdCorner{border-color:rgba(224,242,248,.85)}
+#osdStatus{color:var(--ink);text-shadow:none;background:rgba(255,255,255,.90);
+  border:1.5px solid var(--line);border-radius:14px;padding:7px 12px;box-shadow:var(--shadow-sm)}
+#osdStatus .mode{color:var(--green)}
+#osdStatus .sub{color:var(--muted)}
+.sigBars i{background:#cbdce6}
+.sigBars i.on{background:var(--green-bright)}
+#osdBatt{border-color:var(--muted)}
+#osdBattFill{background:var(--green-bright)}
+#osdHeading{background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--ink)}
+#osdStep{color:var(--ink);background:rgba(255,255,255,.93);border:1.5px solid #9fc9dd;
+  text-shadow:none;box-shadow:var(--shadow-sm)}
+#osdExit{background:rgba(255,255,255,.94);border:1.5px solid var(--red);color:var(--red)}
+#osdMap{border:1.5px solid #9fc9dd;background:rgba(255,255,255,.90);box-shadow:var(--shadow)}
+#osdMapWrap span{display:inline-block;margin-top:4px;color:var(--ink);text-shadow:none;
+  background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+#osdGimbal button{background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.95) 72%);
+  border:1.5px solid var(--blue-bright);color:var(--blue);box-shadow:var(--shadow-sm)}
+#osdGimbal button:active{background:var(--blue-soft)}
+#osdGimbalVal{background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--ink)}
+#osdGimbal .cap{color:var(--ink);text-shadow:none;background:rgba(255,255,255,.88);
+  border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+#osdTele{background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+#osdTele .lab{color:var(--blue)}
+#hoverRing .track{stroke:rgba(20,35,46,.28)}
+#hoverRing .prog{stroke:var(--green-bright)}
+/* G2 任務規劃 */
+#missionBar{background:rgba(255,255,255,.95);border:1.5px solid var(--green-bright);
+  color:var(--ink);box-shadow:var(--shadow)}
+#missionBar button{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
+#missionBar #missionAbort{background:var(--red);border-color:var(--red);color:#fff}
+#planner{background:rgba(20,50,70,.38)}
+#plannerCard{color:var(--ink);border:1.5px solid var(--line);box-shadow:0 24px 70px rgba(15,45,65,.35);
+  background-color:#ffffff;
+  background-image:linear-gradient(rgba(2,132,199,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.06) 1px,transparent 1px),
+    linear-gradient(180deg,#ffffff,#eef7fa);
+  background-size:34px 34px,34px 34px,100% 100%}
+#plannerCard h2{color:#102a3a}
+#plannerCard .sub{color:var(--muted)}
+#plannerClose{background:var(--surface2);border:1.5px solid var(--line);border-radius:50%;color:var(--blue)}
+.planRow .lab{color:var(--blue)}
+.planChip{background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--ink)}
+.planChip small{color:var(--muted)}
+.planChip.on{background:var(--blue-soft);border-color:var(--blue-bright);color:var(--blue);
+  box-shadow:inset 0 0 0 1.5px rgba(2,132,199,.30)}
+.planChip.on small{color:#2c5f7c}
+#planCanvas{border:1.5px solid #9fc9dd;background:var(--surface2)}
+.planSliders label{color:var(--ink)}
+.planSliders output{color:var(--green)}
+.planSliders input[type=range]{accent-color:var(--blue-bright)}
+#planStats span{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
+#planStats b{color:var(--blue)}
+#planErrors{background:var(--red-soft);border-color:var(--red);color:#7c241e}
+#planOk{background:var(--green-soft);border-color:var(--green-bright);color:var(--green)}
+.planWp{background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--ink)}
+.planWp.sel{background:var(--blue-soft);outline:1.5px solid var(--blue-bright)}
+.planWp.bad{background:var(--red-soft)}
+.planWp .n{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
+  font-size:17px;color:var(--blue);
+  background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.95) 72%);
+  border:1.5px solid var(--blue-bright)}
+.planWp.sel .n{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));
+  border-color:transparent;color:#fff}
+.planWp .actTag{color:var(--amber)}
+.planWp .del{background:var(--surface2);border:1px solid var(--line);border-radius:50%;color:var(--muted)}
+.planFoot{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.97) 34%)}
+.planFoot button{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
+.planFoot .up{background:var(--blue);border-color:var(--blue);color:#fff}
+.planFoot .go{background:linear-gradient(135deg,var(--blue-bright),var(--green-bright));
+  border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(2,132,199,.30)}
+@media (max-width:640px){
+  .tab{padding:8px 4px}
+  .ctl{padding:6px 9px}
+  .act{padding:8px 11px}
+  #osdStatus{padding:5px 9px}
+  /* 白色標題帶三列按鈕，面板與 HUD 移到帶子下方不被遮住 */
+  #panel,#hud{top:196px}
+  body.mode-g2.plan-uploaded #panel,body.mode-g2.plan-uploaded #hud{top:238px}
+}
+@media (max-height:500px){
+  #panel,#hud{top:104px}
+}
+@media (prefers-reduced-motion:reduce){#failCard{animation:none}}
 </style>
 </head>
 <body>
@@ -2315,11 +2541,11 @@ function drawCompass(){
   var c=$("osdCompass"),ctx=c.getContext("2d"),W=c.width,H=c.height,cx=W/2,ppd=4.4;
   var hd=((drone.heading%360)+360)%360;
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle="rgba(4,16,24,.55)";
+  ctx.fillStyle="rgba(255,255,255,.90)";
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(6,4,W-12,H-8,14);else ctx.rect(6,4,W-12,H-8);
   ctx.fill();
-  ctx.strokeStyle="rgba(140,255,240,.4)";ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle="rgba(2,132,199,.45)";ctx.lineWidth=2;ctx.stroke();
   var names={0:"北",45:"東北",90:"東",135:"東南",180:"南",225:"西南",270:"西",315:"西北"};
   ctx.textAlign="center";ctx.textBaseline="middle";
   for(var d=-90;d<=90;d+=5){
@@ -2327,15 +2553,15 @@ function drawCompass(){
     var x=cx+(((deg-hd+540)%360)-180)*ppd;
     if(x<16||x>W-16)continue;
     var major=deg%45===0,mid=deg%15===0;
-    ctx.strokeStyle=major?"#fff":"rgba(255,255,255,.55)";
+    ctx.strokeStyle=major?"#14232e":"rgba(82,107,122,.55)";
     ctx.lineWidth=major?3:2;
     ctx.beginPath();ctx.moveTo(x,H-12);ctx.lineTo(x,H-12-(major?16:mid?11:6));ctx.stroke();
     if(major){
-      ctx.fillStyle=deg===0?"#ffd83d":"#fff";
+      ctx.fillStyle=deg===0?"#b25e09":"#14232e";
       ctx.font="700 25px 'Noto Sans TC',sans-serif";
       ctx.fillText(names[deg],x,24);
     }else if(deg%30===0){
-      ctx.fillStyle="rgba(255,255,255,.8)";
+      ctx.fillStyle="rgba(82,107,122,.92)";
       ctx.font="600 19px 'Barlow Condensed',sans-serif";
       ctx.fillText(String(deg),x,24);
     }
@@ -2346,7 +2572,7 @@ function drawCompass(){
     var bearing=((Math.atan2(-drone.x,-drone.y)*180/Math.PI)+360)%360;
     var rel=((bearing-hd+540)%360)-180;
     var hx=cx+Math.max(-(cx-30),Math.min(cx-30,rel*ppd));
-    ctx.fillStyle="#ffb37a";
+    ctx.fillStyle="#b25e09";
     ctx.beginPath();ctx.moveTo(hx,H-8);ctx.lineTo(hx-9,H-22);ctx.lineTo(hx+9,H-22);ctx.closePath();ctx.fill();
     ctx.font="700 20px 'Barlow Condensed',sans-serif";
     ctx.fillText("H",hx,24);
@@ -2360,48 +2586,48 @@ function drawCompass(){
       var bT=((Math.atan2(stC.x-drone.x,stC.y-drone.y)*180/Math.PI)+360)%360;
       var relT=((bT-hd+540)%360)-180;
       var tx2=cx+Math.max(-(cx-30),Math.min(cx-30,relT*ppd));
-      ctx.fillStyle="#2fd4c4";
+      ctx.fillStyle="#059669";
       ctx.beginPath();ctx.moveTo(tx2,H-24);ctx.lineTo(tx2+8,H-14);ctx.lineTo(tx2,H-4);ctx.lineTo(tx2-8,H-14);ctx.closePath();ctx.fill();
       var pn2=stepPointName(stC);
       if(pn2){ctx.font="700 19px 'Barlow Condensed','Noto Sans TC',sans-serif";ctx.fillText(pn2,tx2,24);}
     }
   }
   /* 中央機頭標記 */
-  ctx.fillStyle="#2fd4c4";
+  ctx.fillStyle="#059669";
   ctx.beginPath();ctx.moveTo(cx,6);ctx.lineTo(cx-10,20);ctx.lineTo(cx+10,20);ctx.closePath();ctx.fill();
   ctx.fillRect(cx-1.5,20,3,H-34);
 }
 function drawMiniMap(){
   var c=$("osdMap"),ctx=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,scale=4.6; /* 1m=4.6px，半徑約 24m */
   ctx.clearRect(0,0,W,W);
-  ctx.strokeStyle="rgba(140,255,240,.28)";ctx.lineWidth=2;
+  ctx.strokeStyle="rgba(2,132,199,.32)";ctx.lineWidth=2;
   [10,20].forEach(function(r){ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke();});
-  ctx.strokeStyle="rgba(140,255,240,.16)";
+  ctx.strokeStyle="rgba(2,132,199,.18)";
   ctx.beginPath();ctx.moveTo(cx,8);ctx.lineTo(cx,W-8);ctx.moveTo(8,cy);ctx.lineTo(W-8,cy);ctx.stroke();
-  ctx.fillStyle="#8ff0e2";ctx.font="700 24px 'Noto Sans TC',sans-serif";
+  ctx.fillStyle="#0b6e99";ctx.font="700 24px 'Noto Sans TC',sans-serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText("北",cx,20);
   /* H 起降點（地圖中心） */
-  ctx.fillStyle="#ffd83d";
+  ctx.fillStyle="#f2a007";
   ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#0b1620";ctx.font="700 19px 'Barlow Condensed',sans-serif";
+  ctx.fillStyle="#14232e";ctx.font="700 19px 'Barlow Condensed',sans-serif";
   ctx.fillText("H",cx,cy+1);
   /* 無人機位置＋機頭方向 */
   var dx=cx+drone.x*scale,dy=cy-drone.y*scale;
   dx=Math.max(16,Math.min(W-16,dx));dy=Math.max(16,Math.min(W-16,dy));
   var h=drone.heading*Math.PI/180;
-  ctx.strokeStyle="rgba(255,179,122,.75)";ctx.lineWidth=3;
+  ctx.strokeStyle="rgba(178,94,9,.75)";ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(dx,dy);ctx.stroke();
   /* 目前目標點（青色光圈＋點名）：視距外靠它確認下一點 */
   var subjNow=currentSubject();
   if(subjNow.steps&&state.step<subjNow.steps.length){
     var st=subjNow.steps[state.step];
     var tx=Math.max(16,Math.min(W-16,cx+st.x*scale)),ty=Math.max(16,Math.min(W-16,cy-st.y*scale));
-    ctx.strokeStyle="#2fd4c4";ctx.lineWidth=3.5;
+    ctx.strokeStyle="#059669";ctx.lineWidth=3.5;
     ctx.beginPath();ctx.arc(tx,ty,13+Math.sin(performance.now()/260)*2.5,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle="#2fd4c4";ctx.beginPath();ctx.arc(tx,ty,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#059669";ctx.beginPath();ctx.arc(tx,ty,4,0,Math.PI*2);ctx.fill();
     var pn=stepPointName(st);
-    if(pn){ctx.font="700 19px 'Barlow Condensed','Noto Sans TC',sans-serif";ctx.fillStyle="#8ff0e2";
+    if(pn){ctx.font="700 19px 'Barlow Condensed','Noto Sans TC',sans-serif";ctx.fillStyle="#0b6e99";
       ctx.fillText(pn,tx,ty-22);}
   }
   ctx.fillStyle="#ff7a1a";
@@ -2418,7 +2644,7 @@ function updateBvlosOsd(){
   var hd=((drone.heading%360)+360)%360;
   var dirs=["北","東北","東","東南","南","西南","西","西北"];
   $("osdMode").textContent=state.atti?"ATTI 姿態":"GPS 定位";
-  $("osdMode").style.color=state.atti?"#ffb37a":"#8ff0e2";
+  $("osdMode").style.color=state.atti?"#b25e09":"#1d7a4f";
   var bars=distH<=18?4:distH<=30?3:distH<=45?2:1;
   var sig=$("osdSig").children;
   for(var i=0;i<sig.length;i++)sig[i].className=i<bars?"on":"";
@@ -2616,51 +2842,51 @@ function drawPlanner(){
   /* 世界範圍 x[-13,13]、y[-3,41]，H 在下方、任務區在上方 */
   var scale=Math.min(W/26,H/44);
   planView={scale:scale,ox:W/2,oy:(H-44*scale)/2+44*scale,w:W,h:H};
-  ctx.fillStyle="#0a1f2b";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#f1f6f8";ctx.fillRect(0,0,W,H);
   /* 作物列底紋（任務區內） */
   var a=planToPx(-10,38),b=planToPx(10,18);
-  ctx.fillStyle="rgba(46,120,62,.35)";ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
-  ctx.fillStyle="rgba(90,170,90,.20)";
+  ctx.fillStyle="rgba(29,122,79,.16)";ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  ctx.fillStyle="rgba(5,150,105,.12)";
   for(var cx=-10;cx<10;cx+=2){var p1=planToPx(cx,38),p2=planToPx(cx+1,18);ctx.fillRect(p1[0],p1[1],p2[0]-p1[0],p2[1]-p1[1]);}
   /* 4 公尺格線 */
   ctx.lineWidth=1;ctx.font="600 10.5px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   for(var gx=-12;gx<=12;gx+=4){
     var g1=planToPx(gx,41),g2=planToPx(gx,-3);
-    ctx.strokeStyle=gx===0?"rgba(140,255,240,.35)":"rgba(140,210,230,.16)";
+    ctx.strokeStyle=gx===0?"rgba(2,132,199,.42)":"rgba(2,132,199,.18)";
     ctx.beginPath();ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);ctx.stroke();
   }
   for(var gy=0;gy<=40;gy+=4){
     var h1=planToPx(-13,gy),h2=planToPx(13,gy);
-    ctx.strokeStyle="rgba(140,210,230,.16)";
+    ctx.strokeStyle="rgba(2,132,199,.18)";
     ctx.beginPath();ctx.moveTo(h1[0],h1[1]);ctx.lineTo(h2[0],h2[1]);ctx.stroke();
-    ctx.fillStyle="rgba(200,235,245,.55)";ctx.fillText(gy+"m",h1[0]+16,h1[1]-3);
+    ctx.fillStyle="rgba(82,107,122,.92)";ctx.fillText(gy+"m",h1[0]+16,h1[1]-3);
   }
   /* 任務範圍框＋尺寸標註 */
-  ctx.strokeStyle="#2fd4c4";ctx.lineWidth=2.5;ctx.setLineDash([]);
+  ctx.strokeStyle="#059669";ctx.lineWidth=2.5;ctx.setLineDash([]);
   ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
-  ctx.fillStyle="#8ff0e2";ctx.font="800 13px 'Noto Sans TC',sans-serif";
+  ctx.fillStyle="#1d7a4f";ctx.font="800 13px 'Noto Sans TC',sans-serif";
   var labP=planToPx(0,15.2);ctx.fillText("任務範圍 20×20m · 間距 4m · 高 "+plan.alt.toFixed(1)+"m",labP[0],labP[1]);
   ctx.textAlign="right";ctx.fillText("北 ↑",W-12,18);ctx.textAlign="center";
   /* H 點 */
   var hp=planToPx(0,0);
-  ctx.strokeStyle="#ffd83d";ctx.lineWidth=2.5;
+  ctx.strokeStyle="#b25e09";ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(hp[0],hp[1],Math.max(11,scale),0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle="#ffd83d";ctx.font="900 15px 'Barlow Condensed',sans-serif";
+  ctx.fillStyle="#b25e09";ctx.font="900 15px 'Barlow Condensed',sans-serif";
   ctx.fillText("H",hp[0],hp[1]+5);
   ctx.font="700 11px 'Noto Sans TC',sans-serif";ctx.fillText("起降／返航點",hp[0],hp[1]+Math.max(11,scale)+14);
   /* 航線：H → 航點… →（返航虛線）H */
   if(plan.waypoints.length){
-    ctx.lineWidth=3;ctx.strokeStyle="#19e0cd";ctx.setLineDash([]);
+    ctx.lineWidth=3;ctx.strokeStyle="#0284c7";ctx.setLineDash([]);
     ctx.beginPath();ctx.moveTo(hp[0],hp[1]);
     plan.waypoints.forEach(function(w){var q=planToPx(w.x,w.y);ctx.lineTo(q[0],q[1]);});
     ctx.stroke();
     if(plan.returnHome){
       var last=plan.waypoints[plan.waypoints.length-1],lp=planToPx(last.x,last.y);
-      ctx.strokeStyle="rgba(255,216,61,.85)";ctx.setLineDash([7,6]);ctx.lineWidth=2.5;
+      ctx.strokeStyle="rgba(178,94,9,.85)";ctx.setLineDash([7,6]);ctx.lineWidth=2.5;
       ctx.beginPath();ctx.moveTo(lp[0],lp[1]);ctx.lineTo(hp[0],hp[1]);ctx.stroke();ctx.setLineDash([]);
     }
     /* 方向箭頭（每段中點） */
-    ctx.fillStyle="#2fd4c4";
+    ctx.fillStyle="#059669";
     var prev={x:0,y:0};
     plan.waypoints.forEach(function(w){
       var pA=planToPx(prev.x,prev.y),pB=planToPx(w.x,w.y);
@@ -2673,12 +2899,12 @@ function drawPlanner(){
   /* 航點 */
   plan.waypoints.forEach(function(w,i){
     var q=planToPx(w.x,w.y),bad=!wpInside(w);
-    if(w.action){ctx.strokeStyle="#ff7a1a";ctx.lineWidth=3;
+    if(w.action){ctx.strokeStyle="#b25e09";ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(q[0],q[1],17,0,Math.PI*2);ctx.stroke();}
-    ctx.fillStyle=bad?"#ff2d20":(i===plan.selected?"#ff7a1a":"#ffd83d");
+    ctx.fillStyle=bad?"#b3372f":(i===plan.selected?"#0284c7":"#ffffff");
     ctx.beginPath();ctx.arc(q[0],q[1],13,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=i===plan.selected?"#fff":"rgba(0,0,0,.45)";ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle="#0b1620";ctx.font="900 14px 'Barlow Condensed',sans-serif";
+    ctx.strokeStyle=i===plan.selected?"#0b6e99":"#0284c7";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=(bad||i===plan.selected)?"#ffffff":"#14232e";ctx.font="900 14px 'Barlow Condensed',sans-serif";
     ctx.fillText(String(i+1),q[0],q[1]+5);
     if(w.action){ctx.font="13px sans-serif";
       ctx.fillText(w.action==="spray"?"💧":"📦",q[0]+17,q[1]-13);}

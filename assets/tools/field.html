@@ -3,63 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>田區施藥計算與紀錄</title>
 <link rel="stylesheet" href="../hatch-maps.css">
 <style>
+/* 主題與「無人機新手教學流程圖」相同：白色系科技主題（白/淺灰底、藍綠格線光點、
+   圓環節點編號、藍綠強調、白色卡片）。可噴/注意/停噴語意色（綠/琥珀/紅）保留。 */
 :root{
-  --bg:#eef3ec; --card:#ffffff; --ink:#17251a; --muted:#5c6f60; --line:#d5dfd2;
-  --green:#1e7a3c; --green-d:#145c2b; --green-soft:#e2f2e4; --amber:#b45309; --amber-soft:#fdf0dc;
-  --red:#b42318; --red-soft:#fdecea; --blue:#175cd3; --blue-soft:#e6efff;
-  --plot:#f4f8ef; --plot-grid:#cfe0c6; --shadow:0 2px 10px rgba(23,60,35,.10);
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#10160f; --card:#1b241a; --ink:#e8f2e6; --muted:#a7bba4; --line:#33422f;
-    --green:#3fae62; --green-d:#2c8a4a; --green-soft:#1e3624; --amber:#f2b25c; --amber-soft:#3a2c14;
-    --red:#ff8a7a; --red-soft:#3d1d18; --blue:#8db4ff; --blue-soft:#1c2c4d;
-    --plot:#16200f; --plot-grid:#2c4023; --shadow:none; }
+  --bg:#f1f6f8; --card:#ffffff; --ink:#14232e; --muted:#526b7a; --line:#d3e2ea;
+  --accent:#0284c7; --accent-d:#0b6e99; --teal:#0d9488;
+  --accent-grad:linear-gradient(135deg,#0284c7,#059669);
+  --accent-soft:linear-gradient(135deg,#e0f0f7,#e2f2e8);
+  --green:#1d7a4f; --green-d:#145c3a; --green-soft:#e2f2e8; --amber:#b25e09; --amber-soft:#fbeedd;
+  --red:#b3372f; --red-soft:#fbe7e5; --blue:#0b6e99; --blue-soft:#e0f0f7;
+  --plot:#eef7fa; --plot-grid:#cfeaf6; --shadow:0 2px 10px rgba(20,50,70,.08);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
+body{margin:0;color:var(--ink);
+  background:linear-gradient(180deg,#ffffff 0,#eef4f7 460px,#f7fafb 100%);
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+/* 藍綠格線＋光點（同教學頁封面全息格線，向上淡出、不擋操作） */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(13,148,136,.20) 1.2px,transparent 1.4px),
+             linear-gradient(rgba(2,132,199,.07) 1px,transparent 1px),
+             linear-gradient(90deg,rgba(2,132,199,.07) 1px,transparent 1px);
+  background-size:102px 102px,34px 34px,34px 34px;
+  background-position:17px 17px,0 0,0 0;
+  -webkit-mask-image:radial-gradient(ellipse 95% 62% at 50% 0%,#000 25%,transparent 78%);
+          mask-image:radial-gradient(ellipse 95% 62% at 50% 0%,#000 25%,transparent 78%)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer}
-.wrap{max-width:1080px;margin:0 auto;padding:12px 12px 40px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:12px 12px 40px}
 
 /* top status */
-.statusbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px}
+.statusbar{position:sticky;top:0;z-index:30;padding:10px 2px 8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(238,244,247,.88));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .statusrow{display:flex;gap:8px;align-items:stretch}
-.verdict{flex:1;border-radius:14px;padding:8px 12px;font-weight:800;font-size:16px;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line)}
-.verdict small{font-weight:600;color:var(--muted);font-size:12px}
-.verdict.ok{background:var(--green-soft);color:var(--green-d)}
-.verdict.warn{background:var(--amber-soft);color:var(--amber)}
-.verdict.stop{background:var(--red-soft);color:var(--red)}
+.verdict{flex:1;border-radius:16px;padding:8px 12px;font-weight:800;font-size:16px;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.verdict small{font-weight:600;color:inherit;opacity:.82;font-size:12px}
+.verdict.ok{background:var(--green-soft);color:var(--green-d);border-color:color-mix(in srgb,var(--green) 45%,#fff)}
+.verdict.warn{background:var(--amber-soft);color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,#fff)}
+.verdict.stop{background:var(--red-soft);color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,#fff)}
 nav.tabs{display:flex;gap:6px;margin-top:8px}
-nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
-  border-radius:999px;padding:10px 4px;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:center}
-nav.tabs a:active{background:var(--green-soft)}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);
+  border-radius:999px;padding:10px 4px;font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+nav.tabs a::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-right:6px;
+  border:1.5px solid var(--teal);background:radial-gradient(circle at 35% 30%,#fff,#cfeaf6)}
+nav.tabs a:hover{border-color:var(--accent);color:var(--accent-d)}
+nav.tabs a:active{background:var(--blue-soft)}
+nav.tabs a:focus-visible,.btn:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-section.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
-h2{margin:0 0 4px;font-size:20px}
-h2 .step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
-  background:var(--green);color:#fff;font-size:15px;margin-right:8px;vertical-align:-4px}
+section.card{position:relative;background:var(--card);border:1.5px solid #c4dbe6;border-radius:20px;padding:16px;margin-top:14px;
+  box-shadow:0 10px 30px rgba(31,84,110,.10)}
+section.card::before,section.card::after{content:"";position:absolute;width:22px;height:22px;pointer-events:none;
+  border:2px solid rgba(13,148,136,.55);z-index:1}
+section.card::before{left:8px;top:8px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+section.card::after{right:8px;top:8px;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+h2{margin:0 0 4px;font-size:20px;color:#102a3a;letter-spacing:.01em}
+/* 圓環節點編號（同教學頁 orbit node-ring） */
+h2 .step{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+  border:1.5px solid var(--accent);color:var(--accent-d);font-size:16px;font-weight:900;
+  background:radial-gradient(circle at 35% 28%,#ffffff,rgba(224,242,248,.92) 72%);
+  box-shadow:0 4px 14px rgba(2,132,199,.28),0 0 0 4px rgba(2,132,199,.10),inset 0 0 10px rgba(56,189,248,.16);
+  margin-right:9px;vertical-align:-8px}
 .sub{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.55}
 
-.mapstack{position:relative;height:440px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e8f0e4}
+.mapstack{position:relative;height:440px;border-radius:18px;overflow:hidden;border:1.5px solid #c4dbe6;background:#eef7fa;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
 #map{position:absolute;inset:0;transform-origin:0 0}
 /* Google-Maps-like physical street look: the colourful "light" basemap is
    pastel by default, so lift saturation/contrast until roads, water,
    buildings and green areas read clearly. Grayscale/dark stay untouched. */
 .mapstack.base-light #map canvas{filter:saturate(1.5) contrast(1.07) brightness(1.01)}
-.mapstack.base-hybrid{background:#33402f}
+.mapstack.base-hybrid{background:#1f2d36}
 #tileLayer{position:absolute;inset:0;transform-origin:0 0;display:none}
 .mapstack.base-hybrid #tileLayer{display:block}
 #tileLayer img{position:absolute;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:contrast(1.06) saturate(1.1)}
 #tileAttrib{display:none;position:absolute;right:8px;bottom:6px;z-index:4;pointer-events:none;
-  font-size:10px;line-height:1.3;color:#243024;background:rgba(255,255,255,.78);
+  font-size:10px;line-height:1.3;color:#23404f;background:rgba(255,255,255,.78);
   border-radius:6px;padding:2px 6px}
 .mapstack.base-hybrid #tileAttrib{display:block}
 #mapFallback{display:none;position:absolute;top:10px;left:68px;right:72px;z-index:6;background:var(--card);
@@ -67,7 +92,7 @@ h2 .step{display:inline-flex;align-items:center;justify-content:center;width:28p
 .areabadge{position:absolute;left:10px;bottom:36px;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);
   border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:var(--shadow);pointer-events:none}
 .areabadge .k{font-size:11px;color:var(--muted);font-weight:800}
-.areabadge .v{display:inline;font-size:20px;font-weight:900;color:var(--green-d);margin-left:4px;font-variant-numeric:tabular-nums}
+.areabadge .v{display:inline;font-size:20px;font-weight:900;color:var(--accent-d);margin-left:4px;font-variant-numeric:tabular-nums}
 .areabadge .s{font-size:11px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .wxbadge{position:absolute;left:10px;bottom:96px;z-index:5;pointer-events:none;max-width:calc(100% - 84px);
   background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:12px;
@@ -77,9 +102,9 @@ h2 .step{display:inline-flex;align-items:center;justify-content:center;width:28p
 .wxbadge .judge.stop,.wxbadge .judge.fail{color:var(--red)}
 .wxbadge .line{color:var(--ink);font-weight:700;white-space:nowrap}
 .wxbadge .line .k{color:var(--muted);font-weight:800}
-.fab{position:absolute;right:10px;bottom:36px;z-index:5;border:0;border-radius:999px;background:var(--green);color:#fff;
-  font-weight:900;font-size:14px;padding:9px 14px;min-height:40px;box-shadow:var(--shadow)}
-.fab:active{background:var(--green-d)}
+.fab{position:absolute;right:10px;bottom:36px;z-index:5;border:0;border-radius:999px;background:var(--accent-grad);color:#fff;
+  font-weight:900;font-size:14px;padding:9px 14px;min-height:40px;box-shadow:0 8px 20px rgba(2,132,199,.32)}
+.fab:active{filter:brightness(.94)}
 .fab.recording{background:var(--red)}
 /* walk mode: manual-point button sits left of the start/finish button */
 .mapstack.walkmode .fab{padding:9px 11px}
@@ -94,7 +119,7 @@ h2 .step{display:inline-flex;align-items:center;justify-content:center;width:28p
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
 .maprail button svg{width:19px;height:19px;flex:none}
 .maprail button span{font-size:10px;font-weight:800;line-height:1}
-.maprail button.on{background:var(--green);border-color:var(--green);color:#fff}
+.maprail button.on{background:var(--accent-grad);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(2,132,199,.32)}
 .maprail button.danger{color:var(--red)}
 .maprail button:disabled{opacity:.45}
 .maprail button:active{transform:scale(.96)}
@@ -104,23 +129,25 @@ h2 .step{display:inline-flex;align-items:center;justify-content:center;width:28p
 .zoomctl button{width:48px;height:48px;min-height:48px;border:0;background:transparent;color:var(--ink);
   font-size:26px;font-weight:800;line-height:1;padding:0}
 .zoomctl button+button{border-top:1px solid var(--line)}
-.zoomctl button:active{background:var(--green-soft)}
+.zoomctl button:active{background:var(--blue-soft)}
 .zoomctl button.atlimit{opacity:.35}
 #plot{position:absolute;inset:0;width:100%;height:100%;display:block;background:transparent;touch-action:none;cursor:crosshair;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mapstack.no-map #plot{background:var(--plot)}
 .plottools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
-.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--accent);color:var(--accent-d)}
+.btn.primary{background:var(--accent-grad);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(2,132,199,.28)}
+.btn.primary:hover{color:#fff;filter:brightness(1.06)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .btn.danger{color:var(--red)}
 .btn:disabled{opacity:.45}
 .btn.recording{background:var(--red);border-color:var(--red);color:#fff}
-select.scale{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-weight:700;min-height:44px}
+select.scale{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-weight:700;min-height:44px}
 
 .area{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
-.area .big{grid-column:1/-1;background:var(--green-soft);border-radius:14px;padding:12px 14px}
-.area .big .v{font-size:34px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;line-height:1.1}
+.area .big{grid-column:1/-1;background:var(--accent-soft);border:1px solid #c4dbe6;border-radius:14px;padding:12px 14px}
+.area .big .v{font-size:34px;font-weight:900;color:var(--accent-d);font-variant-numeric:tabular-nums;line-height:1.1}
 .area .cell{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .area .cell .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .area .k{font-size:13px;color:var(--muted);font-weight:700}
@@ -135,7 +162,7 @@ select.scale{border:1px solid var(--line);background:var(--card);border-radius:1
 .switch{position:relative;width:58px;height:44px;flex:none;border:0;background:transparent;padding:4px 0}
 .switch .tr{position:absolute;left:0;right:0;top:4px;height:36px;background:var(--line);border-radius:999px;transition:.15s;pointer-events:none}
 .switch .tr::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.switch[aria-checked="true"] .tr{background:var(--green)}
+.switch[aria-checked="true"] .tr{background:var(--accent-grad)}
 .switch[aria-checked="true"] .tr::after{left:26px}
 .layerpanel{display:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 12px}
 .layerpanel.open{display:block}
@@ -175,16 +202,16 @@ label{font-weight:800;font-size:15px}
 label .opt{color:var(--muted);font-weight:600;font-size:13px}
 input[type=text],input[type=number],select.inp,textarea{border:1.5px solid var(--line);background:var(--card);
   border-radius:12px;padding:12px;font-size:17px;min-height:48px;width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(2,132,199,.18);outline-offset:1px;border-color:var(--accent)}
 .unitrow{display:flex;gap:8px}.unitrow input{flex:1;min-width:0}.unitrow select{width:80px;flex:none}
 
 /* chemicals (up to 3) */
 .chem-block{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg)}
 .chem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.chem-title{font-weight:900;font-size:16px;color:var(--green-d)}
+.chem-title{font-weight:900;font-size:16px;color:var(--accent-d)}
 .chem-remove{border:1px solid var(--line);background:var(--card);color:var(--red);border-radius:999px;
   padding:6px 12px;font-weight:800;font-size:14px;min-height:40px}
-.addchem{width:100%;border:1.5px dashed var(--green);background:var(--green-soft);color:var(--green-d);
+.addchem{width:100%;border:1.5px dashed var(--teal);background:var(--accent-soft);color:var(--accent-d);
   border-radius:12px;padding:12px;font-weight:900;font-size:16px;margin-bottom:12px}
 .addchem:disabled{opacity:.45}
 .chem-block .grid{grid-template-columns:1fr}
@@ -192,6 +219,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-o
   .chem-block .grid{grid-template-columns:2fr 1fr}
   .chem-block .field.full{grid-column:auto}
 }
+
+/* dilution lookup table */
+.dilute-box{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:var(--bg)}
+.dilute-box h3{margin:0 0 4px;font-size:17px}
+.dilute-box .sub{margin-bottom:10px}
+.dilute-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dilute-grid .field.wide{grid-column:1/-1}
+@media(min-width:760px){.dilute-grid{grid-template-columns:repeat(3,1fr)}.dilute-grid .field.wide{grid-column:auto}}
+.dilute-result{margin-top:12px;background:var(--accent-soft);border:1px solid #c4dbe6;border-radius:14px;padding:12px 14px;text-align:center}
+.dilute-result .cap{font-size:14px;font-weight:700;color:var(--muted)}
+.dilute-result .amt{font-size:34px;font-weight:900;color:var(--accent-d);line-height:1.15;font-variant-numeric:tabular-nums}
+.dilute-result .conv{font-size:14px;font-weight:700;color:var(--muted);line-height:1.6}
+.dilute-apply{display:flex;gap:8px;margin-top:12px}
+.dilute-apply select{flex:1;min-width:0}
+.dilute-apply .btn{flex:1.4}
+.dilute-box details{margin-top:12px}
+.dilute-box summary{font-weight:800;font-size:15px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.dilute-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px;font-variant-numeric:tabular-nums;text-align:right}
+.dilute-table th,.dilute-table td{border:1px solid var(--line);padding:6px 2px;background:var(--card)}
+.dilute-table th{background:var(--blue-soft);color:var(--accent-d);font-weight:900}
+.dilute-table th:first-child,.dilute-table td:first-child{text-align:left;font-weight:800;width:17%}
+.dilute-table td{cursor:pointer;white-space:nowrap}
+.dilute-table td.hl,.dilute-table th.hl{background:var(--amber-soft)}
+.dilute-table td.sel{background:var(--teal);color:#fff;font-weight:900}
+@media(min-width:760px){.dilute-table{font-size:14px}.dilute-table th,.dilute-table td{padding:8px 6px}}
 
 /* weather */
 .wx{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -204,13 +256,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-o
 .wx-error.open{display:block}
 
 /* calc results */
-.results{margin-top:14px;background:var(--green-soft);border-radius:14px;padding:14px}
+.results{margin-top:14px;background:var(--accent-soft);border:1px solid #c4dbe6;border-radius:14px;padding:14px}
 .results .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
 .results>.row:first-child{border-top:0}
 .results .row span{min-width:0;overflow-wrap:anywhere}
 .results .row b{font-variant-numeric:tabular-nums;text-align:right;flex:none}
 .results .row.chem-sub{font-size:15px;color:var(--muted);padding-left:14px}
-.results .row.total{font-size:19px;font-weight:900;color:var(--green-d)}
+.results .row.total{font-size:19px;font-weight:900;color:var(--accent-d)}
 
 /* lists */
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -223,32 +275,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-o
 .item .acts .btn{flex:1}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);line-height:1.6}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;z-index:60;display:none;max-width:92vw;text-align:center}
+  background:#102a3a;color:#eef7fa;padding:12px 18px;border-radius:999px;font-weight:800;z-index:60;display:none;max-width:92vw;text-align:center}
 @media(min-width:760px){
   .area{grid-template-columns:repeat(4,1fr)} .area .big{grid-column:span 2}
   .wx{grid-template-columns:repeat(4,1fr)} .grid{grid-template-columns:repeat(3,1fr)}
   .mapstack{height:520px}
 }
-
-/* 稀釋倍數對照表 */
-.dil-lab{font-weight:900;margin:14px 0 6px}
-.dil-chips{display:flex;flex-wrap:wrap;gap:6px}
-.dil-chips button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800;font-variant-numeric:tabular-nums}
-.dil-chips button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-.dil-custom{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
-.dil-custom label{font-weight:700;display:flex;align-items:center;gap:6px}
-.dil-custom input{width:96px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
-.dil-result{margin-top:14px;border:1px solid var(--green);background:var(--green-soft);border-radius:14px;padding:14px;text-align:center;line-height:1.6}
-.dil-result .big{display:block;font-size:30px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums}
-.dil-result .fx{display:block;font-weight:700;font-variant-numeric:tabular-nums}
-.dil-table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
-.dil-table th,.dil-table td{border:1px solid var(--line);padding:5px 2px;text-align:center;font-size:12.5px}
-.dil-table thead th{background:var(--green-soft);font-weight:900}
-.dil-table tbody th{background:var(--green-soft);font-weight:900;white-space:nowrap}
-.dil-table td{cursor:pointer}
-.dil-table td.hl-row,.dil-table td.hl-col{background:var(--amber-soft)}
-.dil-table td.hl{background:var(--green);color:#fff;font-weight:900}
-@media (max-width:480px){.dil-table th,.dil-table td{font-size:11px;padding:4px 1px}}
 </style>
 </head>
 <body>
@@ -259,7 +291,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-o
       <div class="verdict" id="verdict"><span id="verdictMain">尚未定位</span><small id="verdictSub">按地圖右側定位圖示，定位後判斷可否施藥</small></div>
     </div>
     <nav class="tabs">
-      <a href="#sec-map">量面積</a><a href="#sec-weather">氣象</a><a href="#sec-calc">藥劑計算</a><a href="#sec-dilution">稀釋表</a><a href="#sec-records">紀錄</a>
+      <a href="#sec-map">量面積</a><a href="#sec-weather">氣象</a><a href="#sec-calc">藥劑計算</a><a href="#sec-records">紀錄</a>
     </nav>
   </div>
 
@@ -480,37 +512,41 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-o
       <div class="row total"><span>代噴費用估算</span><b id="rFee">—</b></div>
     </div>
     <p class="hint">代噴費用＝面積（分地）× 每分地單價，單價可改。實際用量以藥劑標示與現場狀況為準。</p>
-  </section>
 
-
-  <!-- dilution table -->
-  <section class="card" id="sec-dilution">
-    <h2><span class="step">6</span>稀釋倍數及用藥量對照表</h2>
-    <p class="sub">標示寫稀釋倍數時查這裡：選噴霧器／藥桶容量（8～200 公升）與稀釋倍數（100～20,000 倍），交叉格就是原藥用量——乳劑看公撮（mL）、可濕性粉劑看公克（g），數字相同、單位不同。也可點表格任一格，或輸入表外容量與倍數用公式算。</p>
-    <p class="dil-lab">① 劑型（決定單位）</p>
-    <div class="dil-chips" id="dilForm" role="group" aria-label="劑型"></div>
-    <p class="dil-lab">② 噴霧器容量（公升）</p>
-    <div class="dil-chips" id="dilCap" role="group" aria-label="噴霧器容量"></div>
-    <p class="dil-lab">③ 稀釋倍數</p>
-    <div class="dil-chips" id="dilMul" role="group" aria-label="稀釋倍數"></div>
-    <div class="dil-custom">
-      <label>自訂容量 <input type="number" id="dilCapNum" min="0.1" step="any" inputmode="decimal" aria-label="自訂容量，公升"> 公升</label>
-      <label>自訂倍數 <input type="number" id="dilMulNum" min="1" step="any" inputmode="decimal" aria-label="自訂稀釋倍數"> 倍</label>
+    <div class="dilute-box" id="diluteBox">
+      <h3>稀釋倍數對照表查表</h3>
+      <p class="sub">選藥桶容量與標示稀釋倍數，查每桶原藥用量：乳劑看公撮（mL）、可濕性粉劑看公克（g），數值同農藥稀釋倍數及用藥量對照表（原藥用量＝藥桶容量 mL ÷ 稀釋倍數）。</p>
+      <div class="dilute-grid">
+        <div class="field"><label for="diluteCap">藥桶容量</label><select class="inp" id="diluteCap"></select></div>
+        <div class="field"><label for="diluteTimes">稀釋倍數</label><select class="inp" id="diluteTimes"></select></div>
+        <div class="field wide"><label for="diluteForm">劑型</label>
+          <select class="inp" id="diluteForm">
+            <option value="mL">乳劑（公撮 mL）</option>
+            <option value="g">可濕性粉劑（公克 g）</option>
+          </select>
+        </div>
+      </div>
+      <div class="dilute-result" aria-live="polite">
+        <div class="cap" id="diluteCapLine">—</div>
+        <div class="amt" id="diluteAmt">—</div>
+        <div class="conv" id="diluteConv"></div>
+      </div>
+      <div class="dilute-apply">
+        <select class="inp" id="diluteTarget" aria-label="帶入哪一種藥劑"></select>
+        <button class="btn primary" id="diluteApplyBtn" type="button">帶入藥劑計算</button>
+      </div>
+      <p class="hint">帶入會把藥桶容量改成上面選的容量，並依「每公頃用水量」把每桶用量換算成該藥劑的每公頃用藥量；還沒填用水量時先帶入藥桶容量，填好用水量再按一次。</p>
+      <details id="diluteDetails">
+        <summary>完整對照表（容量 8–200 公升 × 100–20,000 倍，點格子直接查）</summary>
+        <table class="dilute-table" id="diluteTable" aria-label="農藥稀釋倍數及用藥量對照表"></table>
+        <p class="hint">表內數字：乳劑為公撮（mL）、可濕性粉劑為公克（g），兩者數值相同。常用換算：1 公升＝1,000 公撮（mL）、1 公斤＝1,000 公克（g）。實際用量以藥劑標示為準。</p>
+      </details>
     </div>
-    <div class="dil-result" aria-live="polite">
-      <span id="dilResultLab">原藥用量</span>
-      <span class="big" id="dilResult">—</span>
-      <span class="fx" id="dilFormula"></span>
-    </div>
-    <div id="dilTableWrap"></div>
-    <p class="hint">公式：原藥用量（mL 或 g）＝ 噴霧器容量（mL）÷ 稀釋倍數；反推倍數 ＝ 容量（mL）÷ 原藥用量。換算：1 公升＝1,000 公撮、1 公斤＝1,000 公克＝2.2 磅、1 磅＝453.6 公克；ppm＝百萬分率＝1 mg/kg。表格為公式約略值，以公式與藥劑標示為準。</p>
-    <p class="hint"><b>調配重點：</b>先看標示不自行增減倍數、量藥用專用量杯／秤；調配先穿手套口罩護目鏡、站上風處；先加 1/3–1/2 水、固體預混過篩、先固後液先水後油、補水攪拌；現配現用不隔夜，剩藥液與空容器依規定處理。無人機低水量先用「每公頃用藥量 × 面積」算總藥量（上方藥劑計算），不要把地面高水量倍數直接套上來。</p>
-    <p class="hint">資料來源：農業部農業知識入口網「農藥稀釋倍數及用藥量對照表」<a href="https://kmweb.moa.gov.tw/redirect_files.php?theme=knowledgebase&amp;id=226046" target="_blank" rel="noopener">開啟原文 ↗</a></p>
   </section>
 
   <!-- records -->
   <section class="card" id="sec-records">
-    <h2><span class="step">7</span>施藥紀錄</h2>
+    <h2><span class="step">6</span>施藥紀錄</h2>
     <p class="sub">把田區、藥劑、費用與當時氣象存成一筆紀錄。本次開啟期間保存，離開前請匯出 CSV 備份。</p>
     <div class="field full" style="margin-bottom:12px">
       <label for="noteText">備註 <span class="opt">選填</span></label>
@@ -912,9 +948,9 @@ function drawPlot(){
   ctx.font="800 13px sans-serif";
   ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=3.5; ctx.lineJoin="round";
   ctx.strokeText("N ↑",10,22);
-  ctx.fillStyle="#17251a"; ctx.fillText("N ↑",10,22);
+  ctx.fillStyle="#14232e"; ctx.fillText("N ↑",10,22);
   ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fillRect(9,33,stepM*scale+2,6);
-  ctx.fillStyle="#17251a"; ctx.fillRect(10,34,stepM*scale,4);
+  ctx.fillStyle="#14232e"; ctx.fillRect(10,34,stepM*scale,4);
   ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.strokeText(stepM+" m",12,52);
   ctx.fillText(stepM+" m",12,52);
   /* GPS position + accuracy */
@@ -922,8 +958,8 @@ function drawPlot(){
     var gp=project(state.gps,w,h);
     if(state.accuracy){
       ctx.beginPath();ctx.arc(gp.x,gp.y,Math.max(10,state.accuracy*scale),0,Math.PI*2);
-      ctx.fillStyle="rgba(23,92,211,.14)";ctx.fill();
-      ctx.strokeStyle="rgba(23,92,211,.45)";ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle="rgba(2,132,199,.14)";ctx.fill();
+      ctx.strokeStyle="rgba(2,132,199,.45)";ctx.lineWidth=1;ctx.stroke();
     }
     ctx.beginPath();ctx.arc(gp.x,gp.y,8,0,Math.PI*2);
     ctx.fillStyle=cssVar("--blue");ctx.fill();
@@ -934,17 +970,17 @@ function drawPlot(){
   if(pts.length>=2){
     ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
     for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
-    if(pts.length>=3){ ctx.closePath(); ctx.fillStyle="rgba(30,160,70,.20)"; ctx.fill(); }
-    /* white casing under the green line: field boundaries stay visible on imagery */
+    if(pts.length>=3){ ctx.closePath(); ctx.fillStyle="rgba(13,148,136,.18)"; ctx.fill(); }
+    /* white casing under the teal line: field boundaries stay visible on imagery */
     ctx.strokeStyle="rgba(255,255,255,.92)"; ctx.lineWidth=6.5; ctx.lineJoin="round"; ctx.stroke();
-    ctx.strokeStyle=cssVar("--green"); ctx.lineWidth=3; ctx.stroke();
+    ctx.strokeStyle=cssVar("--teal"); ctx.lineWidth=3; ctx.stroke();
   }
   pts.forEach(function(p,i){
     var manual=!!(state.points[i]&&state.points[i].manual);
     ctx.beginPath();ctx.arc(p.x,p.y,i===0?8:manual?7:6,0,Math.PI*2);
-    ctx.fillStyle=(i===0||manual)?cssVar("--amber"):cssVar("--green");ctx.fill();
+    ctx.fillStyle=(i===0||manual)?cssVar("--amber"):cssVar("--teal");ctx.fill();
     ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
-    if(state.mode==="tap"||i===0||manual){ctx.font="800 12px sans-serif";ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3.5;ctx.lineJoin="round";ctx.strokeText(String(i+1),p.x+9,p.y-7);ctx.fillStyle="#17251a";ctx.fillText(String(i+1),p.x+9,p.y-7);}
+    if(state.mode==="tap"||i===0||manual){ctx.font="800 12px sans-serif";ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3.5;ctx.lineJoin="round";ctx.strokeText(String(i+1),p.x+9,p.y-7);ctx.fillStyle="#14232e";ctx.fillText(String(i+1),p.x+9,p.y-7);}
   });
   if(pts.length===0){
     ctx.fillStyle=cssVar("--muted");ctx.font="700 15px sans-serif";ctx.textAlign="center";
@@ -953,7 +989,7 @@ function drawPlot(){
     ctx.fillStyle="rgba(255,255,255,.82)";
     if(ctx.roundRect){ctx.beginPath();ctx.roundRect(w/2-tw/2-12,h/2+14,tw+24,32,10);ctx.fill();}
     else ctx.fillRect(w/2-tw/2-12,h/2+14,tw+24,32);
-    ctx.fillStyle="#33422f";ctx.fillText(msg,w/2,h/2+35);
+    ctx.fillStyle="#23404f";ctx.fillText(msg,w/2,h/2+35);
     ctx.textAlign="left";
   }
 }
@@ -1152,6 +1188,7 @@ function renumberChems(){
   var btn=$("addChemBtn");
   if(blocks.length>=3){ btn.disabled=true; btn.textContent="已加入 3 種藥劑（最多 3 種）"; }
   else{ btn.disabled=false; btn.textContent="＋ 加入第 "+(blocks.length+1)+" 種藥劑（混藥）"; }
+  refreshDiluteTargets();
 }
 $("addChemBtn").addEventListener("click",function(){
   var count=document.querySelectorAll("#chemList .chem-block").length;
@@ -1214,6 +1251,124 @@ function calc(){
     fee:(m2>0&&isFinite(feeRate))?Math.round(fen*feeRate):null,feeRate:isFinite(feeRate)?feeRate:null};
 }
 ["waterPerHa","tankL","feePerFen","manualArea"].forEach(function(id){$(id).addEventListener("input",refresh);});
+
+/* dilution lookup: 農藥稀釋倍數及用藥量對照表 (capacity L x dilution -> mL or g per tank) */
+var DILUTE_CAPS=[8,10,14,16,20,50,100,200];
+var DILUTE_ROWS=[
+  [100,80,100,140,160,200,500,1000,2000],
+  [200,40,50,70,80,100,250,500,1000],
+  [300,27,33,47,53,67,167,333,667],
+  [400,20,25,35,40,50,125,250,500],
+  [500,16,20,28,32,40,100,200,400],
+  [600,14,17,24,27,33,83,167,333],
+  [700,12,14,20,23,29,72,143,286],
+  [800,10,12.5,18,20,25,63,125,250],
+  [900,9,11,16,18,22,56,111,222],
+  [1000,8,10,14,16,20,50,100,200],
+  [1200,7,8,12,13,16.6,42,83,167],
+  [1500,6,7,10,10.7,13.3,33,67,133],
+  [1800,5,6,8,9,11.1,28,56,111],
+  [2000,4,5,7,8,10,25,50,100],
+  [2500,3.2,4,6,6.4,8,20,40,80],
+  [3000,3,3.3,5,5.3,6.6,16.6,33,67],
+  [4000,2,2.5,3.5,4,5,12.5,25,50],
+  [5000,1.6,2,2.8,3.2,4,10,20,40],
+  [10000,0.8,1,1.4,1.6,2,5,10,20],
+  [20000,0.4,0.5,0.7,0.8,1,2.5,5,10]
+];
+function diluteAmount(cap,times){
+  var ci=DILUTE_CAPS.indexOf(cap);
+  for(var i=0;i<DILUTE_ROWS.length;i++)
+    if(DILUTE_ROWS[i][0]===times) return ci>=0?DILUTE_ROWS[i][ci+1]:null;
+  return null;
+}
+function refreshDiluteTargets(){
+  var sel=$("diluteTarget"); if(!sel) return;
+  var prev=sel.value, count=document.querySelectorAll("#chemList .chem-block").length;
+  sel.innerHTML="";
+  for(var i=0;i<count;i++){
+    var o=document.createElement("option");
+    o.value=String(i); o.textContent="帶入藥劑 "+(i+1);
+    sel.appendChild(o);
+  }
+  sel.value=(prev!==""&&parseInt(prev,10)<count)?prev:"0";
+}
+function updateDilute(){
+  var cap=parseFloat($("diluteCap").value), times=parseFloat($("diluteTimes").value);
+  var unit=$("diluteForm").value, amt=diluteAmount(cap,times);
+  if(amt==null) return;
+  $("diluteCapLine").textContent=fmt(cap)+" 公升藥桶 × 稀釋 "+fmt(times)+" 倍，每桶原藥";
+  $("diluteAmt").textContent=fmt(amt,amt%1?1:0)+" "+unit;
+  var waterHa=parseFloat($("waterPerHa").value);
+  $("diluteConv").textContent=(isFinite(waterHa)&&waterHa>0)
+    ?"依每公頃用水 "+fmt(waterHa,waterHa%1?1:0)+" L 換算，相當於每公頃用藥 "+
+      fmt(amt/cap*waterHa,amt/cap*waterHa<10?2:1)+" "+unit
+    :"填「每公頃用水量」後，這裡會換算每公頃用藥量，帶入時一併填好。";
+  var cells=$("diluteTable").querySelectorAll("[data-cap]");
+  cells.forEach(function(td){
+    var sameCap=parseFloat(td.getAttribute("data-cap"))===cap;
+    var sameTimes=parseFloat(td.getAttribute("data-times"))===times;
+    td.classList.toggle("sel",sameCap&&sameTimes);
+    td.classList.toggle("hl",!sameCap!==!sameTimes);
+  });
+  $("diluteTable").querySelectorAll("th[data-cap]").forEach(function(th){
+    th.classList.toggle("hl",parseFloat(th.getAttribute("data-cap"))===cap);
+  });
+}
+(function initDilute(){
+  var capSel=$("diluteCap"), timesSel=$("diluteTimes");
+  DILUTE_CAPS.forEach(function(c){
+    var o=document.createElement("option"); o.value=String(c); o.textContent=c+" 公升"; capSel.appendChild(o);
+  });
+  DILUTE_ROWS.forEach(function(r){
+    var o=document.createElement("option"); o.value=String(r[0]); o.textContent=fmt(r[0])+" 倍"; timesSel.appendChild(o);
+  });
+  capSel.value="20"; timesSel.value="1000";
+  var html="<thead><tr><th>倍數＼容量</th>"+DILUTE_CAPS.map(function(c){
+    return '<th data-cap="'+c+'">'+c+' 公升</th>'; }).join("")+"</tr></thead><tbody>";
+  html+=DILUTE_ROWS.map(function(r){
+    return "<tr><td>"+fmt(r[0])+" 倍</td>"+DILUTE_CAPS.map(function(c,ci){
+      var v=r[ci+1];
+      return '<td data-cap="'+c+'" data-times="'+r[0]+'" title="'+c+' 公升 × '+fmt(r[0])+' 倍">'+
+        (v>=1000?String(v):fmt(v,v%1?1:0))+"</td>";
+    }).join("")+"</tr>";
+  }).join("")+"</tbody>";
+  $("diluteTable").innerHTML=html;
+  $("diluteTable").addEventListener("click",function(e){
+    var td=e.target.closest?e.target.closest("td[data-cap]"):null;
+    if(!td) return;
+    capSel.value=td.getAttribute("data-cap");
+    timesSel.value=td.getAttribute("data-times");
+    updateDilute();
+  });
+  [capSel,timesSel,$("diluteForm")].forEach(function(el){ el.addEventListener("change",updateDilute); });
+  $("waterPerHa").addEventListener("input",updateDilute);
+  $("diluteApplyBtn").addEventListener("click",function(){
+    var cap=parseFloat(capSel.value), times=parseFloat(timesSel.value);
+    var unit=$("diluteForm").value, amt=diluteAmount(cap,times);
+    if(amt==null) return;
+    $("tankL").value=String(cap);
+    var waterHa=parseFloat($("waterPerHa").value);
+    if(!(isFinite(waterHa)&&waterHa>0)){
+      calc();
+      toast("已帶入藥桶容量 "+cap+" 公升；填每公頃用水量後再按一次，換算用藥量");
+      $("waterPerHa").focus();
+      return;
+    }
+    var idx=parseInt($("diluteTarget").value,10)||0;
+    var block=document.querySelectorAll("#chemList .chem-block")[idx];
+    if(!block) return;
+    var dosePerHa=amt/cap*waterHa;
+    block.querySelector(".chem-dose").value=String(Math.round(dosePerHa*100)/100);
+    block.querySelector(".chem-unit").value=unit;
+    calc();
+    toast("已帶入藥劑 "+(idx+1)+"：每公頃 "+fmt(dosePerHa,dosePerHa<10?2:1)+" "+unit+
+      "（"+cap+" 公升 × "+fmt(times)+" 倍，每桶 "+fmt(amt,amt%1?1:0)+" "+unit+"）");
+    $("calcResults").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  refreshDiluteTargets();
+  updateDilute();
+})();
 renumberChems();
 $("scaleSel").addEventListener("change",function(){
   if($("scaleSel").value==="custom") return;
@@ -1829,50 +1984,6 @@ $("exportBtn").addEventListener("click",function(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
   toast("已匯出 CSV");
 });
-
-/* 稀釋倍數對照表：容量 8-200 公升 × 100-20000 倍互動查表 */
-(function(){
-  var caps=[8,10,14,16,20,50,100,200];
-  var muls=[100,200,300,400,500,600,700,800,900,1000,1200,1500,1800,2000,2500,3000,4000,5000,10000,20000];
-  var cap=20,mul=1000,unit="mL",formName="乳劑";
-  function fmt(v){var x=v>=100?Math.round(v):Math.round(v*10)/10;return x.toLocaleString("zh-TW");}
-  function chips(id,vals,cur,lab){
-    $(id).innerHTML=vals.map(function(v){return '<button type="button" data-v="'+v+'" aria-pressed="'+(v===cur)+'">'+lab(v)+'</button>';}).join("");
-  }
-  function table(){
-    var h='<table class="dil-table" aria-label="農藥稀釋倍數及用藥量對照表，單位乳劑公撮、可濕性粉劑公克"><thead><tr><th>倍數＼容量</th>'
-      +caps.map(function(c){return "<th>"+c+" L</th>";}).join("")+"</tr></thead><tbody>";
-    muls.forEach(function(m){
-      h+="<tr><th>"+m.toLocaleString()+" 倍</th>"+caps.map(function(c){
-        var cls=(c===cap&&m===mul)?"hl":(m===mul?"hl-row":(c===cap?"hl-col":""));
-        return '<td class="'+cls+'" data-cap="'+c+'" data-mul="'+m+'" title="'+c+" 公升、"+m.toLocaleString()+' 倍">'+fmt(c*1000/m)+"</td>";
-      }).join("")+"</tr>";
-    });
-    $("dilTableWrap").innerHTML=h+"</tbody></table>";
-    $("dilTableWrap").querySelectorAll("td").forEach(function(td){
-      td.addEventListener("click",function(){cap=+td.getAttribute("data-cap");mul=+td.getAttribute("data-mul");upd();});
-    });
-  }
-  function upd(){
-    $("dilForm").innerHTML=[["mL","乳劑（公撮 mL）"],["g","可濕性粉劑（公克 g）"]].map(function(o){
-      return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(o[0]===unit)+'">'+o[1]+"</button>";}).join("");
-    $("dilForm").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
-      unit=b.getAttribute("data-v");formName=unit==="mL"?"乳劑":"可濕性粉劑";upd();});});
-    chips("dilCap",caps,cap,function(v){return v+" 公升";});
-    chips("dilMul",muls,mul,function(v){return v.toLocaleString()+" 倍";});
-    $("dilCap").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){cap=+b.getAttribute("data-v");upd();});});
-    $("dilMul").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){mul=+b.getAttribute("data-v");upd();});});
-    if(document.activeElement!==$("dilCapNum"))$("dilCapNum").value=cap;if(document.activeElement!==$("dilMulNum"))$("dilMulNum").value=mul;
-    var amt=cap*1000/mul;
-    $("dilResultLab").textContent=cap+" 公升、稀釋 "+mul.toLocaleString()+" 倍，"+formName+"原藥用量";
-    $("dilResult").textContent=fmt(amt)+" "+unit;
-    $("dilFormula").textContent="公式："+cap+" 公升 ＝ "+(cap*1000).toLocaleString()+" mL，"+(cap*1000).toLocaleString()+" ÷ "+mul.toLocaleString()+" ＝ "+fmt(amt)+" "+unit;
-    table();
-  }
-  $("dilCapNum").addEventListener("input",function(){var v=parseFloat(this.value);if(v>0){cap=v;upd();this.focus();}});
-  $("dilMulNum").addEventListener("input",function(){var v=parseFloat(this.value);if(v>0){mul=v;upd();this.focus();}});
-  upd();
-})();
 
 refresh();
 })();

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>農藥代噴題庫（共同／專業）</title>
 <style>
 :root{
-  --bg:#f4f7f2; --surface:#ffffff; --surface2:#eaf2e6; --ink:#16241a; --muted:#5a6b5e;
-  --line:#d5e0d2; --green:#1d7a3a; --green-d:#145c2b; --sky:#0e7fa8; --amber:#b45309;
-  --amber-bg:#fef3c7; --red:#b91c1c; --red-bg:#fee2e2; --chip:#e3efe0; --shadow:0 2px 14px rgba(22,60,35,.08);
+  --bg:#f5f8fa; --surface:#ffffff; --surface2:#f1f6f8; --ink:#14232e; --muted:#526b7a;
+  --line:#d3e2ea; --green:#1d7a4f; --green-d:#14663f; --sky:#0b6e99; --amber:#b25e09;
+  --amber-bg:#fbeedd; --red:#b3372f; --red-bg:#fbe7e5; --chip:#e2f2e8; --shadow:0 2px 14px rgba(22,60,35,.08);
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#0e1510;--surface:#18211a;--surface2:#1e2c21;--ink:#e8f2e9;--muted:#a7bca9;
@@ -74,7 +74,7 @@ button,select{min-height:44px;font:inherit;cursor:pointer}
 /* 列印試卷 */
 .paper-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
 .paper-tools .seg{flex:1 1 320px}
-.paper{background:#fff;color:#111;border:1px solid #cbd5c0;border-radius:6px;box-shadow:var(--shadow);
+.paper{background:#fff;color:#111;border:1px solid #d3e2ea;border-radius:6px;box-shadow:var(--shadow);
   padding:34px 38px;margin-bottom:22px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
 .paper h2{text-align:center;font-size:22px;margin:0 0 6px;letter-spacing:.06em}
 .paper .meta-line{text-align:center;font-size:15px;margin:0 0 4px}
@@ -84,7 +84,7 @@ button,select{min-height:44px;font:inherit;cursor:pointer}
 .pq .blank{font-weight:700;white-space:nowrap}
 .pq .opts{display:flex;flex-wrap:wrap;gap:4px 26px;margin:5px 0 0 1.6em;font-size:15.5px;line-height:1.6}
 .pq .pnote{margin:3px 0 0 1.6em;font-size:13px;color:#92400e}
-.pq .pans{margin:4px 0 0 1.6em;font-size:14.5px;font-weight:700;color:#145c2b}
+.pq .pans{margin:4px 0 0 1.6em;font-size:14.5px;font-weight:700;color:#14663f}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .rand-empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;
   padding:34px 22px;text-align:center;color:var(--muted)}
@@ -389,6 +389,160 @@ footer{margin-top:34px;color:var(--muted);font-size:13.5px;text-align:center}
   .score b{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 主題：與「無人機新手教學流程圖」相同白色系科技主題 =====
+   白/淺灰底、藍綠格線光點、圓環節點編號、藍綠強調、白色卡片。
+   只換外觀；答對綠 / 答錯紅語意色保留。 */
+:root{color-scheme:light;
+  --bg:#f5f8fa;--surface:#ffffff;--surface2:#f1f6f8;--ink:#14232e;--muted:#526b7a;
+  --line:#d3e2ea;--blue:#0b6e99;--blue-soft:#e0f0f7;--teal:#0d9488;
+  --green:#1d7a4f;--green-d:#14663f;--green-soft:#e2f2e8;--sky:#0b6e99;
+  --amber:#b25e09;--amber-bg:#fbeedd;--red:#b3372f;--red-bg:#fbe7e5;
+  --chip:#e2f2e8;--shadow:0 2px 10px rgba(20,50,70,.08)}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#f5f8fa;--surface:#ffffff;--surface2:#f1f6f8;--ink:#14232e;--muted:#526b7a;
+  --line:#d3e2ea;--green:#1d7a4f;--green-d:#14663f;--sky:#0b6e99;--amber:#b25e09;
+  --amber-bg:#fbeedd;--red:#b3372f;--red-bg:#fbe7e5;--chip:#e2f2e8;
+  --shadow:0 2px 10px rgba(20,50,70,.08)}}
+body{background:linear-gradient(180deg,#ffffff 0,#eef4f7 460px,#f7fafb 100%);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle,rgba(13,148,136,.38) 1.6px,transparent 1.8px),
+    radial-gradient(circle,rgba(2,132,199,.32) 1.4px,transparent 1.6px),
+    linear-gradient(rgba(2,132,199,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,132,199,.08) 1px,transparent 1px);
+  background-size:190px 190px,260px 260px,34px 34px,34px 34px;
+  background-position:26px 44px,120px 150px,0 0,0 0;
+  -webkit-mask-image:radial-gradient(ellipse 95% 72% at 50% 0%,#000 25%,transparent 82%);
+          mask-image:radial-gradient(ellipse 95% 72% at 50% 0%,#000 25%,transparent 82%)}
+.wrap{position:relative;z-index:1}
+/* 上方工具列：半透明白 + 圓環節點編號 */
+.topbar{background:rgba(255,255,255,.88);border-bottom:1.5px solid #c4dbe6;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.topbar .seg{counter-reset:toolnode;padding-top:9px}
+.seg button{position:relative;border:1.5px solid var(--line);background:var(--surface);
+  border-radius:16px;box-shadow:var(--shadow);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.seg button:hover{transform:translateY(-2px);border-color:var(--blue)}
+.topbar .seg button::before{counter-increment:toolnode;content:counter(toolnode);
+  position:absolute;top:-9px;right:-5px;min-width:23px;height:23px;padding:0 5px;
+  border-radius:999px;display:grid;place-items:center;color:#fff;
+  font-size:13.5px;font-weight:900;line-height:1;
+  background:linear-gradient(135deg,#0284c7,var(--teal));
+  box-shadow:0 0 12px rgba(2,132,199,.45)}
+.seg button.sel{border-color:transparent;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  box-shadow:0 8px 22px rgba(11,110,153,.35)}
+.seg button.sel small{color:#fff}
+.topbar .seg button.sel::before{background:linear-gradient(135deg,var(--green),#16a34a);
+  box-shadow:0 0 12px rgba(22,163,74,.5)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid #0284c7;outline-offset:2px}
+.intro h1{color:#102a3a;letter-spacing:.04em}
+/* 白色卡片 + 全息角框 */
+.card,.score,.rand-empty{border:1.5px solid var(--line);border-radius:18px;
+  background:var(--surface);box-shadow:var(--shadow)}
+.card{position:relative}
+.card:not(.a4-sheet)::before,.card:not(.a4-sheet)::after{content:"";position:absolute;
+  width:24px;height:24px;border:2px solid rgba(13,148,136,.55);pointer-events:none}
+.card:not(.a4-sheet)::before{left:9px;top:9px;border-right:0;border-bottom:0;border-radius:13px 0 0 0}
+.card:not(.a4-sheet)::after{right:9px;bottom:9px;border-left:0;border-top:0;border-radius:0 0 13px 0}
+.score{position:relative;overflow:hidden}
+.score::after{content:"";position:absolute;right:-34px;top:-34px;width:96px;height:96px;
+  border-radius:50%;border:1.5px dashed rgba(2,132,199,.45);pointer-events:none}
+.score::before{content:"";position:absolute;right:-12px;top:-12px;width:52px;height:52px;
+  border-radius:50%;border:1.5px solid rgba(13,148,136,.4);pointer-events:none}
+.score b{color:var(--blue)} .score.sky b{color:var(--green)}
+.cat-tag{color:#fff;box-shadow:0 3px 10px rgba(11,110,153,.3)}
+.cat-tag.pro{background:linear-gradient(135deg,var(--green),#16a34a)}
+.cat-tag.com{background:linear-gradient(135deg,#0284c7,var(--blue))}
+.bar{background:var(--surface2);border:1px solid var(--line)}
+.bar i{background:linear-gradient(90deg,var(--blue),var(--green));border-radius:999px}
+/* 選項：字母圓環節點 */
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+  transition:border-color .2s ease,transform .2s ease}
+.opt:hover{border-color:var(--blue);transform:translateY(-1px)}
+.opt .k{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;
+  border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);margin-right:10px;
+  background:radial-gradient(circle at 35% 28%,#ffffff,var(--blue-soft) 78%);
+  box-shadow:inset 0 0 10px rgba(56,189,248,.18)}
+.opt.correct{border-color:var(--green);background:var(--green-soft)}
+.opt.correct .k{border-color:var(--green);color:var(--green-d);
+  background:radial-gradient(circle at 35% 28%,#ffffff,var(--green-soft) 78%)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .k{border-color:var(--red);color:var(--red);
+  background:radial-gradient(circle at 35% 28%,#ffffff,var(--red-bg) 78%)}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.feedback.ok{background:var(--green-soft);color:var(--green-d)}
+.feedback.bad{background:var(--red-bg);color:var(--red)}
+/* 按鈕：藍綠漸層膠囊 */
+.btn{color:#fff;border-radius:999px;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  box-shadow:0 8px 22px rgba(11,110,153,.3)}
+.btn.sky{background:linear-gradient(135deg,#0284c7,var(--teal))}
+.btn.ghost{background:var(--surface);color:var(--blue);border:1.5px solid var(--line);
+  box-shadow:var(--shadow)}
+.btn.ghost:hover{border-color:var(--blue)}
+.controls select{background:var(--surface);border:1.5px solid var(--line);border-radius:999px}
+.formula{background:var(--blue-soft);border:1px solid #c4dbe6;border-radius:12px;color:var(--ink)}
+.field input,.prac-card textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.field input:focus,.prac-card textarea:focus{border-color:var(--blue)}
+.field input.ok{border-color:var(--green)} .field input.bad{border-color:var(--red)}
+.steps{background:var(--surface2);border:1px solid var(--line)}
+.chip-btn{background:var(--surface);border:1.5px solid var(--line)}
+.chip-btn:hover{border-color:var(--blue)}
+.slot{border:2px dashed #b9d2df;color:var(--muted)}
+.slot.filled{border-color:var(--green);background:var(--green-soft)}
+.stage-label,.part-label,.fig-ask{color:var(--blue)}
+.fig-wrap{background:radial-gradient(ellipse 92% 80% at 50% 30%,#ffffff,#eef7fa 78%);
+  border:1.5px solid #c4dbe6;border-radius:16px}
+.wrong-item{background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.wrong-item:hover{border-color:var(--red)}
+.paper{border:1.5px solid var(--line);border-radius:14px}
+/* 術科 A4 題紙：白卡 + 藍綠標頭 */
+.prac-card.a4-sheet{border:1.5px solid #c4dbe6;border-radius:18px;
+  background:radial-gradient(ellipse 92% 55% at 50% 0%,#ffffff,#f2f8fa 82%);
+  box-shadow:0 16px 42px rgba(31,84,110,.16)}
+.prac-sheet-head{border:1.5px solid #c4dbe6;border-radius:18px;
+  background:radial-gradient(ellipse 92% 80% at 50% 20%,#ffffff,#eef7fa 85%);
+  box-shadow:0 14px 40px rgba(15,45,65,.14)}
+.prac-sheet-head .prac-score{color:var(--blue)}
+.prac-jump button{border:1.5px solid var(--line);background:var(--surface);border-radius:50%;
+  box-shadow:inset 0 0 10px rgba(56,189,248,.16)}
+.prac-jump button.done{border-color:var(--green);background:var(--green-soft);color:var(--green-d)}
+.a4-head{border-bottom:3px double #9fc3d6}
+.a4-head .a4-set .set-letter{color:#fff;border-radius:999px;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  box-shadow:0 4px 14px rgba(11,110,153,.35)}
+.prac-nav{background:rgba(247,250,251,.92);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* 動畫解題 */
+.anim-box{border:1.5px solid #c4dbe6;border-radius:18px;
+  background:radial-gradient(ellipse 92% 75% at 50% 25%,#ffffff,#eef7fa 85%);
+  box-shadow:var(--shadow)}
+.anim-head b{color:var(--blue)}
+.anim-board .res{color:#fff;border-radius:999px;
+  background:linear-gradient(135deg,var(--green),#16a34a)}
+.anim-cap{background:var(--blue-soft)}
+.anim-cap b{color:var(--blue)}
+.anim-prog{background:var(--surface2);border:1px solid var(--line)}
+.anim-prog i{background:linear-gradient(90deg,var(--blue),var(--green))}
+.aopt{background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.aopt .k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  border:1.5px solid var(--blue);color:var(--blue);margin-right:10px;
+  background:radial-gradient(circle at 35% 28%,#ffffff,var(--blue-soft) 78%)}
+.aopt.right{border-color:var(--green);background:var(--green-soft)}
+.aopt.right .k{border-color:var(--green);color:var(--green-d)}
+@media(max-width:640px){
+  #practicalView .paper-tools .btn,.prac-nav .btn,.anim-controls .btn{border-radius:16px}
+}
+@media print{
+  body::before{display:none!important}
+  .card::before,.card::after,.score::before,.score::after{display:none!important}
+  .prac-card.a4-sheet{background:#fff}
+}
+
 @media print{
   @page{size:A4;margin:14mm}
   body{background:#fff;padding:0}
@@ -780,7 +934,7 @@ function paginatePdfDoc(doc){
     box.style.backgroundImage="none"; box.style.position="relative";
     for(var y=41;y<box.clientHeight-6;y+=41){
       var line=doc.createElement("div");
-      line.style.cssText="position:absolute;left:0;right:0;top:"+y+"px;border-top:1px solid #c9d4c4";
+      line.style.cssText="position:absolute;left:0;right:0;top:"+y+"px;border-top:1px solid #d3e2ea";
       box.appendChild(line);
     }
   });
@@ -1599,7 +1753,7 @@ function bindPracCard(q,card){
 /* ===== 動畫解題：實際動畫＋數字，一步一步看計算過程 ===== */
 var pracAnimCtl=null, pracAnimCtls=[];
 var ANIM_REDUCED=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var AGENT_COLORS=[{main:"#d97706",bg:"#fef3c7"},{main:"#0284c7",bg:"#e0f2fe"},{main:"#16a34a",bg:"#dcfce7"}];
+var AGENT_COLORS=[{main:"#d97706",bg:"#fbeedd"},{main:"#0284c7",bg:"#e0f2fe"},{main:"#16a34a",bg:"#dcfce7"}];
 function fmtN(n){ return Math.round(n).toLocaleString("en-US"); }
 function tok(html,delay){ return '<span class="tok" style="--d:'+(delay||0)+'s">'+html+'</span>'; }
 function cntHtml(to,dur,opts){
@@ -1653,7 +1807,7 @@ function tankSceneSVG(d){
       '<rect class="tank-water" x="112" y="96" width="136" height="172" fill="#38bdf8" fill-opacity=".42" style="transform:scaleY(0)"/>'+
       '<rect class="tank-tint" x="112" y="96" width="136" height="172" fill="#65a30d" style="transform:scaleY(0);opacity:0"/>'+
       '<rect class="tank-sed" x="112" y="234" width="136" height="34" fill="#92400e" fill-opacity=".85" style="transform:scaleY(0)"/>'+
-      '<line class="tank-sep" x1="112" y1="152" x2="248" y2="152" stroke="#b91c1c" stroke-width="3" stroke-dasharray="8 6"/>'+
+      '<line class="tank-sep" x1="112" y1="152" x2="248" y2="152" stroke="#b3372f" stroke-width="3" stroke-dasharray="8 6"/>'+
       '<g class="tank-bubbles">'+bubbles+'</g>'+
       '<g class="tank-swirl" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round">'+
         '<path d="M136 182 A44 44 0 0 1 224 182"/><path d="M224 182 A44 44 0 0 1 136 182"/></g>'+
@@ -1691,7 +1845,7 @@ function applyTankScene(svg,st){
   });
   var stamp=svg.querySelector(".verdict-stamp");
   if(st.verdict&&st.stamp){
-    var ok=st.verdict==="ok", col=ok?"#1d7a3a":"#b91c1c";
+    var ok=st.verdict==="ok", col=ok?"#1d7a4f":"#b3372f";
     stamp.querySelector("rect").setAttribute("stroke",col);
     var t=stamp.querySelector("text");
     t.textContent=ok?"溶合 ✓":"不溶合 ✕"; t.setAttribute("fill",col);
@@ -2248,7 +2402,7 @@ function pracPaperHTML(setKey){
 }
 function downloadPractical(btn){
   var setKey=pracSet;
-  var css=':root{--ink:#16241a;--muted:#5a6b5e;--green:#1d7a3a;--chip:#e3efe0;--amber:#b45309;--amber-bg:#fef3c7;--red:#b91c1c;--red-bg:#fee2e2;--sky:#0e7fa8;--surface:#ffffff;--surface2:#eaf2e6;--line:#cbd5c0}'+
+  var css=':root{--ink:#14232e;--muted:#526b7a;--green:#1d7a4f;--chip:#e2f2e8;--amber:#b25e09;--amber-bg:#fbeedd;--red:#b3372f;--red-bg:#fbe7e5;--sky:#0b6e99;--surface:#ffffff;--surface2:#f1f6f8;--line:#d3e2ea}'+
    '@page{size:A4;margin:14mm}body{margin:0;color:#111;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}'+
    '.paper{page-break-after:always;padding:6mm 2mm}.paper:last-child{page-break-after:auto}'+
    '.paper h2{text-align:center;font-size:20pt;margin:0 0 6px;letter-spacing:.06em}'+
@@ -2263,7 +2417,7 @@ function downloadPractical(btn){
    '.a4q .rule{border-top:3px double #111;margin:5mm 0 8mm}'+
    '.qtitle{font-size:24pt;line-height:1.4;margin:0 0 7mm}'+
    '.qstem{font-size:16.5pt;line-height:1.9;margin:0 0 8mm}'+
-   '.qformula{font-size:13.5pt;line-height:1.8;background:#eaf2e6;border-radius:3mm;padding:4mm 5mm;margin:0 0 7mm;font-weight:700}'+
+   '.qformula{font-size:13.5pt;line-height:1.8;background:#f1f6f8;border-radius:3mm;padding:4mm 5mm;margin:0 0 7mm;font-weight:700}'+
    '.qsub{font-size:14.5pt;font-weight:700;margin:0 0 4mm}'+
    '.opts-stack p{font-size:15.5pt;line-height:1.75;margin:0 0 8mm 6mm}'+
    '.opts-stack.compact p{margin-bottom:4.5mm}'+
@@ -2273,7 +2427,7 @@ function downloadPractical(btn){
    '.order-line{font-size:15pt;line-height:2.2;margin:4mm 0 0 6mm}'+
    '.order-box{display:inline-block;width:13mm;height:11mm;border:1.5px solid #111;border-radius:1.5mm;vertical-align:middle;margin-left:1.5mm}'+
    '.write-lines{flex:1;min-height:30mm;margin-top:6mm;border:1.5px solid #999;border-radius:3mm;padding:3mm 5mm;'+
-   'background-image:repeating-linear-gradient(#fff 0,#fff calc(11mm - 1px),#c9d4c4 calc(11mm - 1px),#c9d4c4 11mm)}'+
+   'background-image:repeating-linear-gradient(#fff 0,#fff calc(11mm - 1px),#d3e2ea calc(11mm - 1px),#d3e2ea 11mm)}'+
    '.write-lines span{font-size:11pt;color:#666;background:#fff;padding:0 2mm}'+
    '.a4q-foot{display:flex;justify-content:space-between;border-top:1px solid #999;margin-top:6mm;padding-top:3mm;font-size:11pt;color:#555}'+
    '.a4q.compact-q .qtitle{font-size:19pt;margin-bottom:4mm}'+
