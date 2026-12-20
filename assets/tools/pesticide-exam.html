@@ -1,0 +1,2314 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>農藥代噴題庫（共同／專業）</title>
+<style>
+:root{
+  --bg:#f4f7f2; --surface:#ffffff; --surface2:#eaf2e6; --ink:#16241a; --muted:#5a6b5e;
+  --line:#d5e0d2; --green:#1d7a3a; --green-d:#145c2b; --sky:#0e7fa8; --amber:#b45309;
+  --amber-bg:#fef3c7; --red:#b91c1c; --red-bg:#fee2e2; --chip:#e3efe0; --shadow:0 2px 14px rgba(22,60,35,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1510;--surface:#18211a;--surface2:#1e2c21;--ink:#e8f2e9;--muted:#a7bca9;
+  --line:#2c3d2f;--green:#4ade80;--green-d:#86efac;--sky:#38bdf8;--amber:#fbbf24;
+  --amber-bg:#3a2e10;--red:#f87171;--red-bg:#3d1717;--chip:#223528;--shadow:0 2px 14px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select{min-height:44px;font:inherit;cursor:pointer}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 56px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px}
+.topbar-in{max-width:920px;margin:0 auto}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 118px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);
+  border-radius:14px;padding:10px 12px;font-weight:800;font-size:16px;line-height:1.35}
+.seg button small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button.sel{border-color:var(--green);background:var(--green);color:#fff}
+.seg button.sel small{color:#fff;opacity:.88}
+@media(prefers-color-scheme:dark){.seg button.sel{color:#0e1510}.seg button.sel small{color:#0e1510}}
+.intro{margin:20px 0 4px}
+.intro h1{font-size:clamp(24px,4.5vw,34px);margin:0 0 6px;line-height:1.3}
+.intro p{margin:0;color:var(--muted)}
+.score-row{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0 14px}
+.score{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 18px}
+.score b{display:block;font-size:26px;line-height:1.25;color:var(--green-d)}
+.score.sky b{color:var(--sky)}
+.score span{font-size:13.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.cat-tag{display:inline-block;border-radius:99px;padding:3px 14px;font-weight:800;font-size:14px;color:#fff}
+.cat-tag.pro{background:var(--green)} .cat-tag.com{background:var(--sky)}
+@media(prefers-color-scheme:dark){.cat-tag{color:#0e1510}}
+.src{color:var(--muted);font-size:14px}
+.bar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.stem{font-size:19px;font-weight:700;line-height:1.6;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;background:var(--surface2);border:2px solid transparent;
+  border-radius:12px;padding:12px 16px;margin:8px 0;color:var(--ink);min-height:48px}
+.opt .k{font-weight:800;margin-right:8px}
+.opt.correct{border-color:var(--green);background:var(--chip);font-weight:700}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.feedback{display:none;margin-top:14px;border-radius:12px;padding:14px 18px;font-weight:700}
+.feedback.ok{display:block;background:var(--chip);color:var(--green-d)}
+.feedback.bad{display:block;background:var(--red-bg);color:var(--red)}
+.note{background:var(--amber-bg);border-radius:12px;padding:12px 16px;font-size:14.5px;margin-top:12px}
+.note b{color:var(--amber)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-weight:700;min-height:48px}
+@media(prefers-color-scheme:dark){.btn{color:#0e1510}}
+.btn.ghost{background:transparent;color:var(--green-d);border:2px solid var(--green)}
+.btn.sky{background:var(--sky)}
+.controls select{padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);max-width:100%}
+.pos{color:var(--muted);font-size:14px;margin:12px 0 0}
+.wrong-card{margin-top:16px}
+.wrong-card h2{font-size:18px;margin:0 0 8px}
+.wrong-item{display:block;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--line);
+  border-radius:12px;padding:12px 16px;margin:8px 0;color:var(--ink)}
+.muted{color:var(--muted)} .small{font-size:13.5px}
+/* 列印試卷 */
+.paper-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+.paper-tools .seg{flex:1 1 320px}
+.paper{background:#fff;color:#111;border:1px solid #cbd5c0;border-radius:6px;box-shadow:var(--shadow);
+  padding:34px 38px;margin-bottom:22px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.paper h2{text-align:center;font-size:22px;margin:0 0 6px;letter-spacing:.06em}
+.paper .meta-line{text-align:center;font-size:15px;margin:0 0 4px}
+.paper .rule{border-top:2px solid #111;margin:14px 0 18px}
+.pq{margin:0 0 16px;break-inside:avoid}
+.pq .qtext{margin:0;font-size:16px;line-height:1.65}
+.pq .blank{font-weight:700;white-space:nowrap}
+.pq .opts{display:flex;flex-wrap:wrap;gap:4px 26px;margin:5px 0 0 1.6em;font-size:15.5px;line-height:1.6}
+.pq .pnote{margin:3px 0 0 1.6em;font-size:13px;color:#92400e}
+.pq .pans{margin:4px 0 0 1.6em;font-size:14.5px;font-weight:700;color:#145c2b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rand-empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;
+  padding:34px 22px;text-align:center;color:var(--muted)}
+.count-seg button{flex:0 1 auto;padding:8px 18px;font-size:15px}
+.prac-card{margin:16px 0}
+.prac-card h2{font-size:19px;margin:0 0 6px;line-height:1.45}
+.formula{background:var(--surface2);border-radius:10px;padding:9px 14px;font-weight:700;margin:8px 0 12px}
+.field-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:700}
+.field input{width:150px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;
+  background:var(--surface2);color:var(--ink);font:inherit;font-size:17px}
+.field input.ok{border-color:var(--green)} .field input.bad{border-color:var(--red)}
+.steps{display:none;background:var(--surface2);border-radius:12px;padding:12px 16px;margin-top:12px;line-height:1.8}
+.steps.show{display:block}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.chip-btn{border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;padding:8px 16px;font-weight:700}
+.slot{border:2px dashed var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:8px 16px;font-weight:700}
+.slot.filled{border-style:solid;border-color:var(--green);background:var(--chip);color:var(--ink)}
+.stage-label{font-weight:800;color:var(--green-d);margin:14px 0 2px}
+.prac-card textarea{width:100%;min-height:96px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;
+  background:var(--surface2);color:var(--ink);font:inherit;line-height:1.65}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.upload-grid .field input{width:100%}
+@media(max-width:640px){.upload-grid{grid-template-columns:1fr}}
+.fig-wrap{margin:4px 0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);padding:12px 12px 8px}
+.fig-ask{font-weight:800;color:var(--green-d);margin:0 2px 6px;font-size:15.5px}
+.fig-wrap svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.fig text{fill:var(--ink);font:700 16px "Noto Sans TC","PingFang TC",sans-serif}
+.fig .sm{font-size:13px;fill:var(--muted);font-weight:600}
+.fig .big{font-size:28px;fill:var(--red)}
+.fig .field{fill:var(--chip);stroke:var(--green);stroke-width:2}
+.fig .warn{fill:var(--amber-bg);stroke:var(--amber);stroke-width:2}
+.fig .danger{fill:var(--red-bg);stroke:var(--red);stroke-width:2}
+.fig .dash{fill:none;stroke:var(--green);stroke-width:2;stroke-dasharray:6 5}
+.fig .dashred{fill:var(--red-bg);fill-opacity:.35;stroke:var(--red);stroke-width:2.5;stroke-dasharray:8 6}
+.fig .wind{stroke:var(--sky);stroke-width:3;fill:none;stroke-linecap:round}
+.fig .windhead{fill:var(--sky)}
+.fig .tree{fill:var(--green)}
+.fig .trunk{fill:var(--amber)}
+.fig .bldg{fill:var(--muted)}
+.fig .spray{fill:var(--amber)}
+.fig .drone{stroke:var(--ink);fill:var(--surface);stroke-width:2.5}
+.fig .drone line{stroke:var(--ink)}
+.fig .slash{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.ans-table{width:100%;border-collapse:collapse;font-size:15px}
+.ans-table td{border:1px solid #999;padding:7px 4px;text-align:center}
+/* 術科測驗：A、B 全部題庫先產生並保留，出題一次只顯示一題（隨機抽一題） */
+body.prac-mode .intro{display:none}
+body.prac-mode .wrap{max-width:980px}
+.prac-desc{margin:0 0 12px}
+#pracArea{display:flex;flex-direction:column;align-items:center;gap:16px}
+.prac-card.a4-sheet{
+  width:min(100%,860px);min-height:72vh;min-height:min(1120px,calc(100dvh - 200px));margin:0 auto;scroll-margin-top:150px;
+  display:flex;flex-direction:column;
+  padding:clamp(22px,4.5vw,52px) clamp(20px,5vw,56px);
+  border-radius:4px;border:1px solid var(--line);
+  box-shadow:0 10px 36px rgba(22,60,35,.16);
+}
+.prac-sheet-head{width:min(100%,860px);margin:0 auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;box-shadow:var(--shadow);padding:clamp(20px,4vw,36px) clamp(20px,5vw,48px);text-align:center}
+.prac-sheet-head h2{margin:0 0 6px;font-size:clamp(22px,3.6vw,30px);letter-spacing:.05em}
+.prac-sheet-head .meta-line{margin:0;color:var(--muted);font-weight:700}
+.prac-sheet-head .rule{border-top:2px solid var(--ink);margin:14px 0 12px}
+.prac-sheet-head .prac-score{font-weight:900;color:var(--green-d);font-size:17px;margin:0 0 12px}
+.prac-jump{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.prac-jump button{min-width:46px;min-height:44px;border:2px solid var(--line);background:var(--surface2);
+  color:var(--ink);border-radius:10px;font-weight:800;padding:6px 10px}
+.prac-jump button.done{border-color:var(--green);background:var(--chip)}
+.prac-end{width:min(100%,860px);margin:0 auto;text-align:center}
+.prac-end h2{margin:0 0 8px;font-size:22px}
+.a4-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:3px double var(--ink);padding-bottom:12px;margin-bottom:18px}
+.a4-head .a4-set{font-weight:900;font-size:clamp(17px,2.6vw,22px);letter-spacing:.04em}
+.a4-head .a4-set .set-letter{display:inline-block;background:var(--green);color:#fff;border-radius:6px;
+  padding:1px 12px;margin-right:8px}
+@media(prefers-color-scheme:dark){.a4-head .a4-set .set-letter{color:#0e1510}}
+.a4-head .a4-meta{color:var(--muted);font-size:14.5px;font-weight:700}
+.a4-name{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:14.5px;margin:-6px 0 14px}
+.a4-body{flex:1;display:flex;flex-direction:column;min-height:0}
+.prac-card.a4-sheet h2{font-size:clamp(21px,3.4vw,28px);line-height:1.4;margin:0 0 14px}
+.prac-card.a4-sheet .stem{font-size:clamp(18px,2.6vw,22px);line-height:1.75}
+.prac-card.a4-sheet .formula{font-size:clamp(15.5px,2.2vw,18.5px);padding:14px 18px;margin:0 0 18px;line-height:1.7}
+.prac-card.a4-sheet .muted{font-size:16.5px;line-height:1.75}
+.a4-answer{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0}
+.prac-card.a4-sheet .field-row{flex:1;align-content:space-evenly;gap:20px 26px;margin:0}
+.prac-card.a4-sheet .field{font-size:16.5px;gap:8px}
+.prac-card.a4-sheet .field input{width:min(210px,72vw);min-height:72px;font-size:26px;text-align:center;
+  border-radius:8px;padding:12px}
+.prac-card.a4-sheet .field-row .btn,.prac-card.a4-sheet .controls .btn{min-height:60px;
+  padding:12px 34px;font-size:18px;border-radius:8px}
+.prac-card.a4-sheet .opt{display:flex;align-items:center;min-height:60px;margin:0;
+  padding:18px 22px;font-size:clamp(17.5px,2.5vw,21px);line-height:1.65;border-radius:10px}
+.prac-card.a4-sheet .opt .k{font-size:1.05em}
+.a4-opts{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:16px;min-height:0}
+.prac-card.a4-sheet .chip-row{gap:12px;margin:10px 0 18px}
+.prac-card.a4-sheet .chip-btn,.prac-card.a4-sheet .slot{min-height:60px;padding:12px 22px;
+  font-size:clamp(16.5px,2.4vw,19.5px);border-radius:10px;display:inline-flex;align-items:center}
+.prac-card.a4-sheet .stage-label{font-size:18px;margin:16px 0 4px}
+.prac-card.a4-sheet .upload-grid{flex:1;align-content:space-evenly;gap:18px;margin:6px 0 18px}
+.prac-card.a4-sheet .upload-grid .field input{width:100%;text-align:left;font-size:21px;min-height:64px}
+.prac-card.a4-sheet textarea{flex:1;min-height:170px;font-size:19px;line-height:2.1;padding:18px;
+  border-radius:8px;
+  background-image:repeating-linear-gradient(var(--surface2) 0, var(--surface2) calc(2.1em - 1px), var(--line) calc(2.1em - 1px), var(--line) 2.1em)}
+.prac-card.a4-sheet .fig-wrap{padding:16px 16px 10px;margin-bottom:18px}
+.prac-card.a4-sheet .fig-wrap svg{max-width:680px}
+.prac-card.a4-sheet .fig-ask{font-size:17.5px}
+.prac-card.a4-sheet .feedback{font-size:17.5px;padding:16px 20px;margin-top:18px}
+.prac-card.a4-sheet .steps{font-size:16.5px;line-height:1.9;padding:16px 20px;margin-top:14px}
+.prac-card.a4-sheet [data-slots],.prac-card.a4-sheet [data-flow-slots]{min-height:0;align-content:flex-start}
+.prac-card.a4-sheet [data-pool],.prac-card.a4-sheet [data-flow-pool]{flex:1;align-content:flex-start;min-height:0}
+.prac-card.a4-sheet .opt.sel{border-color:var(--sky);background:var(--chip);font-weight:700}
+.part-label{font-weight:900;color:var(--green-d);font-size:clamp(17px,2.4vw,20px);margin:18px 0 6px}
+.compat-obs{background:var(--amber-bg);border-radius:10px;padding:12px 16px;font-weight:700;line-height:1.75;margin:0 0 4px}
+.prac-card.a4-sheet .tank-fields{flex:none;align-content:start;margin:4px 0 2px}
+.prac-card.a4-sheet .tank-fields .field input{min-height:58px;font-size:23px}
+.prac-card.a4-sheet .tank-opts{flex:none;gap:10px}
+.prac-card.a4-sheet .tank-opts .opt{min-height:56px;padding:12px 18px}
+.prac-card.a4-sheet .tank-slots{min-height:0}
+.prac-card.a4-sheet .tank-pool{flex:none}
+.a4-foot{border-top:1px solid var(--line);margin-top:20px;padding-top:10px;
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  color:var(--muted);font-size:13.5px;font-weight:700}
+.prac-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:min(100%,860px);margin-left:auto;margin-right:auto;position:sticky;bottom:0;z-index:15;background:var(--bg);
+  padding:12px 2px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  margin-top:14px}
+.prac-nav .btn{min-height:56px;padding:12px 30px;font-size:17px;border-radius:10px}
+.prac-nav #pracProgress{margin-left:auto;font-weight:800;font-size:15.5px}
+@media(max-width:640px){
+  /* 手機術科模式：上方控制收緊，讓 A4 題紙盡量佔滿畫面 */
+  body.prac-mode .topbar{padding:8px 12px}
+  body.prac-mode .topbar .seg button{padding:6px 2px;font-size:12.5px}
+  body.prac-mode .topbar .seg button small{display:none}
+  body.prac-mode .prac-desc{display:none}
+  #practicalView .seg.prac-tools{margin:12px 0 8px!important}
+  #practicalView .seg.prac-tools button{padding:8px 6px;font-size:15px}
+  #practicalView .seg.prac-tools button small{font-size:11.5px}
+  #practicalView .paper-tools.prac-tools{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-bottom:8px}
+  #practicalView .paper-tools.prac-tools .btn{padding:8px 4px;font-size:13.5px;min-height:46px}
+  #pracStatus{grid-column:1/-1}
+  .prac-card.a4-sheet{padding:20px 16px;min-height:min(900px,calc(100dvh - 170px))}
+  .a4-head{padding-bottom:9px;margin-bottom:12px}
+  .a4-name{gap:12px;font-size:13.5px;margin-bottom:10px}
+  .prac-card.a4-sheet h2{font-size:23px;margin-bottom:12px}
+  .prac-card.a4-sheet .stem{font-size:18.5px;line-height:1.65}
+  .prac-card.a4-sheet .formula{font-size:15px;padding:11px 13px;margin-bottom:13px}
+  .prac-card.a4-sheet .field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:16px 12px}
+  .prac-card.a4-sheet .field{font-size:14.5px}
+  .prac-card.a4-sheet .field input{width:100%;min-height:60px;font-size:23px}
+  .prac-card.a4-sheet .field-row .btn{grid-column:1/-1;justify-self:start}
+  .prac-card.a4-sheet .opt{min-height:62px;padding:14px 15px;font-size:17px}
+  .a4-opts{gap:12px}
+  .prac-card.a4-sheet .chip-btn,.prac-card.a4-sheet .slot{min-height:52px;padding:10px 16px;font-size:16px}
+  .prac-card.a4-sheet .upload-grid{grid-template-columns:1fr 1fr;gap:14px 12px}
+  .prac-card.a4-sheet .upload-grid .field input{min-height:56px;font-size:18px}
+  .prac-card.a4-sheet textarea{min-height:190px;font-size:17.5px}
+  .part-label{font-size:16.5px;margin-top:14px}
+  .prac-card.a4-sheet .tank-fields .field input{min-height:52px;font-size:21px}
+  .prac-card.a4-sheet .tank-opts .opt{min-height:52px;padding:11px 13px;font-size:16px}
+  .prac-sheet-head{padding:14px 16px}
+  .prac-sheet-head h2{font-size:20px;margin-bottom:2px}
+  .prac-sheet-head .rule{margin:8px 0 0}
+  .prac-head-note{display:none}
+  .prac-nav{flex-wrap:nowrap;gap:7px}
+  .prac-nav .btn{flex:1;padding:12px 2px;font-size:15px;white-space:nowrap}
+  .prac-nav #pracProgress{margin-left:0;font-size:13px;white-space:nowrap}
+}
+/* 動畫解題：一步一步看計算過程 */
+.anim-box{background:var(--surface);border:2px solid var(--green);border-radius:14px;
+  padding:16px 18px 14px;margin:2px 0 16px}
+.anim-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.anim-head b{font-size:18px;color:var(--green-d)}
+.anim-head .anim-pos{font-weight:800;color:var(--muted);font-size:14px;white-space:nowrap}
+.anim-stage{display:grid;grid-template-columns:minmax(0,336px) minmax(0,1fr);gap:16px;align-items:center}
+.anim-stage.board-only{grid-template-columns:minmax(0,1fr)}
+.anim-scene{min-width:0}
+.tank-svg{display:block;width:100%;height:auto}
+.tank-svg text{font-family:"Noto Sans TC","PingFang TC",sans-serif;fill:var(--ink)}
+.tank-svg .pkt-t1{font-size:16px;font-weight:900}
+.tank-svg .pkt-t2{font-size:13px;font-weight:800}
+.tank-svg .pkt-check,.tank-svg .pkt-check-t{opacity:0;transition:opacity .4s}
+.tank-svg .pkt-check-t{fill:#fff;font-size:13px;font-weight:900}
+.tank-svg .packet{transform-box:fill-box;transform-origin:center;transition:transform .95s cubic-bezier(.45,.05,.35,1)}
+.tank-svg .packet.hl{filter:drop-shadow(0 0 7px rgba(217,119,6,.75))}
+.tank-svg .packet.pouring{transform:translate(calc(-1*var(--px)),30px) rotate(-36deg)}
+.tank-svg .packet.added .pkt-check,.tank-svg .packet.added .pkt-check-t{opacity:1}
+.tank-svg .tank-water,.tank-svg .tank-tint,.tank-svg .tank-sed{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.15s ease}
+.tank-svg .tank-tint{transition:transform 1.15s ease,opacity .8s}
+.tank-svg .tank-stream{stroke:var(--sky);stroke-width:5;stroke-linecap:round;stroke-dasharray:2 9;opacity:0;transition:opacity .35s;animation:dashMove .45s linear infinite}
+.tank-svg .tank-drops{opacity:0;transition:opacity .35s}
+.tank-svg .tank-drops circle{fill:var(--sky);animation:dropFall .8s ease-in infinite}
+.tank-svg .tank-swirl{opacity:0;transition:opacity .5s;transform-box:fill-box;transform-origin:center;animation:spinSlow 1.7s linear infinite}
+.tank-svg .tank-bubbles{opacity:0;transition:opacity .6s}
+.tank-svg .tank-bubbles circle{fill:#fff;fill-opacity:.75;animation:bubbleRise 2.2s ease-in infinite}
+.tank-svg .tank-sep{opacity:0;transition:opacity .6s}
+.tank-svg .badge{opacity:0;transform:translateX(14px);transition:opacity .5s,transform .5s}
+.tank-svg .badge.show{opacity:1;transform:none}
+.tank-svg .badge text{font-size:15.5px;font-weight:900}
+.tank-svg .tick-t{font-size:13px;font-weight:800;fill:var(--muted)}
+.tank-svg .verdict-stamp{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(1.7) rotate(-9deg);transition:opacity .35s,transform .35s}
+.tank-svg .verdict-stamp.show{opacity:1;transform:scale(1) rotate(-9deg)}
+.tank-svg .verdict-stamp text{font-size:25px;font-weight:900}
+@keyframes dashMove{to{stroke-dashoffset:-11}}
+@keyframes dropFall{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(86px);opacity:0}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes bubbleRise{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-128px);opacity:0}}
+.anim-board{min-width:0;text-align:center;padding:6px 2px}
+.anim-board .eq{font-size:clamp(21px,3.6vw,31px);font-weight:900;line-height:1.55;margin:8px 0;
+  font-variant-numeric:tabular-nums;word-break:break-word}
+.anim-board .eq .hl-num{color:var(--sky)}
+.anim-board .cnt{font-variant-numeric:tabular-nums;color:var(--sky)}
+.anim-board .big-cnt{font-size:1.5em;color:var(--green-d)}
+.anim-board .qmark{display:inline-block;min-width:1.1em;color:var(--amber)}
+.anim-board .res{display:inline-block;background:var(--green);color:#fff;border-radius:10px;
+  padding:2px 16px;font-weight:900;white-space:nowrap}
+@media(prefers-color-scheme:dark){.anim-board .res{color:#0e1510}}
+.anim-board .count-line{font-size:clamp(16.5px,2.6vw,20px);font-weight:700;line-height:1.8;margin:10px 0}
+.anim-board .board-note{color:var(--muted);font-weight:700;font-size:15.5px;line-height:1.75;margin:8px 0}
+.anim-board .warn-note{background:var(--amber-bg);border-radius:10px;padding:10px 14px;
+  font-weight:800;color:var(--amber);font-size:16.5px;line-height:1.7;margin:12px auto;max-width:520px}
+.tok{display:inline-block;animation:tokIn .55s both;animation-delay:var(--d,0s)}
+@keyframes tokIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.res-line{animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.agent-rows{max-width:480px;margin:6px auto;text-align:left}
+.agent-row{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:12px;
+  padding:11px 16px;margin:9px 0;font-weight:800;font-size:17px;line-height:1.5;
+  animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.agent-row .dot{flex:none;width:16px;height:16px;border-radius:50%}
+.agent-row .grow{flex:1}
+.sum-table{width:100%;max-width:540px;margin:8px auto;border-collapse:collapse;font-size:16.5px}
+.sum-table td{border:1.5px solid var(--line);padding:9px 10px;font-weight:700;text-align:center;
+  animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.sum-table .amt{font-weight:900;color:var(--green-d);font-size:19px;white-space:nowrap}
+.ord-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ord-chip{border:2.5px solid var(--line);background:var(--surface2);border-radius:12px;
+  padding:10px 16px;font-weight:900;font-size:17px;animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.ord-chip.done{border-color:var(--green);background:var(--chip)}
+.ord-chip.now{border-color:var(--amber);background:var(--amber-bg);transform:scale(1.07)}
+.ord-arrow{font-weight:900;color:var(--muted);font-size:20px}
+.anim-opts{max-width:620px;margin:6px auto;text-align:left}
+.aopt{background:var(--surface2);border:2px solid transparent;border-radius:12px;
+  padding:12px 16px;margin:9px 0;font-weight:700;font-size:16.5px;line-height:1.65;
+  animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.aopt .k{font-weight:900;margin-right:8px}
+.aopt.dim{animation:dimIn .7s both;animation-delay:var(--d,0s)}
+.aopt.right{border-color:var(--green);background:var(--chip);font-weight:900}
+@keyframes dimIn{from{opacity:1}to{opacity:.36}}
+.flow-anim{text-align:left;max-width:640px;margin:0 auto}
+.flow-anim .stage-label{margin:14px 0 6px}
+.fchip{display:inline-block;background:var(--chip);border:2px solid var(--green);border-radius:99px;
+  padding:8px 16px;margin:4px 3px;font-weight:900;font-size:16px;
+  animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.fchip .no{display:inline-block;background:var(--green);color:#fff;border-radius:50%;
+  width:24px;height:24px;line-height:24px;text-align:center;margin-right:7px;font-size:14px}
+@media(prefers-color-scheme:dark){.fchip .no{color:#0e1510}}
+.ha-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.ha-block{width:104px;border:2.5px solid var(--green);border-radius:12px;overflow:hidden;
+  animation:tokIn .55s both;animation-delay:var(--d,0s);background:var(--surface)}
+.ha-block .fill{background:var(--chip);padding:14px 4px 10px;font-weight:900;color:var(--green-d);font-size:19px}
+.ha-block .lab{padding:5px 4px;font-size:13.5px;font-weight:800;color:var(--muted)}
+.bucket-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px 0}
+.bucket{width:86px;animation:tokIn .55s both;animation-delay:var(--d,0s)}
+.bucket .body{height:92px;border:3px solid var(--sky);border-top-width:5px;
+  border-radius:6px 6px 16px 16px;background:linear-gradient(var(--chip) 0 78%,transparent 78%);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:var(--green-d)}
+.bucket .lab{font-size:13.5px;font-weight:800;color:var(--muted);margin-top:5px}
+.verdict-big{display:inline-block;font-size:clamp(26px,4.5vw,38px);font-weight:900;border-radius:14px;
+  padding:8px 30px;margin:12px 0;animation:stampIn .45s both;animation-delay:var(--d,0s)}
+.verdict-big.ok{background:var(--chip);color:var(--green-d);border:3px solid var(--green)}
+.verdict-big.bad{background:var(--red-bg);color:var(--red);border:3px solid var(--red)}
+@keyframes stampIn{from{opacity:0;transform:scale(1.8) rotate(-7deg)}to{opacity:1;transform:scale(1) rotate(-3deg)}}
+.obs-recap{background:var(--amber-bg);border-radius:10px;padding:11px 16px;font-weight:700;
+  line-height:1.75;text-align:left;max-width:620px;margin:8px auto;font-size:16px}
+.anim-cap{background:var(--surface2);border-radius:12px;padding:13px 18px;margin-top:14px;
+  font-size:17px;line-height:1.8}
+.anim-cap b{color:var(--green-d)}
+.anim-prog{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:14px 0 10px}
+.anim-prog i{display:block;height:100%;background:var(--green);width:0;transition:width .5s ease}
+.anim-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.anim-controls .btn{min-height:52px;padding:10px 22px;font-size:16.5px;border-radius:10px;white-space:nowrap}
+.anim-controls .anim-play{min-width:128px}
+@media(max-width:640px){
+  .anim-box{padding:14px 13px 12px}
+  .anim-stage{grid-template-columns:minmax(0,1fr);gap:8px}
+  .anim-scene{max-width:330px;margin:0 auto;width:100%}
+  .anim-controls .btn{flex:1 1 40%;min-width:0;padding:10px 2px;font-size:15px}
+  .anim-controls .anim-play{flex:1 1 40%;min-width:0}
+  .ha-block{width:88px}
+}
+@media(prefers-reduced-motion:reduce){
+  .anim-box *,.tank-svg *{animation:none!important;transition:none!important}
+  .aopt.dim{opacity:.36}
+}
+footer{margin-top:34px;color:var(--muted);font-size:13.5px;text-align:center}
+@media(max-width:640px){
+  .topbar .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .topbar .seg button{padding:7px 2px;font-size:13.5px}
+  .topbar .seg button small{font-size:10px}
+  .seg.count-seg{display:flex}
+  .card{padding:18px}
+  .paper{padding:22px 18px}
+  .pq .opts{margin-left:.4em}
+  .score b{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;padding:0}
+  .topbar,.intro,.paper-tools,.rand-tools,.prac-tools,.prac-nav,.prac-desc,footer,#onlineView,.rand-empty,.anim-box{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .paper{border:0;box-shadow:none;border-radius:0;padding:0;margin:0;page-break-after:always}
+  .paper:last-child{page-break-after:auto}
+  /* 術科直接列印：每題各佔一整張 A4 */
+  #pracArea{display:block}
+  .prac-sheet-head,.prac-end{display:none!important}
+  .prac-card.a4-sheet{width:auto;min-height:268mm;margin:0;
+    border:0;box-shadow:none;border-radius:0;padding:8mm 6mm;page-break-after:always;margin:0}
+  .prac-card.a4-sheet .opt,.prac-card.a4-sheet .chip-btn,.prac-card.a4-sheet .slot{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <div class="seg" role="group" aria-label="題庫分類">
+    <button type="button" data-view="共同">共同題庫<small>44 題 · 線上作答</small></button>
+    <button type="button" data-view="專業" class="sel">專業題庫<small>101 題 · 線上作答（含流程排序）</small></button>
+    <button type="button" data-view="隨機共同">共同隨機<small>抽題 · 整份檢視</small></button>
+    <button type="button" data-view="隨機專業">專業隨機<small>抽題 · 整份檢視</small></button>
+    <button type="button" data-view="列印共同">共同試卷<small>50 題 · 列印作答</small></button>
+    <button type="button" data-view="列印專業">專業試卷<small>50 題 · 列印作答</small></button>
+    <button type="button" data-view="術科">術科測驗<small>一次一題 · 隨機出題</small></button>
+  </div>
+</div></div>
+
+<div class="wrap">
+<div class="intro">
+  <h1>農藥代噴題庫</h1>
+  <p id="introText">專業題庫單獨作答、單獨計分，點選項立即判答。</p>
+</div>
+
+<div id="onlineView">
+  <div class="score-row">
+    <div class="score" id="scoreCard"><b id="scoreMain">0 / 101</b><span id="scoreLabel">專業：答對 / 總題數（已答 0）</span></div>
+  </div>
+  <div class="card">
+    <div class="meta" id="qMeta"></div>
+    <div class="bar" aria-hidden="true"><i id="qBar"></i></div>
+    <p class="stem" id="qStem"></p>
+    <div id="qOpts"></div>
+    <div class="feedback" id="qFeedback" role="status"></div>
+    <div id="qNote"></div>
+    <div class="controls">
+      <button type="button" class="btn ghost" id="btnPrev">← 上一題</button>
+      <button type="button" class="btn" id="btnNext">下一題 →</button>
+      <button type="button" class="btn ghost" id="btnRandom">隨機一題</button>
+      <label class="small muted" for="jumpSel">跳題</label>
+      <select id="jumpSel" aria-label="依題號跳題"></select>
+      <button type="button" class="btn ghost" id="btnReset">重做這一類</button>
+    </div>
+    <p class="pos" id="qPos" role="status"></p>
+  </div>
+  <div class="card wrong-card">
+    <h2 id="wrongTitle">錯題清單</h2>
+    <p class="muted small" id="wrongEmpty">這一類目前沒有錯題。答錯的題目會列在這裡，點一下跳回去重看。</p>
+    <div id="wrongList"></div>
+  </div>
+</div>
+
+<div id="printView" hidden>
+  <div class="paper-tools">
+    <button type="button" class="btn" id="btnDownload">下載列印版（PDF）</button>
+    <button type="button" class="btn ghost" id="btnAnswers">顯示答案（對答案用）</button>
+    <span class="small muted" id="paperNote"></span>
+  </div>
+  <div id="paperArea"></div>
+</div>
+
+<div id="randomView" hidden>
+  <div class="paper-tools rand-tools">
+    <span class="small muted" id="randCountLabel">題數</span>
+    <div class="seg count-seg" id="randCountSeg" role="group" aria-label="隨機題數"></div>
+  </div>
+  <div class="paper-tools rand-tools" style="margin-top:0">
+    <button type="button" class="btn" id="btnGen">產生隨機題庫</button>
+    <button type="button" class="btn ghost" id="btnRandAnswers" disabled>顯示答案（對答案用）</button>
+    <button type="button" class="btn ghost" id="btnRandDownload" disabled>下載這一組（PDF）</button>
+    <span class="small muted" id="randNote"></span>
+  </div>
+  <div class="rand-empty" id="randEmpty"></div>
+  <div id="randArea"></div>
+</div>
+
+<div id="practicalView" hidden>
+  <div class="seg prac-tools" role="group" aria-label="術科題型" style="margin:18px 0 12px">
+    <button type="button" data-pset="A" class="sel">A 題型<small>3 藥計算＋順序＋溶合判斷</small></button>
+    <button type="button" data-pset="B">B 題型<small>不同數字劑型＋常識判斷</small></button>
+  </div>
+  <div class="paper-tools prac-tools" style="margin-top:0">
+    <button type="button" class="btn" id="btnPracNew">重新產生題目</button>
+    <button type="button" class="btn ghost" id="btnPracAnswers">顯示答案（對答案用）</button>
+    <button type="button" class="btn ghost" id="btnPracDownloadOne">下載這一題 PDF</button>
+    <span class="small muted" id="pracStatus" role="status"></span>
+  </div>
+  <p class="small muted prac-desc">A、B 題型一次只出一題，沒有上一題／下一題：按下方「隨機產生一題」才換下一題，作答紀錄會保留。桶混題每一題都完整考三部分：(1) 3 種藥劑依稀釋倍數算配藥量，(2) 三種藥劑的調配順序，(3) 混桶後溶合／不溶合判斷。A、B 題目不同（數字、劑型、溶合情境都不同）；桶容量只有 10、20、30 公升，答案皆整數。下載也只下載目前這一題（一題一張 A4，答案解析在下一頁），不會把全部題庫印出來。判答後會出現「動畫解題」，用動畫加數字一步一步看計算過程。</p>
+  <div id="pracArea"></div>
+</div>
+
+<footer>題目來源：譜曲辰 2020–2022 年練習題講義（非官方題庫、非實際考題）＋嘉大模擬轉錄＋專業測驗二流程排序整理；共同／專業為依課程科目整理歸類，非官方分科。有疑義的題目在題下明標，作答時留意。</footer>
+</div>
+
+<script src="../html2canvas.min.js"></script>
+<script src="../jspdf.umd.min.js"></script>
+<script>
+"use strict";
+var ALL = [{"id": "P-01", "source": "29號選擇練習", "num": 1, "category": "專業", "stem": "請問 25 公斤的無人機屬於哪種機型?", "options": {"A": "大型", "B": "中型", "C": "小型", "D": "微型"}, "answer": "C", "note": ""}, {"id": "P-02", "source": "29號選擇練習", "num": 2, "category": "專業", "stem": "臺灣可耕地小且零散,又受限於成本、操縱技術門檻等因素，請問何者無人機為 主流市場?", "options": {"A": "單旋翼無人機", "B": "多旋翼無人機", "C": "定翼機", "D": "以上皆非"}, "answer": "B", "note": ""}, {"id": "P-03", "source": "29號選擇練習", "num": 3, "category": "專業", "stem": "固定翼、單旋翼、多旋翼機種請問是用哪種方式分類?", "options": {"A": "機型機構", "B": "動力", "C": "造型", "D": "品牌"}, "answer": "A", "note": ""}, {"id": "P-04", "source": "29號選擇練習", "num": 4, "category": "專業", "stem": "請問農用固定翼機如何飛行?", "options": {"A": "推送空氣提供反作用力飛行", "B": "推送空氣提供作用力飛行", "C": "透過槳葉旋轉提供反作用力飛行", "D": "透過槳葉升力向上爬升"}, "answer": "A", "note": ""}, {"id": "P-05", "source": "29號選擇練習", "num": 5, "category": "專業", "stem": "請問固定翼無人機透過何者進行橫滾?", "options": {"A": "副翼", "B": "升降舵", "C": "方向舵", "D": "以上皆非"}, "answer": "A", "note": ""}, {"id": "P-06", "source": "29號選擇練習", "num": 6, "category": "專業", "stem": "請問下列何者非固定翼機優點", "options": {"A": "續航力強", "B": "載重大", "C": "效率低", "D": "飛行快"}, "answer": "C", "note": ""}, {"id": "P-07", "source": "29號選擇練習", "num": 7, "category": "專業", "stem": "請問何者為單旋翼無人機之描述正確者?", "options": {"A": "下壓風場大", "B": "風場互相干擾機率低", "C": "操控難度高,對飛手操作技能要求較高", "D": "以上皆是"}, "answer": "D", "note": ""}, {"id": "P-08", "source": "29號選擇練習", "num": 8, "category": "專業", "stem": "請問何者為單旋翼無人機與多旋翼之比較何者正確?", "options": {"A": "單旋翼葉槳較大，能耗相比於多旋翼較高。", "B": "多旋翼風場較單旋翼為穩定", "C": "多旋翼操作技能要求較低", "D": "以上皆非"}, "answer": "C", "note": ""}, {"id": "P-09", "source": "29號選擇練習", "num": 9, "category": "專業", "stem": "請問農用單旋翼無人機是透過何者來前進、後退、上升、下降?", "options": {"A": "調整主槳角度", "B": "調整尾部尾槳", "C": "調整馬達轉速", "D": "以上皆是"}, "answer": "A", "note": ""}, {"id": "P-10", "source": "29號選擇練習", "num": 10, "category": "專業", "stem": "請問何者為多旋翼無人機之描述?", "options": {"A": "多旋翼機透過槳葉轉速來前進、後退、橫移、轉向、升高、降低", "B": "多旋翼機透過槳葉轉速僅能升高、降低", "C": "多旋翼操作困難", "D": "相鄰的兩個槳葉旋轉方向相反，能將風場相互抵消，風場相對穩定"}, "answer": "A", "note": ""}, {"id": "P-11", "source": "29號選擇練習", "num": 11, "category": "專業", "stem": "何者為非農用油動無人機之描述者?", "options": {"A": "重量較大同等載荷的油動無人機風場更大，下壓效果更明顯。", "B": "由於低速作業,發動機靠風冷散熱無法滿足散熱需求", "C": "油動無人機在高海拔作業環境下無法勝任的原因主要是因為油的燃點過 低，無法順利產生動力", "D": "發動機的維護過於複雜"}, "answer": "C", "note": ""}, {"id": "P-12", "source": "29號選擇練習", "num": 12, "category": "專業", "stem": "請問植保無人機在作業時高度與噴幅的敘述，何者敘述有誤?", "options": {"A": "壓力噴頭普遍採用扇形噴灑方式", "B": "飛行高度過高藥霧飄移、蒸發增加,降低作業效果", "C": "噴幅會隨著高度升高而增加，成正比", "D": "作業之飛行高度不得超過植冠上方 4m"}, "answer": "C", "note": ""}, {"id": "P-13", "source": "29號選擇練習", "num": 13, "category": "專業", "stem": "請問壓力噴頭普遍採用哪種類型的噴頭?", "options": {"A": "扇形", "B": "圓錐", "C": "空心錐", "D": "離心力噴頭"}, "answer": "A", "note": ""}, {"id": "P-14", "source": "29號選擇練習", "num": 14, "category": "專業", "stem": "請問下圖是無人機噴灑遇到什麼問題才會發生?(下圖為農藥藥液分佈量)", "options": {"A": "噴幅設定過近", "B": "飛行速度過慢", "C": "噴頭賭塞造成", "D": "以上皆非"}, "answer": "A", "note": "需看藥液分布圖，純文字僅供參考"}, {"id": "P-15", "source": "29號選擇練習", "num": 15, "category": "專業", "stem": "何者關於無人機精準用藥敘述有誤?", "options": {"A": "高壓噴頭較低壓噴頭可以減低飄散", "B": "轉盤式噴頭:霧滴分布較集中,不易進入密集之灌叢", "C": "靜電噴頭可以減少農藥飄散風險", "D": "高壓噴頭可以產生較細的霧滴"}, "answer": "A", "note": ""}, {"id": "P-16", "source": "29號選擇練習", "num": 16, "category": "專業", "stem": "請問右圖中的 XR 意思為何?", "options": {"A": "廠牌名稱", "B": "噴嘴類型", "C": "材質", "D": "霧滴直徑"}, "answer": "B", "note": "需看噴嘴標示圖，純文字僅供參考"}, {"id": "P-17", "source": "29號選擇練習", "num": 17, "category": "專業", "stem": "對於三種常用噴頭之描述何者為非?", "options": {"A": "扇形噴霧噴嘴通常用於整個斷面均勻衝擊的應用,而不需重疊噴霧，適合噴 灑除蟲劑", "B": "扇形噴霧噴嘴噴施，能一次性噴灑平均落在葉面上,對於山坡地、葉片茂密 的農作物不用來回噴灑多次,且不容易有噴霧飄移的現象。", "C": "實心圓錐形覆蓋區域為圓形或橢圓形，可在其區域內完全充滿噴霧液滴。", "D": "空心圓錐形噴嘴 定壓、定流量下,比平扇形產生較細及較大水平速度之霧 滴,具較佳之穿透力,適用於闊葉植物"}, "answer": "B", "note": ""}, {"id": "P-18", "source": "29號選擇練習", "num": 18, "category": "專業", "stem": "一般用於田間作物之殺蟲劑或殺菌劑噴施。噴灑速度快,藥量能一次性噴灑平均 落在葉面上,對於山坡地、葉片茂密的農作物不用來回噴灑多次,且不容易有噴霧 飄移的現象，請問這是何種噴頭之特性?", "options": {"A": "實心圓錐形噴嘴", "B": "空心圓錐形噴嘴", "C": "扇形噴嘴", "D": "導流噴嘴"}, "answer": "A", "note": ""}, {"id": "P-19", "source": "29號選擇練習", "num": 19, "category": "專業", "stem": "下列何者敘述無誤", "options": {"A": "霧滴大小越小飄散的距離越遠", "B": "在無風進行噴灑時可以降低飄散之風險", "C": "天氣高於 35 度時不適何進行噴灑作業", "D": "噴霧壓力越大，沉降率越小"}, "answer": "D", "note": "疑多解：四個敘述依課程資料看似都成立，原答案 D 待確認"}, {"id": "P-20", "source": "29號選擇練習", "num": 20, "category": "共同", "stem": "下列何者為輕毒農藥之顏色", "options": {"A": "藍色", "B": "綠色", "C": "黃色", "D": "紅色"}, "answer": "A", "note": ""}, {"id": "P-21", "source": "29號選擇練習", "num": 21, "category": "專業", "stem": "下列何者敘述為非?", "options": {"A": "無人機飛行時應再作物高度 3-4 米處，是依據農藥使用及農產品農藥殘留 抽驗辦法部分條文修正草案", "B": "無人載具應用於施藥時,一定要遵守陸面上 1.5 公尺處之風速於 3m/sec 以下", "C": "無人載具操作申請與作業的遵守事項依照農委會之規定", "D": "於山坡地飛行噴藥時應從低處往高處飛行噴灑"}, "answer": "C", "note": ""}, {"id": "P-22", "source": "29號選擇練習", "num": 22, "category": "專業", "stem": "下列有關無人機進行噴藥時應注意事項?", "options": {"A": "操作人員的站位、航線規劃都必須按照風向來安排。", "B": "作業人員以及圍觀群眾要站在上風處。", "C": "禁止處於下風向作業!禁止所有人員處於下風向,藥霧會隨著風向飄移, 長期 處於下風向可能造成農藥中毒。", "D": "以上皆是"}, "answer": "D", "note": ""}, {"id": "P-23", "source": "29號選擇練習", "num": 23, "category": "專業", "stem": "有關於無人機噴灑飄散設計何者非正確?", "options": {"A": "操作壓力應小於 3bar", "B": "選擇較大的噴霧角噴頭", "C": "施藥裝置設置於螺旋槳風壓正下方", "D": "於風速小於 2 級風才進行作業"}, "answer": "B", "note": ""}, {"id": "P-24", "source": "29號選擇練習", "num": 24, "category": "專業", "stem": "何謂增效劑描述?", "options": {"A": "安定劑、介面活性劑、消泡劑是增效劑的一種", "B": "界面活性劑為化學農藥的一種，需要被農藥管理辦法管理", "C": "界面活性劑可以增加表面張力，促進農藥變成珠狀，有效分佈在植物表面", "D": "以上皆非"}, "answer": "A", "note": ""}, {"id": "P-25", "source": "29號選擇練習", "num": 25, "category": "專業", "stem": "何者為非安全劑型：", "options": {"A": "DP", "B": "EG", "C": "SC", "D": "EW"}, "answer": "A", "note": ""}, {"id": "P-26", "source": "29號選擇練習", "num": 26, "category": "共同", "stem": "有關農藥之描述何者正確?", "options": {"A": "壬基酚類之危害為環境賀爾蒙。", "B": "有機磷和胺基甲酸鹽類一般在中性時較安定。", "C": "輪用不同作用機制之藥劑容易造成抗藥性。", "D": "為了達成高防治率，需要同時使用多種不同作用機制的農藥來進行防治"}, "answer": "A", "note": ""}, {"id": "P-27", "source": "29號選擇練習", "num": 27, "category": "專業", "stem": "請問下列有關無人機噴灑何者有誤?", "options": {"A": "小霧粒具有穿透性佳和沉積率低", "B": "霧粒越大，受風影響就越小，下降速度就越快。可減少飄散，但分布效率 降低，藥效因而減低。", "C": "空氣混入型噴嘴，行程含氣泡大液滴，增加葉面附著性，降低單位時間出 水量", "D": "達到一定高度後，噴霧受風力影響較大，噴幅不再成比例增加。"}, "answer": "A", "note": ""}, {"id": "P-28", "source": "29號選擇練習", "num": 28, "category": "專業", "stem": "何者有關農藥特性是正確的?", "options": {"A": "固殺草是選擇性除草劑", "B": "為了符合經濟效益，在使用除草劑時需要選擇長效性與系統性之藥劑", "C": "酯類劑型揮發性強，高溫下容易造成藥害", "D": "除草活性大小: 酯>鹽>酸", "E": "劑型為低鏈酯時，具有較低揮發性"}, "answer": "C", "note": ""}, {"id": "P-29", "source": "29號選擇練習", "num": 29, "category": "共同", "stem": "有關農藥與作物之使用何者正確?", "options": {"A": "鋅錳乃浦在高溫高濕下施用，容易造成老葉枝條產生藥害", "B": "鋅錳乃浦適合與石灰硫磺混合使用，達成多功用殺菌", "C": "錳乃浦不適用在瓜類上", "D": "錳乃浦與酸性農藥使用會產生藥害"}, "answer": "C", "note": ""}, {"id": "P-30", "source": "29號選擇練習", "num": 30, "category": "專業", "stem": "請問何者有關安全劑型描述為錯誤者?", "options": {"A": "農藥應朝向粒基化或水基化劑型發展", "B": "微膠囊劑可以達到緩釋效果，減少農藥施用量", "C": "粒基化: EW、ME、SC", "D": "水溶性袋劑型減少施用者直接接觸高毒性農藥"}, "answer": "C", "note": ""}, {"id": "P-31", "source": "29號選擇練習", "num": 31, "category": "共同", "stem": "何者為正確的農作物藥害診斷流程?", "options": {"A": "發生農藥藥害發生時，農民應在第一時間拿著要害部位與拍照記錄到毒試所 進行通報藥害發生", "B": "發生藥害時需要向縣市政府提出藥害診斷申請"}, "answer": "B", "note": "選項不全（僅 A、B）；原答案 B 方向合理，課程資料查無診斷流程"}, {"id": "P-32", "source": "29號選擇練習", "num": 32, "category": "共同", "stem": "有關農藥標示管理辦法之描述何者正確?", "options": {"A": "劇毒農藥之標示顏色為黃色", "B": "危害圖示、警示語、作用機制與農用藥劑應置於整體標示上方三分之一處", "C": "危害防範圖示及背景帶應至於標示中間", "D": "以上皆是"}, "answer": "B", "note": ""}, {"id": "P-33", "source": "29號選擇練習", "num": 33, "category": "共同", "stem": "有關農藥標示管理辦法之描述何者正確?", "options": {"A": "農藥廢容器應與其他廢容器分開儲存，並於回收、貯存、清除過程不得以壓 縮方式打包，且不得與其他物品或廢一般容器混合清除或處理。", "B": "農藥可以自行以安全的包裝方式進行包裝儲藏，並能提供販售給其他農友", "C": "輕毒農藥標示為黃色", "D": "輕毒農藥標示為為藍色"}, "answer": "A", "note": ""}, {"id": "P-34", "source": "29號選擇練習", "num": 34, "category": "共同", "stem": "請問農藥施用需要參考哪個網站?", "options": {"A": "農藥使用與施用作物要依照農藥資訊服務網為主", "B": "農藥資訊服務網主要是由毒試所管理", "C": "農藥正確使用與公告需要依照植物保護網站為主", "D": "農藥殘留檢驗主要是依照毒試所公告為主"}, "answer": "A", "note": ""}, {"id": "P-35", "source": "29號選擇練習", "num": 35, "category": "專業", "stem": "請問何者非農藥?", "options": {"A": "展著劑", "B": "殺蟲劑", "C": "植物生長調節劑", "D": "免登記植物保護資材"}, "answer": "A", "note": ""}, {"id": "P-36", "source": "29號選擇練習", "num": 36, "category": "專業", "stem": "請問下列何者說明為正確者?", "options": {"A": "農用單旋翼無人機主槳和尾槳的風場互相干擾機率低。", "B": "農用多旋翼無人機的風場互相干擾機率低。", "C": "農用多旋翼無人機操作較難上手，原因是要針對多個軸去控制", "D": "以上皆非"}, "answer": "A", "note": ""}, {"id": "P-37", "source": "29號選擇練習", "num": 37, "category": "專業", "stem": "請問硬水內含何者?", "options": {"A": "Ca、Mg", "B": "Ca", "C": "Mg", "D": "Ca、Ma、Fe"}, "answer": "A", "note": ""}, {"id": "P-38", "source": "29號選擇練習", "num": 38, "category": "專業", "stem": "有關無人機噴灑施用何者正確?", "options": {"A": "扇型噴頭裝設距離至少有 30%覆蓋才能達到均勻噴灑", "B": "霧滴下降速度與霧滴顆粒大小成反比", "C": "噴霧沉積率高低僅受到風速風向影響", "D": "在相對溼度較高且高溫的環境施用下可以施用乳劑來噴灑"}, "answer": "A", "note": ""}, {"id": "P-39", "source": "29號選擇練習", "num": 39, "category": "專業", "stem": "何者是非有效的降低無人機噴灑農藥飄散風險對策?", "options": {"A": "噴灑飛行時，飛行之方向應與其他作物垂直", "B": "噴灑飛行時需要避免拉起機身，需要穩定飛行", "C": "噴灑時需要選擇低飄散型之噴頭", "D": "避免飛往其他目標農地"}, "answer": "A", "note": ""}, {"id": "P-40", "source": "29號選擇練習", "num": 40, "category": "專業", "stem": "何者有關無人機噴灑與農藥使用描述有誤者?", "options": {"A": "操作成本較低", "B": "農藥進行無人機噴灑時，使用之農藥對蜜蜂成蟲接觸毒性 LD50 藥越低越 好", "C": "適合 UAV 使用之藥劑應具備安全高效、抗揮發和抗飄散", "D": "正確的混藥順序為 乳劑、水懸劑、溶液、展著劑、液肥"}, "answer": "D", "note": ""}, {"id": "P-41", "source": "29號選擇練習", "num": 41, "category": "專業", "stem": "請問何者有關藥劑型態描述為正確者?", "options": {"A": "粉劑、粒劑需要混於水中後才可以用無人機進行施用", "B": "粉劑大小的粒徑大小在 200 μm 以下", "C": "粒狀製劑大小在 100 μm 以上", "D": "需要容於水的劑型為 GR、DT、EC"}, "answer": "C", "note": ""}, {"id": "P-42", "source": "29號選擇練習", "num": 42, "category": "專業", "stem": "有關乳劑之施用何者為非?", "options": {"A": "適用於多種農藥有效成分之配方，製成簡單、施用方便", "B": "有機溶劑帶有毒性，溶液對於人畜作物有害", "C": "乳劑在為混合前為乳白色狀，故稱之為乳劑", "D": "稀釋後藥液,油性有效成分溶液於水中分散形成乳化均勻之小油滴"}, "answer": "C", "note": ""}, {"id": "P-43", "source": "29號選擇練習", "num": 43, "category": "專業", "stem": "有關農藥製劑之成分描述何者有誤?", "options": {"A": "製劑需考慮成品農藥之整體安全", "B": "依照美國環保署訂定毒性", "C": "成品農藥中其他成分管制限量能降低農藥使用造成人畜危害及環境污染", "D": "成品農藥製劑之成分不含助劑"}, "answer": "D", "note": ""}, {"id": "P-44", "source": "29號選擇練習", "num": 44, "category": "共同", "stem": "何者描述有關農藥施用與作物反應何者有誤?", "options": {"A": "木瓜對於藥劑使用非常敏感需要小心用藥", "B": "作物藥害發生，藥害分佈農地狀態呈現等距發生，屬於無人機噴幅設定過 近所造成", "C": "除了作物表面捲曲與落果、變色可能為藥害所影響，作物忽然徒長也有可 能是藥害反應", "D": "以上皆是"}, "answer": "C", "note": "疑應選 D「以上皆是」，原答案 C 待確認"}, {"id": "P-45", "source": "29號選擇練習", "num": 45, "category": "專業", "stem": "有關界面活性劑的功用的描述何者正確?", "options": {"A": "降低表面張力,增加濕潤展佈性", "B": "提供表面斥力,增加分散性", "C": "提供空間位阻,減少顆粒聚集和合併", "D": "以上皆是"}, "answer": "D", "note": ""}, {"id": "P-46", "source": "29號選擇練習", "num": 46, "category": "共同", "stem": "有關藥害影響何者正確?", "options": {"A": "巴克素能誘導開花之機制為破壞內生激勃素 後期合成，減少 cellulose 含 量，使頂梢伸長受到抑制", "B": "三唑類容易造成苗期植株造成藥害", "C": "對於植物藥害影響 10% 藥效達成 90%是可以接受的範圍", "D": "木瓜對於藥劑敏感度較高，在農藥使用上需要注意", "E": "以上皆是"}, "answer": "E", "note": ""}, {"id": "P-47", "source": "29號選擇練習", "num": 47, "category": "專業", "stem": "請問界面活性劑、油脂類、高分子聚合物、酸鹼鹽是依照哪種方式分類?", "options": {"A": "功能面", "B": "化學結構", "C": "劑型分類", "D": "以上皆非"}, "answer": "B", "note": ""}, {"id": "P-48", "source": "29號選擇練習", "num": 48, "category": "專業", "stem": "請問下列何者劑型無法達到增加藥液噴灑後,與標的物表面接觸之潤濕、展佈及 滲透能力?", "options": {"A": "潤濕劑", "B": "展佈劑", "C": "滲透劑", "D": "混合助劑(助容劑)"}, "answer": "D", "note": ""}, {"id": "P-49", "source": "29號選擇練習", "num": 49, "category": "專業", "stem": "何者有關增效劑之作用描述為正確者?", "options": {"A": "能改善藥液在植物葉面或害蟲體表的濕潤", "B": "能增進藥液對植物葉片或害蟲體表的滲透性或輸導性", "C": "能形成保護層減少蒸散", "D": "過度使用會使濕潤展佈性過大,過量噴灑藥液易逕流滴落", "E": "以上皆是"}, "answer": "E", "note": ""}, {"id": "P-50", "source": "29號選擇練習", "num": 50, "category": "專業", "stem": "常用於評估農藥增效劑之理化性質包括?", "options": {"A": "以有效成份(乾燥失重法)評估增效劑之成份含量。", "B": "以接觸角評估藥液於作物表面之潤濕性、滯留能力", "C": "以離子性比色評估增效劑之離子性", "D": "以上皆是"}, "answer": "D", "note": ""}, {"id": "P-51", "source": "29號選擇練習", "num": 51, "category": "專業", "stem": "下列有關界面活性劑之描述何者正確?", "options": {"A": "界面活性劑之親油基與親水基平衡關係可以用 HLB(Hydrophile Lipophile Balance)值表示,HLB 值愈小,則親水性愈強。", "B": "HLB 的計算方式為疏油基的疏水性/親水基的親水性", "C": "HLB 高至低 排序 : 展著劑、濕潤劑、乳化劑、消泡劑", "D": "臨界微胞濃度(CMC):該濃度以上界面活性劑才能產生微胞,界面活性劑濃度 達 CMC 前,表面張力快速上升。"}, "answer": "C", "note": ""}, {"id": "P-52", "source": "29號選擇練習", "num": 52, "category": "專業", "stem": "下列有關表面張力之描述何者有誤?", "options": {"A": "表面張力越低,液體越容易擴展、濕潤", "B": "市售增效劑之動態表面張力測定是以泡壓張力計測定動態表面張力", "C": "接觸角是簡易測定濕潤力的方法", "D": "接觸角至少要低於 50 度,才有濕潤作用", "E": "接觸角要大,濕潤效果較好"}, "answer": "E", "note": ""}, {"id": "P-53", "source": "29號選擇練習", "num": 53, "category": "專業", "stem": "下列有關增效劑的安全性和者正確?", "options": {"A": "大部分與農藥製劑中之界面活性劑成分相同,以暴露量而言,其安全性及環保 顧慮不亞於農藥有效成分", "B": "壬基酚類:環境賀爾蒙,環保署列管", "C": "直鏈烷基苯磺酸鹽:致癌、致畸形胎危害", "D": "有機矽:黏膜破壞性強,水中魚毒高", "E": "隨著農藥的施用,直接由逕流和大氣沉積擴大至整個農業生態系統。", "F": "以上皆是"}, "answer": "F", "note": ""}, {"id": "P-54", "source": "29號選擇練習", "num": 54, "category": "共同", "stem": "農藥有效成分之作用何者描述正確?", "options": {"A": "陶斯松、第滅寧、益達胺屬於接觸性作用農藥", "B": "類尼古丁類農藥容易造成蜜蜂死亡，故需要注意使用方式", "C": "加保扶、益達胺屬於接觸性農藥", "D": "以上皆是"}, "answer": "B", "note": ""}, {"id": "P-55", "source": "29號選擇練習", "num": 55, "category": "共同", "stem": "有關農藥作用機制何者敘述正確?", "options": {"A": "依照作用機制分類，SS 代表系統性", "B": "依照作用機制分類，S 代表選擇系統性", "C": "在使用農藥時為了增加藥效，應該選擇同樣作用機制的農藥", "D": "在施用農藥時應該避免同樣作用機制之農藥重複使用，避免抗藥性發生"}, "answer": "D", "note": ""}, {"id": "P-56", "source": "29號選擇練習", "num": 56, "category": "專業", "stem": "有關農藥混合與用水何者描述正確?", "options": {"A": "在進行微毒農藥混藥時不用穿戴防護設備", "B": "有機磷及氨基甲酸鹽類藥劑一般在弱酸時較安定,如水質偏鹼,可以加醋酸調 整至弱酸性。", "C": "pH=7.0 為中性,大於 7.0 為酸性,小於 7.0 為鹼性", "D": "硬度為水中二價之鈣及鎂離子之含量,硬度太低,會破壞藥液展佈性,可以尼龍 網袋裝陽離子交換樹脂,置入水中攪拌,使水質軟化。"}, "answer": "B", "note": ""}, {"id": "P-57", "source": "29號選擇練習", "num": 57, "category": "專業", "stem": "有關水質因子電解質之描述何者正確?", "options": {"A": "電解質含量太高會導致農藥成分溶解度變好", "B": "電解質即水中陰陽離子之總稱。", "C": "電解質含量太低會影響農藥之溶解", "D": "電解質含量太高之影響，藥液展佈性不佳"}, "answer": "B", "note": ""}, {"id": "P-58", "source": "29號選擇練習", "num": 58, "category": "專業", "stem": "何者是非正確之農藥混合施用方式?", "options": {"A": "不連續使用相同作用機制的農藥", "B": "不混合使用相同作用機制的農藥", "C": "要選擇不同作用機制的農藥輪替使用", "D": "自行調配混合不同藥劑 能達成省工,同時防治多種病蟲害，所以藥多使用多 種農藥"}, "answer": "D", "note": ""}, {"id": "P-59", "source": "29號選擇練習", "num": 59, "category": "專業", "stem": "小明在進行農藥噴灑十字花科蔬菜小蛾時何者是較為正確的使用方式?", "options": {"A": "因滅汀、芬普尼、阿巴汀", "B": "培丹、芬化利、佈飛松", "C": "第滅寧、賽滅寧、芬普寧", "D": "佈飛松、賽達松、因得克"}, "answer": "B", "note": ""}, {"id": "P-60", "source": "29號選擇練習", "num": 60, "category": "專業", "stem": "小明在進行農藥噴灑十字花科露菌病時何者是較為正確的使用方式?", "options": {"A": "亞托敏、達滅芬", "B": "亞托敏、百克敏", "C": "亞托敏、百克敏、鋅錳乃浦", "D": "亞托敏、百克敏、克絕"}, "answer": "A", "note": ""}, {"id": "P-61", "source": "29號選擇練習", "num": 61, "category": "專業", "stem": "有關農藥混合之敘述何者不正確?", "options": {"A": "沉澱、絮聚、分層、凝集、起泡等是物理性不共容", "B": "乳化不良的情況,上層乳液絮聚成乳霜,油滴析出成為不連續的浮油。", "C": "農藥混合時,可能因相互間氧化、還原、酸鹼值改變等，屬於物理性不相容", "D": "不溶現象是指不同農藥配方相互混合,溶劑組成改變,造成不溶現象。"}, "answer": "C", "note": ""}, {"id": "P-62", "source": "29號選擇練習", "num": 62, "category": "專業", "stem": "有關農藥混用原則何者正確?", "options": {"A": "銅劑、波爾多液屬鹼性", "B": "多數有機磷類農藥(松)、常用合成除蟲菊(寧):多屬中性農藥", "C": "混合相同作用機制的藥劑", "D": "以上皆是"}, "answer": "A", "note": ""}, {"id": "C-TF1", "source": "29號補充是非-藥害", "num": 1, "category": "共同", "stem": "生長調節劑不屬於農藥,為節省人力及時間,噴施殺蟲劑或殺菌劑時可 以任意混合使用", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-TF2", "source": "29號補充是非-藥害", "num": 2, "category": "共同", "stem": "噴施殺蟲劑及殺菌劑時可以不必在意風向及鄰近作物田的作物田的作 物種類與生育期", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-TF3", "source": "29號補充是非-藥害", "num": 3, "category": "共同", "stem": "施用混合農藥應先行小面積試噴以避免藥害發生", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF4", "source": "29號補充是非-藥害", "num": 4, "category": "共同", "stem": "接觸行除草劑引起 藥害快速且不易蔓延", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF5", "source": "29號補充是非-藥害", "num": 5, "category": "共同", "stem": "噴藥時滴液愈小,愈容易造成飄散型藥害", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF6", "source": "29號補充是非-藥害", "num": 6, "category": "共同", "stem": "噴藥時的飄散作用是引起非目標作物要害的途徑.", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF7", "source": "29號補充是非-藥害", "num": 7, "category": "共同", "stem": "合格包裝上之標誌說明正確使用農藥的參考依 據", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF8", "source": "29號補充是非-藥害", "num": 8, "category": "共同", "stem": "風速及風向為飄散型藥害的原因", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF9", "source": "29號補充是非-藥害", "num": 9, "category": "共同", "stem": "百速隆有可能引起後作之害 百速隆:是殺草活性的硫醯尿素類除草劑水田秧後除草劑", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF11", "source": "29號補充是非-藥害", "num": 11, "category": "共同", "stem": "開花結果期之植物對農藥較敏感易引起藥害", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF12", "source": "29號補充是非-藥害", "num": 12, "category": "共同", "stem": "使用推薦農藥也有可能引起鄰近非目標作物發生藥害", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF13", "source": "29號補充是非-藥害", "num": 13, "category": "共同", "stem": "禾本科作物接觸到微量的伏寄普除草劑時心葉會出現扭曲現象 脂質合成抑制劑:伏寄普(Fluazifop-p-butyl)抑制脂肪酸合成之關鍵酵素 ACCase 活 性，破壞細胞膜系完整性，影響禾本科植物分生組織之生長。須在雜草萌芽前施用幼 苗生長抑制劑: 根抑制劑代表藥品:施得圃(Pendimethalin), 芽抑制劑代表藥品:丁基拉 草 光合作用抑制劑: 可移動代表藥品:草脫淨(Atrazine)", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF14", "source": "29號補充是非-藥害", "num": 14, "category": "共同", "stem": "灌溉水被除草劑污染以後也會引起非目標的藥害", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF15", "source": "29號補充是非-藥害", "num": 15, "category": "共同", "stem": "葉表面角質層構照會影響農藥的吸收", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-TF16", "source": "29號補充是非-藥害", "num": 16, "category": "共同", "stem": "施得圃之典型徵狀為引起胚軸根系粗短抑制側芽發生(根抑制劑)", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-R1", "source": "29號補充是非-用藥紀錄", "num": 1, "category": "共同", "stem": "配置使用藥劑時，應避免同時混用多種藥劑及肥料，如有使用之農藥資材皆應列入用藥紀錄", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-R2", "source": "29號補充是非-用藥紀錄", "num": 2, "category": "共同", "stem": "展著劑不會影響農產品農藥殘留，可以不用列入用藥紀錄", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-R3", "source": "29號補充是非-用藥紀錄", "num": 3, "category": "共同", "stem": "廣義的用藥紀錄應包含生產過程中使用的所有農業資材", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-R4", "source": "29號補充是非-用藥紀錄", "num": 4, "category": "共同", "stem": "用藥紀錄僅需記載經核可使用的藥劑，以免造成驗證或查核的缺失", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-R5", "source": "29號補充是非-用藥紀錄", "num": 5, "category": "共同", "stem": "未加入產銷履歷或吉園圃生產驗證的農戶即可不用記錄用藥", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-R6", "source": "29號補充是非-用藥紀錄", "num": 6, "category": "共同", "stem": "製作用藥紀錄費時又傷神，對農民沒有任何好處", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-R7", "source": "29號補充是非-用藥紀錄", "num": 7, "category": "共同", "stem": "使用劇毒農藥或特定藥劑才需要製作用藥紀錄", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-R8", "source": "29號補充是非-用藥紀錄", "num": 8, "category": "共同", "stem": "農產品生產及驗證管理法明文規定，生產履歷農產經營者應提供產銷履歷之資訊", "options": {"O": "正確", "X": "錯誤"}, "answer": "O", "note": ""}, {"id": "C-R9", "source": "29號補充是非-用藥紀錄", "num": 9, "category": "共同", "stem": "從事有機農業之農民不應使用藥劑，可以不用記錄用藥等資訊", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-R10", "source": "29號補充是非-用藥紀錄", "num": 10, "category": "共同", "stem": "紀錄可以委託給農會或農藥販售業者查核，比較不會有問題", "options": {"O": "正確", "X": "錯誤"}, "answer": "X", "note": ""}, {"id": "C-M1", "source": "29號補充選擇-用藥紀錄", "num": 1, "category": "共同", "stem": "誰需要製作用藥紀錄？", "options": {"A": "生產者本人", "B": "代噴藥人", "C": "有機農戶", "D": "以上皆是"}, "answer": "D", "note": "答案依題意判讀，待核對"}, {"id": "C-M2", "source": "29號補充選擇-用藥紀錄", "num": 2, "category": "共同", "stem": "下列何者為用藥紀錄應包含項目？", "options": {"A": "用藥資訊", "B": "施藥人", "C": "施藥地點及面積", "D": "以上皆是"}, "answer": "D", "note": "答案依題意判讀，待核對"}, {"id": "C-M3", "source": "29號補充選擇-用藥紀錄", "num": 3, "category": "共同", "stem": "廣義的用藥紀錄應包含？", "options": {"A": "農藥商品", "B": "營養劑及肥料", "C": "展著劑", "D": "以上皆是"}, "answer": "D", "note": "答案依題意判讀，待核對"}, {"id": "C-M4", "source": "29號補充選擇-用藥紀錄", "num": 4, "category": "共同", "stem": "國內最早推行用藥紀錄之優良農產品為？", "options": {"A": "產銷履歷農產品", "B": "有機農產品", "C": "吉園圃生鮮蔬果", "D": "外銷農產品"}, "answer": "C", "note": "答案依題意判讀，待核對"}, {"id": "C-M5", "source": "29號補充選擇-用藥紀錄", "num": 5, "category": "共同", "stem": "用藥紀錄的重要性，下列何者為非？", "options": {"A": "安全採收期之判斷", "B": "用藥策略之擬定", "C": "成本的估算", "D": "應付驗證的需求"}, "answer": "D", "note": "答案依題意判讀，待核對"}, {"id": "C-M6", "source": "29號補充選擇-用藥紀錄", "num": 6, "category": "共同", "stem": "用藥紀錄之藥劑資訊應包含？", "options": {"A": "普通名稱", "B": "劑型", "C": "登記證字號", "D": "以上皆是"}, "answer": "D", "note": "答案依題意判讀，待核對"}, {"id": "C-M7", "source": "29號補充選擇-用藥紀錄", "num": 7, "category": "共同", "stem": "何者非用藥紀錄之好處？", "options": {"A": "提高收益", "B": "打發時間", "C": "提高施藥效率", "D": "農產品安全可追溯性"}, "answer": "B", "note": "答案依題意判讀，待核對"}, {"id": "C-M8", "source": "29號補充選擇-用藥紀錄", "num": 8, "category": "共同", "stem": "用藥紀錄應保存多久？（原題答案，疑舊口徑）", "options": {"A": "1年", "B": "1個月", "C": "2個月", "D": "3個月"}, "answer": "A", "note": "答案待核對；保存 1 年疑舊口徑，與代噴紀錄保存 2 年分開"}, {"id": "J-01", "source": "嘉大模擬參考例題", "num": 1, "category": "專業", "stem": "早期無人機係用於？", "options": {"A": "工業", "B": "商業", "C": "農業", "D": "軍用"}, "answer": "D", "note": ""}, {"id": "J-02", "source": "嘉大模擬參考例題", "num": 2, "category": "專業", "stem": "無人機所應用的馬達為？", "options": {"A": "電動馬達", "B": "無刷馬達", "C": "交流馬達", "D": "發電馬達"}, "answer": "B", "note": ""}, {"id": "J-03", "source": "嘉大模擬參考例題", "num": 3, "category": "專業", "stem": "下列何者非現今無人機飛行應用技術？", "options": {"A": "資訊", "B": "網路", "C": "加工", "D": "通信"}, "answer": "C", "note": ""}, {"id": "J-04", "source": "嘉大模擬參考例題", "num": 4, "category": "專業", "stem": "下列何者非無人機酬載器材？", "options": {"A": "骨架", "B": "多光譜儀", "C": "藥桶", "D": "高影像相機"}, "answer": "A", "note": ""}, {"id": "J-05", "source": "嘉大模擬參考例題", "num": 5, "category": "專業", "stem": "固定翼無人機下列敘述何者正確？", "options": {"A": "具懸停功能", "B": "具較高空飛行", "C": "不具低空飛行", "D": "飛行起降容易"}, "answer": "B", "note": ""}, {"id": "J-06", "source": "嘉大模擬參考例題", "num": 6, "category": "專業", "stem": "單軸旋翼無人機之優點為？", "options": {"A": "飛行速度慢", "B": "飛行速度快", "C": "操控簡單成本低", "D": "靈活性最強"}, "answer": "D", "note": ""}, {"id": "J-07", "source": "嘉大模擬參考例題", "num": 7, "category": "專業", "stem": "無人機酬載重25公斤係屬於？", "options": {"A": "大型", "B": "中型", "C": "小型", "D": "微型機種"}, "answer": "C", "note": ""}, {"id": "J-08", "source": "嘉大模擬參考例題", "num": 8, "category": "專業", "stem": "植保無人機係指？", "options": {"A": "僅保護園藝作物", "B": "僅保護農藝作物", "C": "僅保護森林作物", "D": "農林作物"}, "answer": "D", "note": ""}, {"id": "J-09", "source": "嘉大模擬參考例題", "num": 9, "category": "專業", "stem": "臺灣耕地小且受限成本與操控技術等因素，目前市場皆以何者為主流？", "options": {"A": "固定翼", "B": "單旋翼", "C": "多旋翼", "D": "拍翼"}, "answer": "C", "note": ""}, {"id": "J-10", "source": "嘉大模擬參考例題", "num": 10, "category": "專業", "stem": "農用單旋翼無人機因下壓風場大，下列敘述何者錯誤？", "options": {"A": "適用於低稈作物", "B": "適用於大面積栽培作物", "C": "適用於高稈作物", "D": "適用於果樹及較茂密作物"}, "answer": "A", "note": ""}, {"id": "J-11", "source": "嘉大模擬參考例題", "num": 11, "category": "專業", "stem": "影響多旋翼前進、後退、橫移、升高及降低的主要因子是？", "options": {"A": "各軸槳葉轉動方向相同", "B": "對稱槳葉轉動方向不同", "C": "槳葉轉速高低", "D": "槳葉較易產生擾流"}, "answer": "C", "note": ""}, {"id": "J-12", "source": "嘉大模擬參考例題", "num": 12, "category": "專業", "stem": "單旋翼及多旋翼無人機比較可知？", "options": {"A": "單旋翼載重小", "B": "多旋翼作業環境要求低", "C": "單旋翼續航力差", "D": "多旋翼飛手素質要求較高"}, "answer": "B", "note": ""}, {"id": "J-13", "source": "嘉大模擬參考例題", "num": 13, "category": "專業", "stem": "施藥流程與步驟可分為三階段，其中起降位置選定係屬？", "options": {"A": "第一階段", "B": "第二階段", "C": "第三階段", "D": "第二及第三階段"}, "answer": "B", "note": "與課程施藥三部曲對照待確認"}, {"id": "J-14", "source": "嘉大模擬參考例題", "num": 14, "category": "專業", "stem": "無人機距地高1.5公尺處可飛行風速為？", "options": {"A": "10m/s", "B": "8m/s", "C": "6m/s", "D": "3m/s以下"}, "answer": "D", "note": ""}, {"id": "J-15", "source": "嘉大模擬參考例題", "num": 15, "category": "專業", "stem": "無人機較適作業天氣是？", "options": {"A": "雨天", "B": "打雷", "C": "溫度在15℃～35℃之間", "D": "重霧"}, "answer": "C", "note": ""}, {"id": "J-16", "source": "嘉大模擬參考例題", "num": 16, "category": "專業", "stem": "無人機起降應與器材、人員及車輛保持？", "options": {"A": "5公尺", "B": "10公尺", "C": "15公尺", "D": "20公尺以上"}, "answer": "D", "note": ""}, {"id": "J-17", "source": "嘉大模擬參考例題", "num": 17, "category": "專業", "stem": "下列何者非實況區域周邊設置紅色旗幟的意義？", "options": {"A": "趕飛鳥", "B": "界限實況區域", "C": "警示周邊往來人員", "D": "操作識別用途"}, "answer": "A", "note": ""}, {"id": "J-18", "source": "嘉大模擬參考例題", "num": 18, "category": "專業", "stem": "無人機飛行中應注意？", "options": {"A": "操作者應站在下風處", "B": "無人機操控距離愈遠愈好，應先上升再移動", "C": "停在不穩處時，應先停好再移動", "D": "要相信無人機及操作者技術"}, "answer": "C", "note": ""}, {"id": "J-19", "source": "嘉大模擬參考例題", "num": 19, "category": "專業", "stem": "無人機飛行噴藥時，下列敘述何者錯誤？", "options": {"A": "下風往上風噴", "B": "遇水池、水庫、魚塭及水源區時，絕對禁止施藥", "C": "在農場、房舍及有機農作物時，應注意風向及風速", "D": "在幹道及停車場時無任何顧慮"}, "answer": "D", "note": ""}, {"id": "J-20", "source": "嘉大模擬參考例題", "num": 20, "category": "專業", "stem": "非目標區以外的作物及動物畜？", "options": {"A": "不需注意其風向及風速", "B": "應注意其飄散範圍", "C": "不影響家禽及家畜", "D": "不受限使用之藥劑"}, "answer": "B", "note": ""}, {"id": "J-21", "source": "嘉大模擬參考例題", "num": 21, "category": "專業", "stem": "下列何者非實況人員實況作業前之對策？", "options": {"A": "事前不需實況訓練", "B": "設備定檢維修", "C": "事前確認檢查", "D": "確實清洗設備"}, "answer": "A", "note": ""}, {"id": "J-22", "source": "嘉大模擬參考例題", "num": 22, "category": "專業", "stem": "下列何者非實況人員降低飄散對策？", "options": {"A": "弱風時確實噴灑", "B": "機身拉起及旋轉時勿噴灑", "C": "依風速及風向抑制飛行速度噴灑範圍外", "D": "應迎風面進行噴灑"}, "answer": "C", "note": ""}, {"id": "J-23", "source": "嘉大模擬參考例題", "num": 23, "category": "專業", "stem": "下列敘述何者錯誤？", "options": {"A": "平坦地面應由下風往上風處飛噴", "B": "在坡地應由低處往高處飛噴", "C": "操作人員必須與無人機保持10公尺以上", "D": "在電氣設備附近飛噴時，操控者與無人機應保持在100公尺距離內"}, "answer": "C", "note": ""}, {"id": "J-24", "source": "嘉大模擬參考例題", "num": 24, "category": "專業", "stem": "UAV施藥管理系統運作順序為？", "options": {"A": "安全評估→執行代噴→噴藥報告→噴藥申請", "B": "噴藥申請→執行代噴→安全評估→噴藥報告", "C": "噴藥申請→噴藥報告→執行代噴→安全評估", "D": "噴藥申請→安全評估→執行代噴→噴藥報告"}, "answer": "D", "note": ""}, {"id": "J-25", "source": "嘉大模擬參考例題", "num": 25, "category": "專業", "stem": "農用固定翼無人機下列敘述何者錯誤？", "options": {"A": "其前後部螺旋槳推送空氣提供反向動力", "B": "機身重量大於升力", "C": "藉助高空氣流飛行與姿態調整", "D": "具副翼、升降舵及方向舵可控橫滾、俯仰及姿態"}, "answer": "B", "note": ""}, {"id": "J-26", "source": "嘉大模擬參考例題", "num": 26, "category": "專業", "stem": "農用單旋翼無人機的尾槳用以作為？", "options": {"A": "前進", "B": "後退", "C": "轉向", "D": "干擾風場之功能"}, "answer": "C", "note": ""}, {"id": "J-27", "source": "嘉大模擬參考例題", "num": 27, "category": "專業", "stem": "遇有農場或房舍區時，無人機飛行路徑方向應？", "options": {"A": "與其垂直方向飛噴", "B": "採橫向噴飛", "C": "與其水平方向飛噴", "D": "依風向下風處採水平方向飛噴"}, "answer": "D", "note": ""}, {"id": "JB-03", "source": "嘉大模擬藍底題", "num": 3, "category": "專業", "stem": "同一噴嘴對噴霧壓力、噴幅及噴霧高度之關係，下列何者敘述錯誤？", "options": {"A": "噴霧壓力高低會改變噴霧形狀", "B": "噴霧高度愈高其噴幅愈大", "C": "噴霧高度一定，噴霧壓力愈高衝擊力愈強", "D": "噴霧壓力愈低則每單位時間之噴霧量增加"}, "answer": "D", "note": ""}, {"id": "JB-04", "source": "嘉大模擬藍底題", "num": 4, "category": "專業", "stem": "無人機作業速度、噴幅、飛行速度及時間的關係式，下列何者正確？", "options": {"A": "作業速度＝噴幅×飛行速度×時間", "B": "作業速度＝噴幅×飛行速度", "C": "作業速度＝飛行速度×時間", "D": "飛行速度＝作業速度／時間"}, "answer": "A", "note": ""}, {"id": "JB-05", "source": "嘉大模擬藍底題", "num": 5, "category": "專業", "stem": "下列敘述何者錯誤？", "options": {"A": "飛行速度愈快噴霧密度愈小", "B": "當噴幅一定時，飛行速度直接影響作業速度", "C": "飛行速度愈慢噴霧密度愈小", "D": "作物葉片越濃密，飛行速度應降低且提升噴射壓力"}, "answer": "C", "note": ""}, {"id": "JB-06", "source": "嘉大模擬藍底題", "num": 6, "category": "專業", "stem": "無人機橫移距離與噴幅不同會產生下列問題？", "options": {"A": "噴幅寬度大於橫移距離將形成藥物過量", "B": "噴幅寬度大於橫移距離將形成藥物過量", "C": "噴幅寬度與橫移距離對噴藥量無關", "D": "噴幅寬度與橫移距離成正比"}, "answer": "D", "note": "選項1與2文字相同、答案待確認"}, {"id": "JB-08", "source": "嘉大模擬藍底題", "num": 8, "category": "專業", "stem": "對各式噴頭及噴施水量下列何者錯誤？", "options": {"A": "大水量（澆灌）係屬逕流著藥不均", "B": "低壓噴頭無法減少飄散", "C": "轉盤式噴頭霧滴分布較集中", "D": "靜電噴頭不適用於萌後除草劑"}, "answer": "B", "note": ""}, {"id": "JB-09", "source": "嘉大模擬藍底題", "num": 9, "category": "專業", "stem": "細噴（Fine spray）噴霧粒徑大小為？", "options": {"A": "<50 μm", "B": "51～100 μm", "C": "101～200 μm", "D": "201～400 μm"}, "answer": "C", "note": "原圖未標答案，依課程粒徑分級判讀待確認"}, {"id": "JB-10", "source": "嘉大模擬藍底題", "num": 10, "category": "專業", "stem": "對國際通用噴嘴命名及標示方法之主要依據項目，下列何者錯誤？", "options": {"A": "噴霧類型", "B": "噴霧粒滴直徑", "C": "噴霧角度", "D": "噴霧壓力"}, "answer": "D", "note": ""}, {"id": "JB-11", "source": "嘉大模擬藍底題", "num": 11, "category": "專業", "stem": "若扇型噴嘴上標示 XR TEEJET-11002VS，其中110係用以表示？", "options": {"A": "噴角", "B": "噴嘴類型", "C": "廠牌名稱", "D": "材質"}, "answer": "A", "note": "原圖未標答案，依課程噴頭規格判讀"}, {"id": "JB-13", "source": "嘉大模擬藍底題", "num": 13, "category": "專業", "stem": "適用於闊葉植物的噴嘴為？", "options": {"A": "扇形噴嘴", "B": "空心圓錐形噴嘴", "C": "實心圓錐形噴嘴", "D": "導流噴嘴"}, "answer": "B", "note": ""}, {"id": "JB-14", "source": "嘉大模擬藍底題", "num": 14, "category": "專業", "stem": "適用於帶狀噴施的噴嘴為？", "options": {"A": "空心圓錐形噴嘴", "B": "均平扇形噴嘴", "C": "實心圓錐形噴嘴", "D": "導流噴嘴"}, "answer": "B", "note": ""}, {"id": "JB-17", "source": "嘉大模擬藍底題", "num": 17, "category": "專業", "stem": "對闊葉草、禾本科植物、樹木周圍進行施藥時，應採用何種噴嘴？", "options": {"A": "霧粒粗、孔徑大及噴施壓力低", "B": "霧粒細、孔徑小及噴施壓力高", "C": "霧粒粗、孔徑小及噴施壓力高", "D": "霧粒細、孔徑大及噴施壓力低"}, "answer": "A", "note": ""}, {"id": "JB-18", "source": "嘉大模擬藍底題", "num": 18, "category": "專業", "stem": "無人載具施藥飄散防止之對策，下列敘述何者錯誤？", "options": {"A": "施噴管路應具防滴防漏設計", "B": "升降迴轉持續施噴", "C": "選用較小噴霧角度之噴頭", "D": "施藥裝置應置於螺旋槳風壓正下方"}, "answer": "B", "note": "原圖未標答案，依課程防飄散對策判讀"}, {"id": "JB-19", "source": "嘉大模擬藍底題", "num": 19, "category": "專業", "stem": "無人機施用農藥時，應遵循農藥標示之何者進行施藥？", "options": {"A": "目標作物、使用量、使用時間及使用次數", "B": "目標作物、使用量", "C": "目標作物、使用量、使用時間", "D": "目標作物及使用次數"}, "answer": "A", "note": ""}, {"id": "JB-20", "source": "嘉大模擬藍底題", "num": 20, "category": "專業", "stem": "下列敘述何者正確？", "options": {"A": "施噴之噴頭排列、間隔與角度不影響噴藥效果", "B": "靜電噴頭具帶電荷，增加物體表面附著力，應採用較大噴角之噴頭", "C": "良好水分散型藥劑類時，可用粒劑噴灑器", "D": "空氣混入型（二流體）噴嘴形成含氣泡大液滴會減少葉面附著性"}, "answer": "C", "note": ""}, {"id": "JB-22", "source": "嘉大模擬藍底題", "num": 22, "category": "專業", "stem": "終止飛行的時機？", "options": {"A": "地面1.5公尺處之風速低於3 m/s時", "B": "操控狀況可掌握時", "C": "天候不佳，打雷、降雨及起霧時", "D": "接近任何障礙物時，應先降落再移動"}, "answer": "C", "note": ""}, {"id": "JB-23", "source": "嘉大模擬藍底題", "num": 23, "category": "專業", "stem": "下列何者不是測量高度之感測元件？", "options": {"A": "相機", "B": "雷射／光達", "C": "影像／光流／立體視覺", "D": "超音波"}, "answer": "A", "note": ""}, {"id": "JB-24", "source": "嘉大模擬藍底題", "num": 24, "category": "專業", "stem": "對更精進之無人機噴灑系統言，下列敘述何者錯誤？", "options": {"A": "藥劑隨飛行高度調控，以確保噴藥量一致", "B": "藥劑飄移與抗飄移藥劑無關", "C": "藥劑飄移應考量流場、航高及噴頭配置", "D": "可應用抗飄移噴頭減少藥劑飄移"}, "answer": "B", "note": ""}, {"id": "JB-25", "source": "嘉大模擬藍底題", "num": 25, "category": "專業", "stem": "下列何者不是氣候條件對無人機空中施藥的影響因子？", "options": {"A": "風速", "B": "風向", "C": "溫度", "D": "陰天"}, "answer": "D", "note": ""}, {"id": "JB-26", "source": "嘉大模擬藍底題", "num": 26, "category": "專業", "stem": "蒲福風級表中第二級係呈現？", "options": {"A": "炊煙斜升，可看出風向", "B": "樹葉與小樹枝被吹動", "C": "有風吹在臉上，樹葉搖動", "D": "池塘水面波浪起伏"}, "answer": "C", "note": ""}, {"id": "JB-27", "source": "嘉大模擬藍底題", "num": 27, "category": "專業", "stem": "下列敘述何者錯誤？", "options": {"A": "風速大對藥液穿透性強且易製造鄰田藥害糾紛", "B": "應依實際田區狀況靈活應用飛行噴灑重要因子", "C": "晴朗夏季可在每天早上6～10點及下午4～7點噴藥", "D": "春秋涼爽季節可在中午進行噴灑作業"}, "answer": "A", "note": ""}, {"id": "JB-28", "source": "嘉大模擬藍底題", "num": 28, "category": "專業", "stem": "無人機對平面及高莖作物施噴之極低容量各為？", "options": {"A": "<5L/ha及<50L/ha", "B": "200～600L/ha及500～1000L/ha", "C": "5～50L/ha及50～200L/ha", "D": "50～200L/ha及200～500L/ha"}, "answer": "C", "note": ""}, {"id": "JB-29", "source": "嘉大模擬藍底題", "num": 29, "category": "專業", "stem": "壓力式（一流體）噴嘴之霧粒大小決定於？", "options": {"A": "液壓壓力大小", "B": "噴嘴孔徑的大小", "C": "液壓壓力大小及噴嘴孔徑的大小", "D": "液壓壓力大小、空氣流速大小及噴嘴孔徑的大小"}, "answer": "C", "note": ""}, {"id": "C-X1", "source": "共同補題", "num": 1, "category": "共同", "stem": "農藥中毒急救的第一原則為何？", "options": {"A": "先催吐", "B": "移除污染源並清洗皮膚、儘速送醫", "C": "先給予解毒劑", "D": "大量喝水稀釋"}, "answer": "B", "note": "共同補題（依中毒急救課程）"}, {"id": "C-X2", "source": "共同補題", "num": 2, "category": "共同", "stem": "風險的組成概念為何？", "options": {"A": "危害×暴露", "B": "危害＋暴露", "C": "毒性×價格", "D": "劑量÷體重"}, "answer": "A", "note": "共同補題（依使用風險課程）"}, {"id": "C-X3", "source": "共同補題", "num": 3, "category": "共同", "stem": "農藥在環境中不易分解、半衰期長的特性稱為？", "options": {"A": "持久性", "B": "揮發性", "C": "溶解性", "D": "吸附性"}, "answer": "A", "note": "共同補題（依環境安全課程）"}, {"id": "C-X4", "source": "共同補題", "num": 4, "category": "共同", "stem": "農藥販賣業者登記購買者資料的簿冊應保存幾年？", "options": {"A": "1年", "B": "2年", "C": "3年", "D": "5年"}, "answer": "C", "note": "共同補題（依管理法課程）"}, {"id": "C-X5", "source": "共同補題", "num": 5, "category": "共同", "stem": "安全採收期（PHI）的主要目的是？", "options": {"A": "提高產量", "B": "確保農產品農藥殘留符合容許量", "C": "降低成本", "D": "防治抗藥性"}, "answer": "B", "note": "共同補題（依農藥概論課程）"}, {"id": "C-X6", "source": "共同補題", "num": 6, "category": "共同", "stem": "施藥人員防護具中，減少皮膚暴露最關鍵的是？", "options": {"A": "帽子", "B": "手套與防護衣", "C": "太陽眼鏡", "D": "耳塞"}, "answer": "B", "note": "共同補題（依使用風險課程）"}];
+var FLOW_STAGES=[
+ {stage:"準備階段",items:["線上報到","區域檢查","安全警示","風速確認"]},
+ {stage:"作業階段",items:["起降位置","路線規劃","適當橫移","施藥總量","配藥比例"]},
+ {stage:"完成階段",items:["線上報離","資料上傳"]}
+];
+var FLOW_CORRECT=FLOW_STAGES.reduce(function(a,st){return a.concat(st.items);},[]);
+var FLOW_PRINT_ORDER=["風速確認","資料上傳","起降位置","安全警示","配藥比例","線上報到","適當橫移","線上報離","區域檢查","施藥總量","路線規劃"];
+ALL.push({id:"P-FLOW",source:"專業測驗二",num:"流程",category:"專業",type:"flow",
+ stem:"安全飛行流程排序（11 格）：將下列項目依準備、作業、完成三階段的正確順序排列。",
+ options:{},answer:"OK",
+ note:"順序全對才算答對（測驗二流程填空 10 分）；準備 4 格、作業 5 格、完成 2 格。"});
+var PRINT_IDS = {"共同": ["P-20", "P-26", "P-29", "P-31", "P-32", "P-33", "P-34", "P-44", "P-46", "P-54", "P-55", "C-TF1", "C-TF2", "C-TF3", "C-TF4", "C-TF5", "C-TF6", "C-TF7", "C-TF8", "C-TF9", "C-TF11", "C-TF12", "C-TF13", "C-TF14", "C-TF15", "C-TF16", "C-R1", "C-R2", "C-R3", "C-R4", "C-R5", "C-R6", "C-R7", "C-R8", "C-R9", "C-R10", "C-M1", "C-M2", "C-M3", "C-M4", "C-M5", "C-M6", "C-M7", "C-M8", "C-X1", "C-X2", "C-X3", "C-X4", "C-X5", "C-X6"], "專業": ["P-01", "P-03", "P-05", "P-07", "P-09", "P-11", "P-13", "P-15", "P-17", "P-19", "P-22", "P-24", "P-27", "P-30", "P-36", "P-38", "P-40", "P-42", "P-45", "P-48", "P-50", "P-52", "P-56", "P-58", "P-60", "P-62", "J-01", "J-04", "J-07", "J-10", "J-13", "J-16", "J-19", "J-22", "J-25", "JB-03", "JB-05", "JB-08", "JB-10", "JB-13", "JB-17", "JB-19", "JB-22", "JB-24", "JB-26", "JB-28", "P-02", "P-04", "P-06", "P-08"]};
+var byId = {};
+ALL.forEach(function(q){ byId[q.id]=q; });
+var LISTS = {
+  "共同": ALL.filter(function(q){return q.category==="共同" && q.id.indexOf("C-X")!==0;}),
+  "專業": ALL.filter(function(q){return q.category==="專業";})
+};
+var view = "專業";
+var pos = {"共同":0, "專業":0};
+var answers = {}; // id -> chosen key
+var paperSel = "專業";
+var showAnswers = false;
+var randCat = "專業";
+var RAND_COUNTS = {"共同":[20,30,44], "專業":[20,30,50,101]};
+var randCount = {"共同":20, "專業":20};
+var randSets = {"共同":null, "專業":null};
+var randShowAns = {"共同":false, "專業":false};
+
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function optKeys(q){return Object.keys(q.options);}
+
+function stats(cat){
+  var list=LISTS[cat], done=0, right=0;
+  list.forEach(function(q){
+    if(answers[q.id]){ done++; if(answers[q.id]===q.answer) right++; }
+  });
+  return {done:done, right:right, total:list.length};
+}
+function renderScores(){
+  if(!LISTS[view]) return;
+  var st=stats(view);
+  $("#scoreCard").className="score"+(view==="共同"?" sky":"");
+  $("#scoreMain").textContent=st.right+" / "+st.total;
+  $("#scoreLabel").textContent=view+"：答對 / 總題數（已答 "+st.done+"）";
+}
+var flowBankPicked=[], flowBankPool=null;
+function resetFlowBank(){ flowBankPicked=[]; flowBankPool=shuffled(FLOW_CORRECT); }
+function renderFlowBank(q){
+  if(!flowBankPool) resetFlowBank();
+  var box=$("#qOpts"), idx=0, h='<p class="muted" style="margin:0 0 4px">依序點選下方項目排進三個階段；點已排的項目可取消。排完 11 格按「檢查順序」。</p>';
+  FLOW_STAGES.forEach(function(st){
+    h+='<div class="stage-label">'+st.stage+'</div><div class="chip-row">';
+    st.items.forEach(function(){
+      var v=flowBankPicked[idx];
+      h+= v ? '<button type="button" class="slot filled" data-fslot="'+idx+'">('+(idx+1)+') '+v+'</button>'
+             : '<span class="slot">('+(idx+1)+') ＿＿＿</span>';
+      idx++;
+    });
+    h+='</div>';
+  });
+  h+='<div class="stage-label">待選項目</div><div class="chip-row">'+
+    (flowBankPool.map(function(v){return '<button type="button" class="chip-btn" data-fpool="'+v+'">'+v+'</button>';}).join("")
+     || '<span class="muted small">全部排完了，按「檢查順序」。</span>')+'</div>'+
+    '<div class="controls" style="margin-top:6px"><button type="button" class="btn" id="btnFlowBankCheck">檢查順序</button>'+
+    '<button type="button" class="btn ghost" id="btnFlowBankClear">清除重排</button></div>';
+  box.innerHTML=h;
+  box.querySelectorAll("[data-fpool]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-fpool");
+      flowBankPool=flowBankPool.filter(function(x){return x!==v;});
+      flowBankPicked.push(v); renderQuestion();
+    });
+  });
+  box.querySelectorAll("[data-fslot]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=flowBankPicked.splice(parseInt(b.getAttribute("data-fslot"),10),1)[0];
+      flowBankPool.push(v); renderQuestion();
+    });
+  });
+  $("#btnFlowBankClear").addEventListener("click",function(){
+    resetFlowBank(); delete answers[q.id]; renderAll();
+  });
+  $("#btnFlowBankCheck").addEventListener("click",function(){
+    if(flowBankPicked.length<11){
+      var fb=$("#qFeedback"); fb.className="feedback bad";
+      fb.textContent="還沒排完 11 格（目前 "+flowBankPicked.length+" 格），排完再檢查。"; return;
+    }
+    var ok=flowBankPicked.every(function(v,i){return v===FLOW_CORRECT[i];});
+    answers[q.id]=ok?"OK":"NG"; renderAll();
+  });
+}
+function renderQuestion(){
+  var list=LISTS[view], i=pos[view], q=list[i];
+  var chosen=answers[q.id];
+  $("#qMeta").innerHTML='<span class="cat-tag '+(view==="專業"?"pro":"com")+'">'+view+'</span>'+
+    '<span class="src">'+(q.type==="flow" ? esc(q.source)+" · 排序題" : esc(q.source)+" 第 "+q.num+" 題")+'</span>';
+  var st=stats(view);
+  $("#qBar").style.width=(st.total?st.done/st.total*100:0)+"%";
+  $("#qStem").textContent="("+(i+1)+") "+q.stem;
+  var box=$("#qOpts"); box.innerHTML="";
+  if(q.type==="flow"){ renderFlowBank(q); }
+  else optKeys(q).forEach(function(k){
+    var b=document.createElement("button");
+    b.type="button"; b.className="opt";
+    b.innerHTML='<span class="k">('+k+')</span>'+esc(q.options[k]);
+    if(chosen){
+      if(k===q.answer) b.classList.add("correct");
+      else if(k===chosen) b.classList.add("wrong");
+    }
+    b.addEventListener("click",function(){ answers[q.id]=k; renderAll(); });
+    box.appendChild(b);
+  });
+  var fb=$("#qFeedback");
+  if(!chosen){ fb.className="feedback"; fb.textContent=""; }
+  else if(q.type==="flow" && chosen==="OK"){ fb.className="feedback ok"; fb.textContent="答對了！11 格順序全對。"; }
+  else if(q.type==="flow"){ fb.className="feedback bad"; fb.textContent="順序還不對，正確流程在下方；點「清除重排」可再排一次。"; }
+  else if(chosen===q.answer){ fb.className="feedback ok"; fb.textContent="答對了！正確答案 ("+q.answer+") "+q.options[q.answer]; }
+  else{ fb.className="feedback bad"; fb.textContent="答錯了，你選 ("+chosen+")。正確答案 ("+q.answer+") "+q.options[q.answer]; }
+  $("#qNote").innerHTML=(q.note?'<div class="note"><b>注意：</b>'+esc(q.note)+'</div>':"")+
+    (q.type==="flow" && chosen ? '<div class="steps show"><b>正確流程：</b><br>'+
+      FLOW_STAGES.map(function(st){return st.stage+"："+st.items.join(" → ");}).join("<br>")+'</div>' : "");
+  $("#qPos").textContent=view+"題庫 ("+(i+1)+") / "+list.length+" 題 · 已答 "+st.done+" 題 · 答對 "+st.right+" 題";
+  var sel=$("#jumpSel");
+  if(sel.getAttribute("data-cat")!==view){
+    sel.setAttribute("data-cat",view); sel.innerHTML="";
+    list.forEach(function(qq,idx){
+      var o=document.createElement("option"); o.value=idx;
+      o.textContent="("+(idx+1)+") "+qq.source+" "+qq.num;
+      sel.appendChild(o);
+    });
+  }
+  sel.value=i;
+  renderWrong();
+}
+function renderWrong(){
+  var list=LISTS[view];
+  $("#wrongTitle").textContent=view+"錯題清單";
+  var wrongs=list.filter(function(q){return answers[q.id] && answers[q.id]!==q.answer;});
+  $("#wrongEmpty").style.display=wrongs.length?"none":"";
+  var box=$("#wrongList"); box.innerHTML="";
+  wrongs.forEach(function(q){
+    var idx=list.indexOf(q);
+    var b=document.createElement("button");
+    b.type="button"; b.className="wrong-item";
+    b.textContent="("+(idx+1)+") （"+q.source+" "+q.num+"）"+q.stem+(q.type==="flow" ? "　— 順序未全對，點此重排" : "　— 你選 ("+answers[q.id]+")，正確 ("+q.answer+")");
+    b.addEventListener("click",function(){ pos[view]=idx; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); });
+    box.appendChild(b);
+  });
+}
+function renderAll(){ renderScores(); renderQuestion(); }
+
+function setView(v){
+  view=v;
+  document.querySelectorAll(".topbar .seg button").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute("data-view")===v);
+  });
+  var isPrint = v.indexOf("列印")===0;
+  var isRand = v.indexOf("隨機")===0;
+  var isPrac = v==="術科";
+  if(isPrint) paperSel=v.slice(2);
+  if(isRand) randCat=v.slice(2);
+  $("#onlineView").hidden=isPrint||isRand||isPrac;
+  $("#printView").hidden=!isPrint;
+  $("#randomView").hidden=!isRand;
+  $("#practicalView").hidden=!isPrac;
+  if(!isPrac && typeof pracAnimCtls!=="undefined") pracAnimCtls.forEach(function(c){ c.pause(); });
+  document.body.classList.toggle("prac-mode",isPrac);
+  $("#introText").textContent=isPrint
+    ? paperSel+"試卷 50 題，可下載 PDF 列印出來作答，答案頁在最後。"
+    : isRand
+      ? randCat+"隨機抽題（只抽"+randCat+"、不混另一類），選題數後按產生，整份檢視。"
+      : isPrac
+        ? "術科測驗 A、B 題型一次只出一題、沒有下一頁，按「隨機產生一題」換題；下載也只下載這一題。A／B 題目不同，桶容量只有 10／20／30 公升、答案皆整數。"
+        : v+"題庫單獨作答、單獨計分，點選項立即判答。";
+  if(isPrint) $("#paperNote").textContent="下載的是 PDF 檔，直接列印即可；答案頁排在試卷最後。"+
+    (paperSel==="共同" ? "共同卷原 44 題＋補題 6 題（題下明標）" : "專業卷自 101 題抽選 50 題")+
+    "，每題 2 分、共 100 分。";
+  if(isPrint) renderPapers(); else if(isRand) renderRandom(); else if(isPrac){ if(!pracGenerated) generatePractical(); } else renderAll();
+}
+document.querySelectorAll(".topbar .seg button").forEach(function(b){
+  b.addEventListener("click",function(){ setView(b.getAttribute("data-view")); });
+});
+$("#btnPrev").addEventListener("click",function(){
+  var n=LISTS[view].length; pos[view]=(pos[view]-1+n)%n; renderQuestion();
+});
+$("#btnNext").addEventListener("click",function(){
+  var n=LISTS[view].length; pos[view]=(pos[view]+1)%n; renderQuestion();
+});
+$("#btnRandom").addEventListener("click",function(){
+  var n=LISTS[view].length, i=pos[view];
+  while(n>1 && i===pos[view]) i=Math.floor(Math.random()*n);
+  pos[view]=i; renderQuestion();
+});
+$("#jumpSel").addEventListener("change",function(){ pos[view]=parseInt(this.value,10)||0; renderQuestion(); });
+var resetArmed=false;
+$("#btnReset").addEventListener("click",function(){
+  if(!resetArmed){ resetArmed=true; this.textContent="確定重做？再點一次";
+    var btn=this; setTimeout(function(){resetArmed=false;btn.textContent="重做這一類";},3000); return; }
+  resetArmed=false; this.textContent="重做這一類";
+  LISTS[view].forEach(function(q){ delete answers[q.id]; });
+  pos[view]=0; if(view==="專業") resetFlowBank(); renderAll();
+});
+
+/* ---------- 列印試卷 ---------- */
+function paperHTML(cat, withAnswers, qs, title, inlineAns){
+  if(!qs) qs=PRINT_IDS[cat].map(function(id){return byId[id];});
+  var per = qs.length===50 ? 2 : 1;
+  var h='<div class="paper"><h2>'+(title||cat+'科目題庫（50 題）')+'</h2>'+
+    '<p class="meta-line">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿／'+(qs.length*per)+'（每題 '+per+' 分）</p>'+
+    '<div class="rule"></div>';
+  qs.forEach(function(q,i){
+    if(q.type==="flow"){
+      h+='<div class="pq"><p class="qtext">('+(i+1)+') '+esc(q.stem)+'</p><p class="opts">'+
+        FLOW_PRINT_ORDER.map(function(v,k){return '<span>('+"ABCDEFGHIJK"[k]+') '+v+'</span>';}).join("")+'</p>'+
+        '<p class="opts">作答順序：'+FLOW_CORRECT.map(function(_,k){return '('+(k+1)+')＿＿';}).join("　")+'</p>';
+      if(q.note) h+='<p class="pnote">※ '+esc(q.note)+'</p>';
+      if(inlineAns) h+='<p class="pans">正確順序：'+FLOW_CORRECT.join(" → ")+'</p>';
+      h+='</div>'; return;
+    }
+    h+='<div class="pq"><p class="qtext"><span class="blank">（'+(inlineAns?q.answer:"　　")+'）</span>('+(i+1)+') '+esc(q.stem)+'</p><p class="opts">';
+    optKeys(q).forEach(function(k){ h+='<span>('+k+') '+esc(q.options[k])+'</span>'; });
+    h+='</p>';
+    if(q.note) h+='<p class="pnote">※ '+esc(q.note)+'</p>';
+    if(inlineAns) h+='<p class="pans">正確答案 ('+q.answer+') '+esc(q.options[q.answer])+'</p>';
+    h+='</div>';
+  });
+  h+='</div>';
+  if(withAnswers){
+    h+='<div class="paper"><h2>'+cat+'科目答案（'+qs.length+' 題）</h2><div class="rule"></div><table class="ans-table">';
+    for(var r=0;r*10<qs.length;r++){
+      h+='<tr>';
+      for(var c=0;c<10;c++){ var i=r*10+c; h+= i<qs.length ? '<td>('+(i+1)+') '+(qs[i].type==="flow"?"流程":qs[i].answer)+'</td>' : '<td></td>'; }
+      h+='</tr>';
+    }
+    h+='</table>'+(qs.some(function(q){return q.type==="flow";})
+      ? '<p class="pnote" style="margin:12px 0 0">※ 安全飛行流程正確順序：'+FLOW_CORRECT.join(" → ")+'</p>' : "")+
+      '<p class="pnote" style="margin:12px 0 0">※ 有疑義或待核對的題目已在試卷題下明標，答案以原題庫為準。</p></div>';
+  }
+  return h;
+}
+function selectedCats(){ return [paperSel]; }
+function renderPapers(){
+  $("#paperArea").innerHTML=selectedCats().map(function(cat){return paperHTML(cat, showAnswers);}).join("");
+}
+$("#btnAnswers").addEventListener("click",function(){
+  showAnswers=!showAnswers;
+  this.textContent=showAnswers?"隱藏答案":"顯示答案（對答案用）";
+  renderPapers();
+});
+/* ---------- 下載 PDF：列印版內容先在隱藏頁面按 A4 分頁，再逐頁轉成 PDF ---------- */
+var pdfBusy=false;
+function paginatePdfDoc(doc){
+  var AVAIL=1123-106-36; /* A4 高 1123px，扣上下邊界與頁碼區 */
+  Array.prototype.slice.call(doc.querySelectorAll(".paper")).forEach(function(paper){
+    if(paper.classList.contains("a4q")) return; /* 術科一題一張 A4，不再切 */
+    var children=Array.prototype.slice.call(paper.children);
+    var heights=children.map(function(el){
+      var cs=doc.defaultView.getComputedStyle(el);
+      return el.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
+    });
+    var total=heights.reduce(function(s,h){return s+h;},0);
+    if(total<=AVAIL) return;
+    var cur=null,curH=0,curCount=0;
+    function newPage(){
+      cur=doc.createElement("div"); cur.className=paper.className;
+      paper.parentNode.insertBefore(cur,paper); curH=0; curCount=0;
+    }
+    newPage();
+    children.forEach(function(el,i){
+      if(curCount>0 && curH+heights[i]>AVAIL) newPage(); /* 整題換頁，不切斷題目 */
+      cur.appendChild(el); curH+=heights[i]; curCount++;
+    });
+    paper.remove();
+  });
+  /* 作答格線：改畫實體線，轉 PDF 時不會遺失 */
+  Array.prototype.slice.call(doc.querySelectorAll(".write-lines")).forEach(function(box){
+    box.style.backgroundImage="none"; box.style.position="relative";
+    for(var y=41;y<box.clientHeight-6;y+=41){
+      var line=doc.createElement("div");
+      line.style.cssText="position:absolute;left:0;right:0;top:"+y+"px;border-top:1px solid #c9d4c4";
+      box.appendChild(line);
+    }
+  });
+  /* 圖示 SVG：把 CSS 樣式寫進元素本身，轉 PDF 時顏色不跑掉 */
+  var svgProps=["fill","stroke","stroke-width","stroke-dasharray","stroke-linecap","fill-opacity","opacity","font-family","font-size","font-weight"];
+  Array.prototype.slice.call(doc.querySelectorAll("svg, svg *")).forEach(function(el){
+    var cs=doc.defaultView.getComputedStyle(el);
+    svgProps.forEach(function(p){ el.style.setProperty(p,cs.getPropertyValue(p)); });
+  });
+  var all=doc.querySelectorAll(".paper");
+  Array.prototype.forEach.call(all,function(p,i){
+    var f=doc.createElement("div"); f.className="pdf-foot";
+    f.textContent="第 "+(i+1)+" 頁／共 "+all.length+" 頁";
+    p.appendChild(f);
+  });
+  return Array.prototype.slice.call(all);
+}
+function downloadPDF(bodyHTML, css, title, filename, btn){
+  if(pdfBusy) return;
+  var origText=btn?btn.textContent:"";
+  function restore(msg){
+    pdfBusy=false;
+    if(btn){ btn.disabled=false; btn.textContent=msg||origText;
+      if(msg) setTimeout(function(){ btn.textContent=origText; },4000); }
+  }
+  if(typeof html2canvas!=="function" || !window.jspdf || !window.jspdf.jsPDF){
+    restore("PDF 元件載入失敗，請重新整理再試"); return;
+  }
+  pdfBusy=true;
+  if(btn){ btn.disabled=true; btn.textContent="產生 PDF 中…"; }
+  var override='html,body{margin:0;padding:0;background:#fff}body{width:794px}'+
+    '.paper{position:relative;width:794px;height:1123px;box-sizing:border-box;padding:53px;overflow:hidden;background:#fff;page-break-after:auto}'+
+    '.paper.a4q{height:1123px;padding:53px}'+
+    '.pdf-foot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:11px;color:#777;'+
+    'font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}';
+  var frame=document.createElement("iframe");
+  frame.setAttribute("aria-hidden","true");
+  frame.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden";
+  document.body.appendChild(frame);
+  frame.addEventListener("load",function(){
+    var doc=frame.contentDocument;
+    var ready=(doc.fonts&&doc.fonts.ready)?doc.fonts.ready:Promise.resolve();
+    ready.then(function(){
+      var pages=paginatePdfDoc(doc);
+      var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+      pdf.setProperties({title:title});
+      var chain=Promise.resolve();
+      pages.forEach(function(page,i){
+        chain=chain.then(function(){
+          if(btn) btn.textContent="產生 PDF 中… 第 "+(i+1)+"／"+pages.length+" 頁";
+          return html2canvas(page,{scale:2,backgroundColor:"#ffffff",logging:false});
+        }).then(function(canvas){
+          if(i>0) pdf.addPage();
+          pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297,undefined,"FAST");
+        });
+      });
+      return chain.then(function(){ pdf.save(filename); });
+    }).then(function(){
+      frame.remove(); restore("PDF 已下載");
+    }).catch(function(){
+      frame.remove(); restore("PDF 產生失敗，請再試一次");
+    });
+  });
+  frame.srcdoc='<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'+
+    '<title>'+title+'</title><style>'+css+override+'</style></head><body>'+bodyHTML+'</body></html>';
+}
+function downloadPaper(cat, qs, title, filename, btn){
+  title=title||cat+'科目題庫（50 題）';
+  var body=paperHTML(cat,true,qs,title,false);
+  var css='body{margin:0;color:#111;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}'+
+    '.paper h2{text-align:center;font-size:20pt;margin:0 0 6px;letter-spacing:.06em}'+
+    '.meta-line{text-align:center;font-size:12pt;margin:0}.rule{border-top:2px solid #111;margin:12px 0 16px}'+
+    '.pq{margin:0 0 13px}.qtext{margin:0;font-size:12pt;line-height:1.6}'+
+    '.blank{font-weight:700}.opts{display:flex;flex-wrap:wrap;gap:3px 24px;margin:4px 0 0 1.6em;font-size:11.5pt;line-height:1.55}'+
+    '.pnote{margin:3px 0 0 1.6em;font-size:10pt;color:#92400e}.pans{display:none}'+
+    '.ans-table{width:100%;border-collapse:collapse;font-size:12pt}.ans-table td{border:1px solid #999;padding:7px 4px;text-align:center}';
+  downloadPDF(body,css,title+"列印版",filename,btn);
+}
+$("#btnDownload").addEventListener("click",function(){
+  downloadPaper(paperSel,null,null,"農藥代噴_"+paperSel+"試卷50題_列印版.pdf",this);
+});
+
+/* ---------- 隨機產生（共同／專業分開抽） ---------- */
+function renderRandom(){
+  var cat=randCat, set=randSets[cat];
+  $("#randCountLabel").textContent=cat+"題數（上限 "+LISTS[cat].length+" 題）";
+  var seg=$("#randCountSeg"); seg.innerHTML="";
+  RAND_COUNTS[cat].forEach(function(n){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=n+" 題"+(n===LISTS[cat].length?"（全部）":"");
+    b.classList.toggle("sel",randCount[cat]===n);
+    b.setAttribute("aria-pressed",randCount[cat]===n?"true":"false");
+    b.addEventListener("click",function(){ randCount[cat]=n; renderRandom(); });
+    seg.appendChild(b);
+  });
+  $("#btnGen").textContent=set?"重新產生一組":"產生隨機題庫";
+  var ansBtn=$("#btnRandAnswers");
+  ansBtn.disabled=!set;
+  ansBtn.textContent=randShowAns[cat]?"隱藏答案":"顯示答案（對答案用）";
+  $("#btnRandDownload").disabled=!set;
+  $("#randNote").textContent=set
+    ? "這一組："+cat+" "+set.length+" 題（序號前（　）填答案）。下載含答案頁，排在最後。"
+    : "只從"+cat+"題庫抽，不混另一類。";
+  $("#randEmpty").hidden=!!set;
+  $("#randEmpty").textContent="選好題數，按「產生隨機題庫」，整份"+cat+"題目會列在這裡檢視。";
+  $("#randArea").innerHTML=set
+    ? paperHTML(cat,false,set,cat+"隨機題庫（"+set.length+" 題）",randShowAns[cat])
+    : "";
+}
+$("#btnGen").addEventListener("click",function(){
+  var cat=randCat, pool=LISTS[cat].slice();
+  for(var i=pool.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)), t=pool[i]; pool[i]=pool[j]; pool[j]=t;
+  }
+  randSets[cat]=pool.slice(0,Math.min(randCount[cat],pool.length));
+  randShowAns[cat]=false;
+  renderRandom();
+});
+$("#btnRandAnswers").addEventListener("click",function(){
+  randShowAns[randCat]=!randShowAns[randCat]; renderRandom();
+});
+$("#btnRandDownload").addEventListener("click",function(){
+  var set=randSets[randCat]; if(!set) return;
+  downloadPaper(randCat,set,randCat+"隨機題庫（"+set.length+" 題）",
+    "農藥代噴_"+randCat+"隨機"+set.length+"題_列印版.pdf",this);
+});
+
+/* ---------- 術科模擬（專業測驗二，與選擇題庫分開） ---------- */
+var pracGenerated=false;
+var pracState=null;
+var pracCorrect={}, pracTried={}, pracTotal=11;
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function ri(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function shuffled(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function calcItems(){
+  var waterHa=pick([10,20,30]), area2=pick([2,3,4,5]);
+  var width=pick([5,10]), speed=pick([4,5]), mins=pick([10,20,30]);
+  var areaM2=width*speed*mins*60;
+  var buckets=ri(2,6), cap=pick([10,20,30]), perBucket=pick([100,200,300]);
+  var flow=pick([2,3,4,5]), mins6=pick([10,20,30]);
+  return [
+   {id:"c2",title:"用水量計算",formula:"用水量 ＝ 每公頃用水量 × 面積",
+    stem:"每公頃用水量 "+waterHa+" L，作業面積 "+area2+" 公頃，總共需要多少水？",
+    fields:[{label:"用水量（L）",ans:waterHa*area2}],
+    raw:{waterHa:waterHa,area:area2},
+    steps:waterHa+" L/公頃 × "+area2+" 公頃 ＝ "+(waterHa*area2)+" L"},
+   {id:"c4",title:"作業面積計算",formula:"作業面積 ＝ 噴幅 × 飛行速度 × 時間",
+    stem:"噴幅 "+width+" m、飛行速度 "+speed+" m/s、連續作業 "+mins+" 分鐘，作業面積是多少平方公尺？",
+    fields:[{label:"作業面積（平方公尺）",ans:areaM2}],
+    raw:{width:width,speed:speed,mins:mins,areaM2:areaM2},
+    steps:width+" m × "+speed+" m/s × "+mins+" 分鐘（"+(mins*60)+" 秒）＝ "+areaM2+" 平方公尺"},
+   {id:"c5",title:"藥桶桶數與每桶藥量",formula:"桶數 ＝ 總藥液 ÷ 藥桶容量；每桶藥量 ＝ 總藥劑量 ÷ 桶數",
+    stem:"總藥液 "+(buckets*cap)+" L、藥桶容量每桶 "+cap+" L、總藥劑量 "+(buckets*perBucket)+" mL，求需要幾桶、每桶加多少藥劑？",
+    fields:[{label:"桶數（桶）",ans:buckets},{label:"每桶藥量（mL）",ans:perBucket}],
+    raw:{buckets:buckets,cap:cap,perBucket:perBucket},
+    steps:"桶數 "+(buckets*cap)+" ÷ "+cap+" ＝ "+buckets+" 桶<br>每桶藥量 "+(buckets*perBucket)+" ÷ "+buckets+" ＝ "+perBucket+" mL"},
+   {id:"c6",title:"流量設定",formula:"流量 ＝ 總藥液 ÷ 作業時間",
+    stem:"總藥液 "+(flow*mins6)+" L，預計 "+mins6+" 分鐘噴完，流量應設定多少 L/min？",
+    fields:[{label:"流量（L/min）",ans:flow}],
+    raw:{flow:flow,mins:mins6},
+    steps:(flow*mins6)+" L ÷ "+mins6+" 分鐘 ＝ "+flow+" L/min（＝ "+(flow*1000)+" mL/min）"}
+  ];
+}
+var UPLOAD_ITEMS=[
+ {name:"噴頭型號",keys:["噴頭"]},
+ {name:"農藥名稱",keys:["農藥","藥劑","藥品"]},
+ {name:"噴灑地段、面積",keys:["地段","面積"]},
+ {name:"作物種類",keys:["作物"]},
+ {name:"飛行軌跡",keys:["軌跡","KML","kml"]}
+];
+var FORM_META={
+ "WP":{name:"可濕性粉劑",unit:"公克",rank:0},
+ "WG":{name:"水分散性粒劑",unit:"公克",rank:1},
+ "SC":{name:"水懸劑",unit:"毫升",rank:2},
+ "SL":{name:"溶液",unit:"毫升",rank:3},
+ "展著劑":{name:"展著劑",unit:"毫升",rank:4},
+ "EC":{name:"乳劑",unit:"毫升",rank:5}
+};
+/* 桶容量只有 10、20、30 公升；倍數只配整數答案：10L→20/10/5，20L→40/20/10/5，30L→60/30/20/10 */
+var TANK_DILUTIONS={10:[500,1000,2000],20:[500,1000,2000,4000],30:[500,1000,1500,3000]};
+function tankQuestion(id,title,tank,agents){
+  agents.forEach(function(a,i){
+    a.label="甲乙丙"[i]; a.unit=FORM_META[a.form].unit; a.rank=FORM_META[a.form].rank;
+    a.ans=tank*1000/a.dil;
+  });
+  var ordered=agents.slice().sort(function(x,y){return x.rank-y.rank;});
+  var steps=ordered.map(function(a){
+    return a.label+"藥（"+a.form+"）";
+  });
+  var explain="每種藥以總水量獨立計算："+tank+" 公升＝"+(tank*1000)+" 毫升。<br>"+
+    agents.map(function(a){return a.label+"藥 "+a.name+"（"+a.form+"）稀釋 "+a.dil+" 倍："+(tank*1000)+"÷"+a.dil+"＝"+a.ans+" "+a.unit;}).join("<br>")+
+    "<br>三種藥劑順序："+steps.join(" → ")+
+    "<br>原則：難溶先加、油性（EC）最後。";
+  return {id:id,title:title,tank:tank,agents:agents,steps:steps,explain:explain};
+}
+function tankItems(){
+  var list=[tankQuestion("tank0","範本例題：20 公升桶混 3 種藥劑",20,[
+    {name:"50% 撲克拉",form:"WP",dil:2000},
+    {name:"25% 賽速安",form:"WG",dil:4000},
+    {name:"2.8% 畢芬寧",form:"EC",dil:1000}
+  ])];
+  var tanks=shuffled([10,20,30,pick([10,20,30]),pick([10,20,30])]);
+  tanks.forEach(function(tank,i){
+    var forms=shuffled(Object.keys(FORM_META)).slice(0,3);
+    var dils=shuffled(TANK_DILUTIONS[tank]).slice(0,3);
+    var agents=forms.map(function(f,j){
+      return {name:"",form:f,dil:dils[j]};
+    });
+    list.push(tankQuestion("tank"+(i+1),"變化題 ("+(i+1)+")："+tank+" 公升桶混 3 種藥劑",tank,agents));
+  });
+  return list;
+}
+function tankStem(q){
+  return q.tank+" 公升噴霧桶混配 3 種藥劑："+q.agents.map(function(a){
+    return a.label+"藥 "+(a.name?a.name+" ":"")+a.form+"（"+FORM_META[a.form].name+"）稀釋 "+a.dil+" 倍";
+  }).join("、")+"。請完成三部分：(1) 依稀釋倍數算出 3 種藥劑各需量取多少；(2) 三種藥劑的調配順序；(3) 混桶後溶合／不溶合判斷。";
+}
+var SCENARIOS=[
+ {stem:"A 田緊鄰工廠與路樹，下風處有敏感作物；B 田空曠、上風側緩衝距離足夠。哪一區較適合先噴灑？",
+  fig:"ab",ask:"哪一區較適合先噴？看障礙物、風向與緩衝距離",
+  opts:["A 田，先噴再說","B 田，障礙少且緩衝足夠","兩區同時噴","看哪區離停車處近"],
+  ans:1,why:"判讀先看障礙物（路樹、工廠）、鄰近敏感作物與風向緩衝；B 田條件較安全。"},
+ {stem:"到田邊量到 1.5 公尺高風速 4 m/s，下風處又有鄰田敏感作物。正確處置是？",
+  fig:"wind",ask:"風速超標、下風又有敏感作物，該怎麼處置？",
+  opts:["照常作業，飛快一點","降低高度硬噴","停噴延期，等風速降到 3 m/s 以下並確認緩衝","改站下風處作業"],
+  ans:2,why:"1.5 公尺高風速超過 3 m/s 不得作業；風大飄散增加，會傷到下風敏感作物。"},
+ {stem:"坡地田區噴灑，航線方向應如何安排？",
+  fig:"slope",ask:"坡地航線由哪邊往哪邊推進？看地勢與風向",
+  opts:["由高往低噴","由低往高噴，航線配合風向由下風往上風推進","隨意來回","只噴坡頂"],
+  ans:1,why:"坡地由低往高噴，航線由下風往上風推進，人員站上風處。"},
+ {stem:"田區位於軍機場禁限航範圍內，未申請核准。正確處置是？",
+  fig:"airport",ask:"田在禁限航區內又未申請，能不能作業？",
+  opts:["低空飛沒關係","先申請並確認核准後才作業","夜間偷偷作業","請田主口頭同意即可"],
+  ans:1,why:"禁限航區須先申請核准；田區判讀要先確認空域限制，不能未申請作業。"}
+];
+function droneIcon(x,y){
+  return '<g class="drone" transform="translate('+x+','+y+')">'+
+   '<line x1="-15" y1="-9" x2="15" y2="9"/><line x1="15" y1="-9" x2="-15" y2="9"/>'+
+   '<circle cx="-15" cy="-9" r="6"/><circle cx="15" cy="-9" r="6"/>'+
+   '<circle cx="-15" cy="9" r="6"/><circle cx="15" cy="9" r="6"/>'+
+   '<rect x="-7" y="-5" width="14" height="10" rx="3"/></g>';
+}
+function scenFigure(kind){
+  var head='<svg class="fig" viewBox="0 0 400 240" role="img" aria-label="田區判讀圖示">';
+  if(kind==="ab") return head+
+   '<text x="18" y="24">風向</text><line class="wind" x1="66" y1="18" x2="158" y2="18"/><polygon class="windhead" points="158,11 174,18 158,25"/>'+
+   '<rect class="warn" x="10" y="42" width="178" height="172" rx="8"/><text x="22" y="68">A 田</text>'+
+   '<rect class="bldg" x="26" y="98" width="48" height="36"/><rect class="bldg" x="60" y="80" width="10" height="20"/>'+
+   '<text class="sm" x="30" y="150">工廠</text>'+
+   '<circle class="tree" cx="108" cy="104" r="14"/><circle class="tree" cx="134" cy="96" r="17"/><circle class="tree" cx="160" cy="106" r="12"/>'+
+   '<rect class="trunk" x="131" y="110" width="6" height="14"/><text class="sm" x="112" y="142">路樹</text>'+
+   '<rect class="danger" x="102" y="162" width="74" height="38" rx="6"/><text class="sm" x="110" y="186">敏感作物</text>'+
+   '<text class="sm" x="24" y="186">下風處 →</text>'+
+   '<rect class="field" x="212" y="42" width="178" height="172" rx="8"/><text x="224" y="68">B 田</text>'+
+   '<rect class="dash" x="232" y="82" width="138" height="112" rx="8"/>'+droneIcon(301,118)+
+   '<text x="278" y="158">空曠</text><text class="sm" x="258" y="182">緩衝距離足夠</text></svg>';
+  if(kind==="wind") return head+
+   '<rect class="warn" x="10" y="30" width="152" height="150" rx="8"/><text x="24" y="58">風速計（1.5 m 高）</text>'+
+   '<text class="big" x="42" y="102">4 m/s</text>'+
+   '<rect x="26" y="122" width="120" height="12" fill="var(--chip)"/><rect x="26" y="122" width="96" height="12" fill="var(--red)"/>'+
+   '<line x1="98" y1="116" x2="98" y2="140" stroke="var(--ink)" stroke-width="2.5"/>'+
+   '<text class="sm" x="24" y="156">0</text><text class="sm" x="76" y="156">3 上限</text><text class="sm" x="138" y="156">5</text>'+
+   '<text x="196" y="44">強風</text>'+
+   '<line class="wind" x1="196" y1="66" x2="306" y2="66"/><polygon class="windhead" points="306,59 322,66 306,73"/>'+
+   '<line class="wind" x1="196" y1="96" x2="322" y2="96"/><polygon class="windhead" points="322,89 338,96 322,103"/>'+
+   '<line class="wind" x1="196" y1="126" x2="292" y2="126"/><polygon class="windhead" points="292,119 308,126 292,133"/>'+
+   droneIcon(222,172)+
+   '<circle class="spray" cx="252" cy="186" r="4"/><circle class="spray" cx="272" cy="194" r="4"/><circle class="spray" cx="292" cy="200" r="4"/>'+
+   '<text class="sm" x="196" y="222">霧滴被吹走</text>'+
+   '<rect class="danger" x="288" y="150" width="102" height="58" rx="6"/><text class="sm" x="296" y="176">下風敏感作物</text><text class="sm" x="312" y="196">鄰田</text></svg>';
+  if(kind==="slope") return head+
+   '<text x="16" y="28">風向</text><line class="wind" x1="64" y1="22" x2="150" y2="22"/><polygon class="windhead" points="150,15 166,22 150,29"/>'+
+   '<polygon class="field" points="10,214 390,76 390,214"/>'+
+   '<line class="dash" x1="58" y1="196" x2="322" y2="104"/><polygon class="windhead" points="322,96 340,100 326,114"/>'+
+   droneIcon(84,182)+droneIcon(306,112)+
+   '<text x="24" y="234">低處</text><text x="332" y="62">高處</text>'+
+   '<text class="sm" x="150" y="140">航線方向？</text>'+
+   '<circle cx="40" cy="150" r="8" fill="var(--sky)"/><line x1="40" y1="158" x2="40" y2="184" stroke="var(--sky)" stroke-width="4" stroke-linecap="round"/>'+
+   '<text class="sm" x="54" y="172">人員站上風側</text></svg>';
+  return head+
+   '<circle class="dashred" cx="222" cy="128" r="98"/>'+
+   '<rect class="field" x="156" y="98" width="132" height="68" rx="8"/><text x="200" y="138">田區</text>'+
+   droneIcon(222,72)+'<line class="slash" x1="202" y1="52" x2="242" y2="92"/>'+
+   '<rect class="bldg" x="28" y="52" width="46" height="24"/><rect class="bldg" x="45" y="76" width="12" height="82"/>'+
+   '<text class="sm" x="20" y="182">軍機場塔台</text>'+
+   '<rect class="danger" x="282" y="24" width="108" height="50" rx="6"/>'+
+   '<text x="296" y="48">禁限航區</text><text class="sm" x="304" y="68">未申請核准</text></svg>';
+}
+/* A 題型：3 種藥劑用量計算為主；B 題型：調配順序＋常識判斷為主。
+   A、B 題目不同（桶容量同為 10/20/30 組合，但劑型、稀釋倍數與數字不同），
+   全部題庫先產生並保留，出題一次只顯示一題（隨機抽一題）；列印分 A 卷、B 卷。 */
+var pracSets=null, pracSet="A", pracIndex={A:0,B:0};
+var COMMON_QS=[
+ {stem:"桶混調配時，第一步先在噴霧桶裡裝多少清水？",
+  opts:["先裝滿整桶水再加藥","先裝約 1/2～2/3 桶清水","完全不加水，藥先倒進去","先裝 1/10 桶水就好"],
+  ans:1,why:"先裝 1/2～2/3 清水，再依序加藥，最後補滿刻度攪拌均勻。"},
+ {stem:"20 公升桶同時混 3 種藥劑，計算每種藥量時，水量要怎麼算？",
+  opts:["20 公升平均分給 3 種藥","每種藥都以 20 公升總水量獨立計算","只算第一種，其他照抄","水量先扣掉一半再算"],
+  ans:1,why:"每種藥以總水量獨立計算（總水量毫升 ÷ 稀釋倍數），平分水量會使濃度不足。"},
+ {stem:"乳劑（EC）屬於油性劑型，桶混時應在什麼時候加入？",
+  opts:["最先加入","跟固體藥劑同時加入","最後加入","加水補滿之後再加入"],
+  ans:2,why:"原則是難溶的先加、油性的最後加，EC 排在最後，之後補滿水攪拌。"},
+ {stem:"可濕性粉劑（WP）、水分散性粒劑（WG）這類固體藥劑，正確的加入方式是？",
+  opts:["整包直接倒進大桶","先在小容器加少量水調勻（二次稀釋）再倒入桶中","先跟乳劑混在一起再加水","用手捏碎後撒在水面上"],
+  ans:1,why:"固體藥劑先二次稀釋（預混調勻、必要時過篩）再入桶，避免結塊沉澱。"},
+ {stem:"展著劑（界面活性劑）和乳劑（EC）都在同一桶時，加入順序是？",
+  opts:["展著劑在乳劑之前加入","乳劑先加，展著劑最後加","兩者先混成一杯再加入","順序無所謂"],
+  ans:0,why:"標準順序：固體劑型 → 水懸劑 → 溶液 → 展著劑 → 乳劑（EC）最後。"},
+ {stem:"量取藥劑時，固體劑型和液體劑型的單位分別是？",
+  opts:["固體用毫升、液體用公克","固體用公克、液體用毫升","全部用公升","全部用公斤"],
+  ans:1,why:"固體藥劑以公克（g）秤量，液體藥劑以毫升（mL）量取。"},
+ {stem:"10 公升的噴霧桶，換算成毫升是多少？",
+  opts:["100 毫升","1,000 毫升","10,000 毫升","100,000 毫升"],
+  ans:2,why:"1 公升＝1,000 毫升，10 公升＝10,000 毫升；藥量＝10,000 ÷ 稀釋倍數。"},
+ {stem:"所有藥劑都加入後，最後一步應該做什麼？",
+  opts:["立刻起飛作業","補滿清水至刻度並充分攪拌均勻","再加一倍藥量加強藥效","把藥液靜置一整天再用"],
+  ans:1,why:"補滿至刻度、攪拌均勻後才作業，確保濃度正確、分布均勻。"}
+];
+
+/* 混桶後溶合／不溶合情境：與 3 種藥劑配藥量、調配順序合併成同一題，A、B 情境不同 */
+var COMPAT_A_OBS=[
+ {stem:"100 mL 試驗倒置十次、靜置五分鐘後，藥液均勻、無沉澱、無分層。判定與下一步是？",
+  opts:["溶合（相容），先小面積試噴確認無藥害，再正式桶混作業","不溶合，嚴禁混用","溶合，藥量加倍效果更好","看不出來，直接全田噴灑"],
+  ans:0,why:"均勻無沉澱分層是溶合（相容）；仍要先小面積試噴，確認無藥害再擴大作業。"},
+ {stem:"100 mL 試驗靜置五分鐘後，出現沉澱、絮聚並分層。判定與處置是？",
+  opts:["溶合，攪拌後照常噴","不溶合（物理性不相容），不可桶混，應分開施藥或更換組合","溶合，沉澱是藥效強的證明","加水稀釋一倍就能救回來"],
+  ans:1,why:"沉澱、絮聚、分層是物理性不相容（不溶合）徵兆，藥液分布不均、易堵噴頭，嚴禁硬混。"},
+ {stem:"混桶後藥液表面浮油、乳化不良。判定與處置是？",
+  opts:["溶合，浮油代表展著好","不溶合，乳化被破壞，不可照常噴灑","溶合，飛快一點就均勻了","靜置一整天自然會溶合"],
+  ans:1,why:"浮油、乳化不良同屬物理性不相容（不溶合），繼續噴會分布不均並可能造成藥害。"},
+ {stem:"100 mL 試驗倒置十次、靜置五分鐘後仍保持均勻乳濁、無凝集無起泡。判定是？",
+  opts:["不溶合，必須分開噴","溶合（相容），可依正確順序桶混並先小面積試噴","無法判定，倒掉重配","溶合，但順序可以隨意"],
+  ans:1,why:"試驗後均勻、無凝集起泡即為溶合；桶混仍須照先水後藥、難溶先加、油性最後的順序。"},
+ {stem:"混桶後藥液大量起泡、凝集成塊。判定與處置是？",
+  opts:["溶合，起泡越多藥效越好","不溶合（物理性不相容），不應繼續噴灑","溶合，噴頭會自動處理","加更多藥劑壓泡即可"],
+  ans:1,why:"大量起泡、凝集與沉澱、絮聚、分層、浮油同屬不溶合徵兆，會堵噴頭、分布不均。"},
+ {stem:"3 種藥劑中一為酸性、一為鹼性，混合後外觀看不出沉澱。可能的風險是？",
+  opts:["完全沒風險，外觀正常就溶合","化學性不相容：酸鹼反應分解有效成分，藥效降低甚至藥害","酸鹼中和後藥效加倍","作物吸收更快更安全"],
+  ans:1,why:"化學性不相容不一定看得到沉澱；酸鹼反應會分解有效成分、降低藥效，還可能造成藥害。"}
+];
+var COMPAT_B_OBS=[
+ {stem:"100 mL 試驗倒置十次、靜置五分鐘後，藥液均勻、無浮油、無沉澱。判定與下一步是？",
+  opts:["不溶合，分開施藥","溶合（相容），先小面積試噴觀察無藥害再正式作業","溶合，立刻全田大面積噴灑","無法判定，再靜置一天"],
+  ans:1,why:"均勻無浮油沉澱是溶合（相容）；先小面積試噴確認無藥害，再擴大作業。"},
+ {stem:"混桶後藥液結塊、沉澱在桶底，攪拌也散不開。判定與處置是？",
+  opts:["溶合，沉澱會自己溶掉","不溶合（物理性不相容），不可噴灑，會堵噴頭且分布不均","溶合，飛高一點即可","把沉澱撈掉剩下照噴"],
+  ans:1,why:"結塊沉澱散不開是不溶合徵兆；撈掉沉澱後濃度已不正確，不可照常使用。"},
+ {stem:"100 mL 試驗靜置五分鐘後上層變清、下層沉澱，明顯分層。判定與處置是？",
+  opts:["溶合，用力攪拌就能救回來照噴","不溶合，嚴禁混用，應分開施藥或更換藥劑組合","溶合，分層代表濃度高","只噴上層清液即可"],
+  ans:1,why:"分層是不溶合（物理性不相容）；攪拌硬救或只噴上層都會使濃度與分布不正確。"}
+];
+/* 混桶相容（溶合）／不相容（不溶合）：A、B 各出不同題目 */
+var COMPAT_A=[
+ {stem:"做 100 mL 混合可行性試驗，正確步驟是？",
+  opts:["取 100 mL 水，依桶混比例加入各藥劑，倒置十次後靜置五分鐘觀察",
+        "取 100 mL 水，把藥全部倒進去用力搖一分鐘就直接桶混",
+        "先靜置五分鐘，再倒置十次，最後才加藥",
+        "不用試驗，三種藥直接倒進大桶看反應"],
+  ans:0,why:"100 mL 試驗：依比例加藥、倒置十次、靜置五分鐘，觀察有無沉澱、分層等不相容徵兆。"},
+ {stem:"混桶後藥液出現沉澱、絮聚、分層，這屬於什麼現象？",
+  opts:["藥效增強的正常現象","物理性不相容（不溶合），不可照常噴灑",
+        "水溫太低，曬太陽就好","攪拌太久造成的假象"],
+  ans:1,why:"沉澱、絮聚、分層、凝集、起泡、乳化不良浮油，都是物理性不相容徵兆，藥液分布不均、易堵噴頭。"},
+ {stem:"100 mL 試驗判定相容（溶合）後，下一步正確做法是？",
+  opts:["立刻大面積全田噴灑","先小面積試噴，觀察作物無藥害後再正式桶混作業",
+        "把藥量加倍加強效果","靜置一整天再噴"],
+  ans:1,why:"相容才可桶混，且先小面積試噴觀察，確認無藥害再擴大作業。"}
+];
+var COMPAT_B=[
+ {stem:"100 mL 試驗靜置五分鐘後，藥液分層、表面浮油（乳化不良），判定與處置是？",
+  opts:["相容，攪拌後照常使用","不相容，嚴禁混用，應分開施藥或更換藥劑組合",
+        "相容，浮油是藥效好的證明","加更多展著劑硬救回來照噴"],
+  ans:1,why:"分層、浮油是乳化不良的物理性不相容徵兆；不相容嚴禁混用，不要硬救。"},
+ {stem:"調配順序錯誤，先加乳劑（EC）再加可濕性粉劑（WP），可能發生什麼後果？",
+  opts:["藥效加倍","WP 吸附 EC 的乳化劑，乳化被破壞而析出沉澱",
+        "藥液變得更均勻","完全沒有影響"],
+  ans:1,why:"先 EC 後 WP，粉劑會吸附乳化劑使乳化失效、析出沉澱；所以固體先加、油性 EC 最後加。"},
+ {stem:"酸性藥劑與鹼性藥劑混在一起，可能造成化學性不相容，後果是？",
+  opts:["酸鹼反應使有效成分分解，藥效降低甚至產生藥害",
+        "酸鹼中和後藥效更強","只會改變顏色，沒有其他影響",
+        "作物吸收更快、更安全"],
+  ans:0,why:"化學性不相容看不一定有沉澱，但酸鹼反應會分解有效成分、降低藥效，還可能造成藥害。"},
+ {stem:"混桶後藥液大量起泡、凝集成塊，正確判斷是？",
+  opts:["起泡越多藥效越好","物理性不相容徵兆，不應繼續噴灑",
+        "正常現象，噴頭會自動處理","只要飛快一點就沒事"],
+  ans:1,why:"起泡、凝集與沉澱、絮聚、分層、浮油同屬物理性不相容徵兆，繼續噴會堵噴頭、分布不均。"}
+];
+function mkQ(id,kind,title,data){ return {id:id,kind:kind,title:title,data:data||null,state:{}}; }
+function tankSig(q){ return q.tank+"|"+q.agents.map(function(a){return a.form+a.dil;}).sort().join(","); }
+function compatData(m){
+  return {stem:m.stem,opts:m.opts,ans:m.ans,why:m.why,_order:shuffled([0,1,2,3])};
+}
+function fullTankQ(id,title,tankQ,compat){
+  tankQ.compat=compatData(compat);
+  return mkQ(id,"tankFull",title,tankQ);
+}
+function randomTank(id,title,tank,used){
+  var q=null, guard=0;
+  while(!q && guard++<80){
+    var forms=shuffled(Object.keys(FORM_META)).slice(0,3);
+    var dils=shuffled(TANK_DILUTIONS[tank]).slice(0,3);
+    var cand=tankQuestion(id,title,tank,
+      forms.map(function(f,j){ return {name:"",form:f,dil:dils[j]}; }));
+    if(!used[tankSig(cand)]){ q=cand; used[tankSig(cand)]=true; }
+  }
+  return q;
+}
+function buildPracSets(){
+  var used={};
+  var aTanks=tankItems();
+  aTanks.forEach(function(q){ used[tankSig(q)]=true; });
+  var aObs=shuffled(COMPAT_A_OBS), aCompat=shuffled(COMPAT_A);
+  var aList=aTanks.map(function(q,i){
+      return fullTankQ(q.id,q.title+"｜計算＋順序＋溶合判斷",q,aObs[i%aObs.length]);
+    })
+    .concat(calcItems().map(function(q){ return mkQ(q.id,"calc",q.title,q); }))
+    .concat(shuffled([10,20,30]).map(function(tank,i){
+      var q=randomTank("compatA"+(i+1),
+        "混桶溶合判斷："+tank+" 公升桶混 3 種藥劑",tank,used);
+      return fullTankQ(q.id,q.title+"｜計算＋順序＋溶合判斷",q,aCompat[i%aCompat.length]);
+    }));
+  var bObs=shuffled(COMPAT_B_OBS), bCompat=shuffled(COMPAT_B);
+  var bTanks=shuffled([10,20,30]).map(function(tank,i){
+    return randomTank("btank"+(i+1),
+      "調配順序："+tank+" 公升桶混 3 種藥劑",tank,used);
+  });
+  var mcs=shuffled(COMMON_QS).slice(0,3).map(function(m,i){
+    return mkQ("mc"+(i+1),"mc","常識判斷",compatData(m));
+  });
+  var scen=shuffled(SCENARIOS).slice(0,2).map(function(sc,i){
+    sc._order=shuffled([0,1,2,3]);
+    return mkQ("scen"+i,"scen","田區判讀情境",sc);
+  });
+  var bList=bTanks.map(function(q,i){
+      return fullTankQ(q.id,q.title+"｜計算＋順序＋溶合判斷",q,bObs[i%bObs.length]);
+    })
+    .concat(mcs)
+    .concat(shuffled([10,20,30,10]).map(function(tank,i){
+      var q=randomTank("compatB"+(i+1),
+        "混桶溶合判斷："+tank+" 公升桶混 3 種藥劑",tank,used);
+      return fullTankQ(q.id,q.title+"｜計算＋順序＋溶合判斷",q,bCompat[i%bCompat.length]);
+    }))
+    .concat([mkQ("flow","flow","安全飛行流程排序（11 格）"),
+             mkQ("upload","upload","上傳五項填空"),
+             mkQ("wind","wind","風速影響簡答")])
+    .concat(scen);
+  pracSets={A:aList,B:bList};
+  pracIndex={A:randPracIndex("A"),B:randPracIndex("B")}; pracCorrect={}; pracTried={}; pracGenerated=true;
+}
+function pracList(){ return pracSets[pracSet]; }
+function pracCounts(){
+  var pre=pracSet+":", c=0, t=0;
+  Object.keys(pracCorrect).forEach(function(k){ if(k.indexOf(pre)===0) c++; });
+  Object.keys(pracTried).forEach(function(k){ if(k.indexOf(pre)===0) t++; });
+  return {correct:c,tried:t,total:pracList().length};
+}
+function updatePracStatus(){
+  if(!pracSets) return;
+  var n=pracCounts();
+  pracTotal=n.total;
+  var txt=pracSet+" 題型：一次只出一題 · 已答對 "+n.correct+" 題（已作答 "+n.tried+" 題）";
+  $("#pracStatus").textContent=txt;
+  document.querySelectorAll("[data-prac-score]").forEach(function(el){ el.textContent=txt; });
+  document.querySelectorAll("[data-prac-progress]").forEach(function(el){
+    el.textContent="已作答 "+n.tried+" 題 · 答對 "+n.correct+" 題";
+  });
+}
+function pracMark(id,ok){
+  var key=pracSet+":"+id;
+  pracTried[key]=true;
+  if(ok) pracCorrect[key]=true; else delete pracCorrect[key];
+  updatePracStatus();
+}
+function escAttr(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;"); }
+function windGroups(t){
+  return [
+    {name:"飄散增加",re:/飄散|飄移|漂移|吹走/},
+    {name:"沉積不均／藥效降低",re:/沉積|分布不均|不均勻|藥效|覆蓋/},
+    {name:"飛行不穩／航線偏移",re:/不穩|偏移|偏離|航線|操控|穩定/}
+  ].filter(function(g){ return g.re.test(t); });
+}
+function pracCardHTML(q,n){
+  var total=pracSets ? pracList().length : n;
+  var h='<div class="card prac-card a4-sheet" id="prac-q-'+n+'">'+
+    '<div class="a4-head"><span class="a4-set"><span class="set-letter">'+pracSet+' 題型</span>術科測驗</span>'+
+    '<span class="a4-meta">一次只出一題</span></div>'+
+    '<div class="a4-body"><h2>'+q.title+'</h2>', d=q.data, st=q.state;
+  if(q.kind==="tankFull"){
+    h+='<div class="formula">公式：每種藥量 ＝ 桶總水量（毫升）÷ 稀釋倍數（3 種藥劑各自獨立計算；固體用公克、液體用毫升）</div>'+
+      '<p class="stem">'+tankStem(d)+'</p>'+
+      '<div class="part-label">(1) 配藥量計算：3 種藥劑各需多少？</div>'+
+      '<div class="field-row tank-fields">'+d.agents.map(function(a,i){
+        return '<label class="field">'+a.label+'藥 '+a.form+'（稀釋 '+a.dil+' 倍）用量（'+a.unit+'）'+
+          '<input type="number" inputmode="numeric" step="1" min="0" data-fi="'+i+'" value="'+
+          escAttr((st.values||[])[i])+'" aria-label="'+a.label+'藥用量"></label>';
+      }).join("")+'</div>'+
+      '<div class="part-label">(2) 調配藥劑順序</div>'+
+      '<p class="muted" style="margin:0">原則：難溶先加、油性最後。依序點選三種藥劑，點已排的藥劑可取消。</p>'+
+      '<div class="chip-row tank-slots" data-slots></div><div class="stage-label">待選藥劑</div>'+
+      '<div class="chip-row tank-pool" data-pool></div>'+
+      '<div class="part-label">(3) 溶合／不溶合</div>'+
+      '<p class="compat-obs">'+d.compat.stem+'</p>'+
+      '<div class="a4-opts tank-opts">'+d.compat._order.map(function(oi,k){
+        var cls="opt";
+        if(st.checked){
+          if(oi===d.compat.ans) cls+=" correct";
+          else if(oi===st.chosen) cls+=" wrong";
+        }else if(oi===st.chosen) cls+=" sel";
+        return '<button type="button" class="'+cls+'" data-oi="'+oi+'"><span class="k">('+
+          ("ABCD"[k])+')</span>'+d.compat.opts[oi]+'</button>';
+      }).join("")+'</div>'+
+      '<div class="controls" style="margin-top:14px"><button type="button" class="btn" data-full-check>判答整題（三部分）</button>'+
+      '<button type="button" class="btn ghost" data-ord-clear>清除順序重排</button></div>'+
+      '<div class="feedback" role="status"></div>'+
+      '<div class="steps'+(st.checked?" show":"")+'"><b>解答解析：</b><br>'+d.explain+
+      '<br>溶合判斷：正確答案 ('+"ABCD"[d.compat._order.indexOf(d.compat.ans)]+") "+d.compat.opts[d.compat.ans]+
+      '<br>'+d.compat.why+'</div>';
+  }else if(q.kind==="calc"){
+    h+='<div class="formula">公式：'+d.formula+'</div>'+
+      '<p class="stem">'+d.stem+'</p>'+
+      '<div class="field-row">'+d.fields.map(function(f,i){
+        return '<label class="field">'+f.label+
+          '<input type="number" inputmode="numeric" step="1" min="0" data-fi="'+i+'" value="'+
+          escAttr((st.values||[])[i])+'" aria-label="'+f.label+'"></label>';
+      }).join("")+'<button type="button" class="btn" data-check>判答</button></div>'+
+      '<div class="feedback" role="status"></div>'+
+      '<div class="steps'+(st.checked?" show":"")+'"><b>計算步驟：</b><br>'+d.steps+'</div>';
+  }else if(q.kind==="flow"){
+    h+='<p class="muted" style="margin:0">依序點選下方項目，排進三個階段；點已排的項目可取消。排完按「檢查順序」。</p>'+
+      '<div data-flow-slots></div><div class="stage-label">待選項目</div><div class="chip-row" data-flow-pool></div>'+
+      '<div class="controls" style="margin-top:6px"><button type="button" class="btn" data-flow-check>檢查順序</button>'+
+      '<button type="button" class="btn ghost" data-flow-clear>清除重排</button></div>'+
+      '<div class="feedback" role="status"></div>'+
+      '<div class="steps'+(st.checked?" show":"")+'"><b>正確流程：</b><br>'+
+      FLOW_STAGES.map(function(s){ return s.stage+"："+s.items.join(" → "); }).join("<br>")+'</div>';
+  }else if(q.kind==="upload"){
+    h+='<p class="muted" style="margin:0">施藥後要上傳／填報的五項內容是什麼？順序不限，每格填一項。</p>'+
+      '<div class="upload-grid">'+UPLOAD_ITEMS.map(function(_,i){
+        return '<label class="field">第 ('+(i+1)+') 項<input type="text" data-up="'+i+'" value="'+
+          escAttr((st.values||[])[i])+'" aria-label="上傳第 '+(i+1)+' 項"></label>';
+      }).join("")+'</div><button type="button" class="btn" data-up-check>判答</button>'+
+      '<div class="feedback" role="status"></div>'+
+      '<div class="steps'+(st.checked?" show":"")+'"><b>上傳五項：</b>'+
+      UPLOAD_ITEMS.map(function(it,i){ return "("+(i+1)+") "+it.name; }).join("　")+
+      '<br>施藥後 3 日內至無人機農藥代噴登記管理系統填報，紀錄保存 2 年。簡答題「施藥與飛行各五項」的分拆方式原考題資料未給，課程資料為合併五項。</div>';
+  }else if(q.kind==="wind"){
+    h+='<p class="muted" style="margin:0">風速過高對空中施藥作業有什麼影響？至少寫出兩種。</p>'+
+      '<textarea data-wind aria-label="風速影響簡答" placeholder="例如：霧滴容易飄散到鄰田，沉積不均使藥效降低……">'+
+      escAttr(st.text||"")+'</textarea>'+
+      '<div class="controls" style="margin-top:10px"><button type="button" class="btn" data-wind-check>檢核</button></div>'+
+      '<div class="feedback" role="status"></div>'+
+      '<div class="steps'+(st.checked?" show":"")+'"><b>參考答案：</b>風速過高使霧滴飄散增加、沉積不均而藥效降低，也影響飛行穩定與航線偏移。1.5 公尺高風速超過 3 m/s 不得作業。</div>';
+  }else if(q.kind==="scen"||q.kind==="mc"){
+    if(q.kind==="scen")
+      h+='<div class="fig-wrap"><p class="fig-ask">圖示判讀：'+d.ask+'</p>'+scenFigure(d.fig)+'</div>';
+    h+='<p class="stem">'+d.stem+'</p><div class="a4-opts">'+
+      d._order.map(function(oi,k){
+        var cls="opt";
+        if(st.chosen!=null){
+          if(oi===d.ans) cls+=" correct";
+          else if(oi===st.chosen) cls+=" wrong";
+        }
+        return '<button type="button" class="'+cls+'" data-oi="'+oi+'"><span class="k">('+
+          ("ABCD"[k])+')</span>'+d.opts[oi]+'</button>';
+      }).join("")+'</div><div class="feedback" role="status"></div>'+
+      '<div class="steps'+(st.chosen!=null?" show":"")+'"><b>'+
+      (q.kind==="scen"?"判讀要點：":"常識要點：")+'</b>'+d.why+'</div>';
+  }
+  return h+'</div><div class="a4-foot"><span>農藥代噴術科測驗 · '+pracSet+' 題型（與另一型題目不同）</span>'+
+    '<span>隨機出題 · 一次一題</span></div></div>';
+}
+function bindPracCard(q,card){
+  card=card||$("#pracArea .prac-card");
+  var d=q.data, st=q.state;
+  function fb(ok,text){
+    var el=card.querySelector(".feedback");
+    el.className="feedback "+(ok?"ok":"bad"); el.textContent=text;
+  }
+  if(q.kind==="tankFull"){
+    var answers=d.agents.map(function(a){return a.ans;});
+    var inputs=card.querySelectorAll("[data-fi]");
+    inputs.forEach(function(inp,i){
+      inp.addEventListener("input",function(){
+        st.values=st.values||[]; st.values[i]=inp.value;
+      });
+    });
+    if(!st.pool){ st.picked=[]; st.pool=shuffled(d.steps); }
+    function renderOrder(){
+      card.querySelector("[data-slots]").innerHTML=d.steps.map(function(_,i){
+        var v=st.picked[i];
+        return v ? '<button type="button" class="slot filled" data-slot="'+i+'">('+(i+1)+') '+v+'</button>'
+                 : '<span class="slot">('+(i+1)+') ＿＿＿</span>';
+      }).join("");
+      card.querySelector("[data-pool]").innerHTML=st.pool.map(function(v){
+        return '<button type="button" class="chip-btn" data-pool-item="'+v+'">'+v+'</button>';
+      }).join("")||'<span class="muted small">三種藥劑排完了，繼續完成第 (3) 部分判斷。</span>';
+      card.querySelectorAll("[data-pool-item]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var v=b.getAttribute("data-pool-item");
+          st.pool=st.pool.filter(function(x){ return x!==v; });
+          st.picked.push(v); renderOrder();
+        });
+      });
+      card.querySelectorAll("[data-slot]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var v=st.picked.splice(parseInt(b.getAttribute("data-slot"),10),1)[0];
+          st.pool.push(v); renderOrder();
+        });
+      });
+    }
+    renderOrder();
+    card.querySelectorAll("[data-oi]").forEach(function(b){
+      b.addEventListener("click",function(){
+        st.chosen=parseInt(b.getAttribute("data-oi"),10);
+        card.querySelectorAll("[data-oi]").forEach(function(x){
+          x.classList.toggle("sel",parseInt(x.getAttribute("data-oi"),10)===st.chosen);
+          x.classList.remove("correct","wrong");
+        });
+      });
+    });
+    card.querySelector("[data-ord-clear]").addEventListener("click",function(){
+      st.pool=shuffled(d.steps); st.picked=[]; renderOrder();
+    });
+    function fullResult(){
+      var amtOk=true, empty=false;
+      answers.forEach(function(ans,i){
+        var v=parseFloat(inputs[i].value);
+        if(isNaN(v)){ empty=true; amtOk=false; inputs[i].className=""; return; }
+        var ok=Math.abs(v-ans)<0.01;
+        inputs[i].className=ok?"ok":"bad";
+        if(!ok) amtOk=false;
+      });
+      var ordOk=st.picked.length===d.steps.length &&
+        st.picked.every(function(v,i){ return v===d.steps[i]; });
+      var compatOk=st.chosen===d.compat.ans;
+      return {amtOk:amtOk,empty:empty,ordOk:ordOk,compatOk:compatOk,
+              allOk:amtOk&&ordOk&&compatOk};
+    }
+    function showFull(r){
+      card.querySelectorAll("[data-oi]").forEach(function(x){
+        var oi=parseInt(x.getAttribute("data-oi"),10);
+        x.classList.remove("sel");
+        x.classList.toggle("correct",oi===d.compat.ans);
+        x.classList.toggle("wrong",oi===st.chosen&&!r.compatOk);
+      });
+      fb(r.allOk, r.allOk
+        ? "三部分全對：3 種藥量、調配順序、溶合判斷都正確！按下方「隨機產生一題」繼續。"
+        : "還沒全對 — (1) 配藥量"+(r.amtOk?"正確":"不正確，紅框再算")+
+          "；(2) 調配順序"+(r.ordOk?"正確":"不正確，對照解析重排")+
+          "；(3) 溶合判斷"+(r.compatOk?"正確":"不正確，正確選項已標綠")+"。");
+      card.querySelector(".steps").classList.add("show");
+    }
+    card.querySelector("[data-full-check]").addEventListener("click",function(){
+      st.values=Array.prototype.map.call(inputs,function(i){ return i.value; });
+      var r=fullResult();
+      if(r.empty){ fb(false,"第 (1) 部分還沒填完，3 種藥劑用量都要填整數再判答。"); return; }
+      if(st.picked.length<d.steps.length){
+        fb(false,"第 (2) 部分還沒排完三種藥劑順序（目前 "+st.picked.length+" 種）。"); return; }
+      if(st.chosen==null){ fb(false,"第 (3) 部分還沒選溶合／不溶合判斷。"); return; }
+      st.checked=true; showFull(r); pracMark(q.id,r.allOk); playAnim(card);
+    });
+    if(st.checked) showFull(fullResult());
+  }else if(q.kind==="calc"){
+    var answers=d.fields.map(function(f){return f.ans;});
+    var inputs=card.querySelectorAll("[data-fi]");
+    inputs.forEach(function(inp,i){
+      inp.addEventListener("input",function(){
+        st.values=st.values||[]; st.values[i]=inp.value;
+      });
+      inp.addEventListener("keydown",function(e){ if(e.key==="Enter") check(); });
+    });
+    function check(){
+      var allOk=true, empty=false;
+      st.values=[];
+      answers.forEach(function(ans,i){
+        st.values[i]=inputs[i].value;
+        var v=parseFloat(inputs[i].value);
+        if(isNaN(v)){ empty=true; allOk=false; inputs[i].className=""; return; }
+        var ok=Math.abs(v-ans)<0.01;
+        inputs[i].className=ok?"ok":"bad";
+        if(!ok) allOk=false;
+      });
+      if(empty){ fb(false,"還沒填完，先把每一格都填上整數再判答。"); return; }
+      st.checked=true;
+      fb(allOk, allOk ? "答對了！"
+        : "還不對，紅框的再算一次，解析在下方。");
+      card.querySelector(".steps").classList.add("show");
+      pracMark(q.id,allOk); playAnim(card);
+    }
+    card.querySelector("[data-check]").addEventListener("click",check);
+    if(st.checked){
+      var okAll=answers.every(function(ans,i){
+        return Math.abs(parseFloat((st.values||[])[i])-ans)<0.01;
+      });
+      answers.forEach(function(ans,i){
+        inputs[i].className=Math.abs(parseFloat((st.values||[])[i])-ans)<0.01?"ok":"bad";
+      });
+      fb(okAll, okAll?"答對了！":"還不對，紅框的再算一次，解析在下方。");
+    }
+  }else if(q.kind==="flow"){
+    var correct=FLOW_CORRECT;
+    if(!st.pool){ st.picked=[]; st.pool=shuffled(correct); }
+    function renderOrder(){
+        var idx=0, sh="";
+        FLOW_STAGES.forEach(function(s){
+          sh+='<div class="stage-label">'+s.stage+'</div><div class="chip-row">';
+          s.items.forEach(function(){
+            var v=st.picked[idx];
+            sh+=v ? '<button type="button" class="slot filled" data-slot="'+idx+'">('+(idx+1)+') '+v+'</button>'
+                  : '<span class="slot">('+(idx+1)+') ＿＿＿</span>';
+            idx++;
+          });
+          sh+='</div>';
+        });
+        card.querySelector("[data-flow-slots]").innerHTML=sh;
+        card.querySelector("[data-flow-pool]").innerHTML=st.pool.map(function(v){
+          return '<button type="button" class="chip-btn" data-pool-item="'+v+'">'+v+'</button>';
+        }).join("")||'<span class="muted small">全部排完了，按「檢查順序」。</span>';
+      card.querySelectorAll("[data-pool-item]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var v=b.getAttribute("data-pool-item");
+          st.pool=st.pool.filter(function(x){ return x!==v; });
+          st.picked.push(v); renderOrder();
+        });
+      });
+      card.querySelectorAll("[data-slot]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var v=st.picked.splice(parseInt(b.getAttribute("data-slot"),10),1)[0];
+          st.pool.push(v); renderOrder();
+        });
+      });
+    }
+    renderOrder();
+    card.querySelector("[data-flow-clear]")
+      .addEventListener("click",function(){
+        st.pool=shuffled(correct); st.picked=[]; st.checked=false;
+        if(card._anim) card._anim.pause();
+        card.querySelector(".feedback").className="feedback";
+        card.querySelector(".steps").classList.remove("show");
+        renderOrder();
+      });
+    card.querySelector("[data-flow-check]")
+      .addEventListener("click",function(){
+        if(st.picked.length<correct.length){
+          fb(false,"還沒排完 "+correct.length+" 步（目前 "+st.picked.length+" 步）。"); return;
+        }
+        var ok=st.picked.every(function(v,i){ return v===correct[i]; });
+        st.checked=true;
+        fb(ok, ok?"順序全對！按下方「隨機產生一題」繼續。":"順序還不對，對照下方解析再排一次。");
+        card.querySelector(".steps").classList.add("show");
+        pracMark(q.id,ok); playAnim(card);
+      });
+    if(st.checked){
+      var okPrev=st.picked.every(function(v,i){ return v===correct[i]; });
+      fb(okPrev, okPrev?"順序全對！":"順序還不對，對照下方解析再排一次。");
+    }
+  }else if(q.kind==="upload"){
+    var ups=card.querySelectorAll("[data-up]");
+    ups.forEach(function(inp,i){
+      inp.addEventListener("input",function(){
+        st.values=st.values||[]; st.values[i]=inp.value;
+      });
+    });
+    card.querySelector("[data-up-check]").addEventListener("click",function(){
+      st.values=Array.prototype.map.call(ups,function(i){ return i.value; });
+      var matched={};
+      st.values.forEach(function(v){
+        UPLOAD_ITEMS.forEach(function(it,i){
+          if(it.keys.some(function(k){ return v.indexOf(k)>=0; })) matched[i]=true;
+        });
+      });
+      var got=Object.keys(matched).length, ok=got===5;
+      st.checked=true;
+      fb(ok, ok?"五項都對！按下方「隨機產生一題」繼續。":"目前對到 "+got+" / 5 項，缺的看下方整理。");
+      card.querySelector(".steps").classList.add("show");
+      pracMark(q.id,ok); playAnim(card);
+    });
+    if(st.checked) fb(false,"已判答，缺項對照下方整理；可修改後再判答一次。");
+  }else if(q.kind==="wind"){
+    var ta=card.querySelector("[data-wind]");
+    ta.addEventListener("input",function(){ st.text=ta.value; });
+    card.querySelector("[data-wind-check]").addEventListener("click",function(){
+      st.text=ta.value;
+      var hit=windGroups(st.text), ok=hit.length>=2;
+      st.checked=true;
+      fb(ok, ok ? "檢核通過，寫到："+hit.map(function(g){return g.name;}).join("、")+"。按下方「隨機產生一題」繼續。"
+                : "目前只檢核到 "+hit.length+" 種影響，至少要兩種，參考下方整理再補。");
+      card.querySelector(".steps").classList.add("show");
+      pracMark(q.id,ok); playAnim(card);
+    });
+    if(st.checked){
+      var hitPrev=windGroups(st.text||"");
+      fb(hitPrev.length>=2, hitPrev.length>=2?"檢核通過。":"至少要寫出兩種影響，參考下方整理再補。");
+    }
+  }else if(q.kind==="scen"||q.kind==="mc"){
+    card.querySelectorAll("[data-oi]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var chosen=parseInt(b.getAttribute("data-oi"),10), ok=chosen===d.ans;
+        st.chosen=chosen;
+        card.querySelectorAll("[data-oi]").forEach(function(x){
+          var oi=parseInt(x.getAttribute("data-oi"),10);
+          x.classList.toggle("correct",oi===d.ans);
+          x.classList.toggle("wrong",oi===chosen&&!ok);
+        });
+        fb(ok, ok?"答對了！按下方「隨機產生一題」繼續。"
+                 :(q.kind==="scen"?"判讀不對，正確選項已標綠，理由在下方。":"不對，正確選項已標綠，要點在下方。"));
+        card.querySelector(".steps").classList.add("show");
+        pracMark(q.id,ok); playAnim(card);
+      });
+    });
+    if(st.chosen!=null) fb(st.chosen===d.ans,
+      st.chosen===d.ans?"答對了！":"不對，正確選項已標綠，要點在下方。");
+  }
+  initAnim(card,q);
+}
+/* ===== 動畫解題：實際動畫＋數字，一步一步看計算過程 ===== */
+var pracAnimCtl=null, pracAnimCtls=[];
+var ANIM_REDUCED=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var AGENT_COLORS=[{main:"#d97706",bg:"#fef3c7"},{main:"#0284c7",bg:"#e0f2fe"},{main:"#16a34a",bg:"#dcfce7"}];
+function fmtN(n){ return Math.round(n).toLocaleString("en-US"); }
+function tok(html,delay){ return '<span class="tok" style="--d:'+(delay||0)+'s">'+html+'</span>'; }
+function cntHtml(to,dur,opts){
+  opts=opts||{};
+  return '<b class="cnt'+(opts.cls?" "+opts.cls:"")+'" data-to="'+to+'" data-dur="'+(dur||1200)+
+    '" data-mult="'+(opts.mult||1)+'" data-delay="'+(opts.delay||0)+
+    '" data-ease="'+(opts.ease||"out")+'">0</b>';
+}
+function divDur(ans){ return Math.min(2600,Math.max(1100,ans*170)); }
+/* 除法用「數份數」呈現：每 divisor 算 1 份，份數與累計同步往上數 */
+function divBoard(total,div,ans,unit){
+  var dur=divDur(ans);
+  return '<div class="eq">'+tok(fmtN(total))+' '+tok("÷",.15)+' '+tok(fmtN(div),.3)+' '+
+    tok("＝",.45)+' '+tok('<span class="qmark">？</span>',.6)+'</div>'+
+    '<div class="count-line">每 '+fmtN(div)+' 算 1 份，數一數有幾份：<br>份數 '+
+    cntHtml(ans,dur,{ease:"lin",cls:"big-cnt",delay:650})+' 份　累計 '+
+    cntHtml(ans,dur,{ease:"lin",mult:div,delay:650})+' / '+fmtN(total)+'</div>'+
+    '<div class="eq res-line" style="--d:'+((dur+1050)/1000)+'s">'+fmtN(total)+' ÷ '+fmtN(div)+
+    ' ＝ <span class="res">'+fmtN(ans)+' '+unit+'</span></div>';
+}
+function agentName(a){
+  return a.label+"藥"+(a.name?" "+a.name:"")+" "+a.form+"（"+FORM_META[a.form].name+"）";
+}
+function tankSceneSVG(d){
+  var packets=d.agents.map(function(a,i){
+    var cx=[62,180,298][i], c=AGENT_COLORS[i];
+    return '<g class="packet" data-packet="'+i+'" style="--px:'+(cx-180)+'px">'+
+      '<rect x="'+(cx-35)+'" y="14" width="70" height="47" rx="9" fill="'+c.bg+'" stroke="'+c.main+'" stroke-width="2.5"/>'+
+      '<text class="pkt-t1" x="'+cx+'" y="36" text-anchor="middle">'+a.label+'藥</text>'+
+      '<text class="pkt-t2" x="'+cx+'" y="54" text-anchor="middle">'+a.form+'</text>'+
+      '<circle class="pkt-check" cx="'+(cx+32)+'" cy="15" r="11" fill="'+c.main+'"/>'+
+      '<text class="pkt-check-t" x="'+(cx+32)+'" y="20" text-anchor="middle">✓</text></g>';
+  }).join("");
+  var badges=d.agents.map(function(a,i){
+    var cx=[70,180,290][i], c=AGENT_COLORS[i];
+    return '<g class="badge" data-badge="'+i+'"><circle cx="'+(cx-52)+'" cy="293" r="7" fill="'+c.main+'"/>'+
+      '<text x="'+(cx-40)+'" y="299">'+a.label+'藥 '+a.ans+' '+a.unit+'</text></g>';
+  }).join("");
+  var bubbles=[[140,5,0],[163,7,.55],[192,4,1.05],[218,6,1.55]].map(function(b){
+    return '<circle cx="'+b[0]+'" cy="252" r="'+b[1]+'" style="animation-delay:'+b[2]+'s"/>';
+  }).join("");
+  var drops=[[171,0],[180,.27],[189,.54]].map(function(p){
+    return '<circle cx="'+p[0]+'" cy="94" r="4" style="animation-delay:'+p[1]+'s"/>';
+  }).join("");
+  return '<svg class="tank-svg" viewBox="0 0 360 310" role="img" aria-label="噴霧桶加水與三種藥劑依序加入的動畫">'+
+    '<defs><clipPath id="tankClip"><rect x="112" y="96" width="136" height="172" rx="14"/></clipPath></defs>'+
+    packets+
+    '<rect x="162" y="66" width="36" height="28" style="fill:var(--surface2);stroke:var(--muted)" stroke-width="3"/>'+
+    '<rect x="108" y="92" width="144" height="180" rx="18" style="fill:var(--surface2);stroke:var(--muted)" stroke-width="3"/>'+
+    '<g clip-path="url(#tankClip)">'+
+      '<rect class="tank-water" x="112" y="96" width="136" height="172" fill="#38bdf8" fill-opacity=".42" style="transform:scaleY(0)"/>'+
+      '<rect class="tank-tint" x="112" y="96" width="136" height="172" fill="#65a30d" style="transform:scaleY(0);opacity:0"/>'+
+      '<rect class="tank-sed" x="112" y="234" width="136" height="34" fill="#92400e" fill-opacity=".85" style="transform:scaleY(0)"/>'+
+      '<line class="tank-sep" x1="112" y1="152" x2="248" y2="152" stroke="#b91c1c" stroke-width="3" stroke-dasharray="8 6"/>'+
+      '<g class="tank-bubbles">'+bubbles+'</g>'+
+      '<g class="tank-swirl" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round">'+
+        '<path d="M136 182 A44 44 0 0 1 224 182"/><path d="M224 182 A44 44 0 0 1 136 182"/></g>'+
+    '</g>'+
+    '<line class="tank-stream" x1="180" y1="88" x2="180" y2="172"/>'+
+    '<g class="tank-drops">'+drops+'</g>'+
+    '<line x1="252" y1="96" x2="264" y2="96" stroke="var(--muted)" stroke-width="2.5"/>'+
+    '<text class="tick-t" x="268" y="101">'+d.tank+' 公升</text>'+
+    '<line x1="252" y1="182" x2="264" y2="182" stroke="var(--muted)" stroke-width="2.5"/>'+
+    '<text class="tick-t" x="268" y="187">1/2</text>'+
+    '<g class="verdict-stamp"><rect x="102" y="156" width="156" height="52" rx="10" style="fill:var(--surface)" stroke-width="3.5"/>'+
+    '<text x="180" y="191" text-anchor="middle"></text></g>'+
+    badges+'</svg>';
+}
+function applyTankScene(svg,st){
+  st=st||{};
+  var water=st.water||0, added=st.added||[], badges=st.badges||[];
+  var w=svg.querySelector(".tank-water"), tint=svg.querySelector(".tank-tint");
+  w.style.transform="scaleY("+water+")";
+  tint.style.transform="scaleY("+water+")";
+  tint.style.opacity=added.length*0.13;
+  svg.querySelectorAll(".packet").forEach(function(p,i){
+    p.classList.toggle("pouring",st.pouring===i);
+    p.classList.toggle("added",added.indexOf(i)>=0);
+    p.classList.toggle("hl",st.hl===i||!!st.hlAll);
+  });
+  svg.querySelector(".tank-stream").style.opacity=st.pouring!=null?1:0;
+  svg.querySelector(".tank-drops").style.opacity=st.pouring!=null?1:0;
+  svg.querySelector(".tank-swirl").style.opacity=st.stir?1:0;
+  svg.querySelector(".tank-bubbles").style.opacity=st.verdict==="ok"?1:0;
+  svg.querySelector(".tank-sed").style.transform="scaleY("+(st.verdict==="bad"?1:0)+")";
+  svg.querySelector(".tank-sep").style.opacity=st.verdict==="bad"?1:0;
+  svg.querySelectorAll(".badge").forEach(function(b,i){
+    b.classList.toggle("show",badges.indexOf(i)>=0);
+  });
+  var stamp=svg.querySelector(".verdict-stamp");
+  if(st.verdict&&st.stamp){
+    var ok=st.verdict==="ok", col=ok?"#1d7a3a":"#b91c1c";
+    stamp.querySelector("rect").setAttribute("stroke",col);
+    var t=stamp.querySelector("text");
+    t.textContent=ok?"溶合 ✓":"不溶合 ✕"; t.setAttribute("fill",col);
+    stamp.classList.add("show");
+  }else stamp.classList.remove("show");
+}
+function ordChips(ordered,doneCount,nowIdx){
+  return '<div class="ord-row">'+ordered.map(function(a,k){
+    var cls="ord-chip"+(k<doneCount?" done":k===nowIdx?" now":"");
+    return (k?'<span class="ord-arrow">→</span>':"")+
+      '<span class="'+cls+'" style="--d:'+(k*.4)+'s">('+(k+1)+') '+a.label+'藥 '+a.form+'</span>';
+  }).join("")+'</div>';
+}
+function tankAnimSpec(d){
+  var total=d.tank*1000, steps=[];
+  var ordered=d.agents.slice().sort(function(x,y){return x.rank-y.rank;});
+  var allBadges=[0,1,2];
+  steps.push({title:"先看題目數字",dur:3200,
+    cap:"桶容量 <b>"+d.tank+" 公升</b>，要混 3 種藥劑。先把每一種的劑型和稀釋倍數看清楚。",
+    board:'<div class="agent-rows">'+d.agents.map(function(a,i){
+      return '<div class="agent-row" style="--d:'+(i*.45)+'s"><span class="dot" style="background:'+
+        AGENT_COLORS[i].main+'"></span><span class="grow">'+agentName(a)+'</span><span>稀釋 '+
+        fmtN(a.dil)+' 倍</span></div>';
+    }).join("")+'</div>',
+    scene:{water:0}});
+  steps.push({title:"單位換算：公升 → 毫升",dur:3200,
+    cap:"<b>1 公升＝1,000 毫升</b>。先把總水量換成毫升，後面除以稀釋倍數才算得出來。",
+    board:'<div class="eq">'+tok(d.tank+" 公升")+' '+tok("× 1,000",.25)+' '+tok("＝",.5)+' '+
+      '<span class="tok hl-num" style="--d:.65s">'+cntHtml(total,1400,{delay:650})+' 毫升</span></div>'+
+      '<div class="board-note">總水量 ＝ '+fmtN(total)+' 毫升（桶裝滿到 '+d.tank+' 公升刻度）</div>',
+    scene:{water:1}});
+  steps.push({title:"公式：每種藥各自獨立計算",dur:3600,
+    cap:"每一種藥都用<b>總水量 "+fmtN(total)+" 毫升</b>獨立計算，<b>不可以把水量平分給 3 種藥</b>，平分會讓濃度不足。",
+    board:'<div class="eq">'+tok("每種藥量")+' '+tok("＝",.25)+' '+tok("總水量（毫升）",.45)+' '+
+      tok("÷",.7)+' '+tok("稀釋倍數",.9)+'</div>'+
+      '<div class="warn-note">3 種藥都用 '+fmtN(total)+' 毫升來除，不平分！</div>',
+    scene:{water:1,hlAll:true}});
+  d.agents.forEach(function(a,i){
+    steps.push({title:"算"+a.label+"藥用量（"+a.form+"）",dur:divDur(a.ans)+2100,
+      cap:a.label+"藥稀釋 <b>"+fmtN(a.dil)+" 倍</b>：總水量 "+fmtN(total)+" 毫升 ÷ "+fmtN(a.dil)+
+        "。數一數 "+fmtN(total)+" 裡面有幾個 "+fmtN(a.dil)+"，就是要量取的"+a.unit+"數（"+
+        (a.unit==="公克"?"固體劑型用公克秤":"液體劑型用毫升量")+"）。",
+      board:divBoard(total,a.dil,a.ans,a.unit),
+      scene:{water:1,hl:i,badges:allBadges.slice(0,i+1)}});
+  });
+  steps.push({title:"配藥量小結",dur:3200,
+    cap:"3 種藥量都算好了：<b>固體用公克、液體用毫升</b>，單位不要寫錯。",
+    board:'<table class="sum-table">'+d.agents.map(function(a,i){
+      return '<tr><td style="--d:'+(i*.4)+'s"><span style="color:'+AGENT_COLORS[i].main+'">●</span> '+
+        a.label+'藥 '+a.form+'</td><td style="--d:'+(i*.4)+'s">稀釋 '+fmtN(a.dil)+' 倍</td>'+
+        '<td class="amt" style="--d:'+(i*.4)+'s">'+fmtN(total)+' ÷ '+fmtN(a.dil)+' ＝ '+a.ans+' '+a.unit+'</td></tr>';
+    }).join("")+'</table>',
+    scene:{water:1,badges:allBadges}});
+  steps.push({title:"調配順序原則",dur:3600,
+    cap:"原則是<b>難溶先加、油性最後</b>。標準順序：WP → WG → SC → SL → 展著劑 → EC。本題三種藥的先後如下。",
+    board:ordChips(ordered,0,-1)+
+      '<div class="board-note">固體劑型（WP、WG）先加，乳劑 EC 是油性、最後加</div>',
+    scene:{water:1,badges:allBadges}});
+  var reason={WP:"固體劑型最難溶，先加入、先攪拌溶解。",WG:"固體劑型難溶，在粉劑之後加入、攪拌溶解。",
+    SC:"水懸劑在固體劑型之後加入。",SL:"溶液在水懸劑之後加入。",
+    "展著劑":"展著劑在乳劑（EC）之前加入。",EC:"乳劑是油性劑型，最後加入，避免乳化被破壞。"};
+  ordered.forEach(function(a,k){
+    var i=d.agents.indexOf(a);
+    steps.push({title:"第 "+(k+1)+" 步加入："+a.label+"藥（"+a.form+"）",dur:3100,
+      cap:"倒入<b>"+a.label+"藥 "+a.ans+" "+a.unit+"</b>。"+reason[a.form]+"加完攪拌均勻，再加下一種。",
+      board:'<div class="eq">'+tok("加入 "+a.label+"藥 "+a.form)+' '+
+        tok('<span class="res">'+a.ans+" "+a.unit+"</span>",.35)+'</div>'+
+        ordChips(ordered,k,k),
+      scene:{water:1,pouring:i,badges:allBadges,
+        added:ordered.slice(0,k).map(function(x){return d.agents.indexOf(x);})}});
+  });
+  steps.push({title:"攪拌均勻",dur:2800,
+    cap:"3 種藥都加入後<b>充分攪拌均勻</b>，讓藥液分布一致，再觀察混桶後的狀態。",
+    board:'<div class="eq">'+tok("攪拌均勻")+'</div>'+ordChips(ordered,3,-1),
+    scene:{water:1,stir:true,badges:allBadges,added:allBadges}});
+  var ansText=d.compat.opts[d.compat.ans];
+  var bad=/不溶合|不相容|沉澱|分解|乳化被破壞/.test(ansText);
+  var isJudge=/溶合|相容/.test(ansText);
+  steps.push({title:"(3) 溶合／不溶合判斷",dur:4600,
+    cap:d.compat.why,
+    board:'<div class="obs-recap">'+d.compat.stem+'</div>'+
+      (isJudge?'<div><span class="verdict-big '+(bad?"bad":"ok")+'" style="--d:.5s">'+
+        (bad?"不溶合（不相容）":"溶合（相容）")+'</span></div>':"")+
+      '<div class="board-note" style="text-align:left;max-width:620px;margin:8px auto">正確答案：<b>'+ansText+'</b></div>',
+    scene:{water:1,badges:allBadges,added:allBadges,verdict:bad?"bad":"ok",stamp:isJudge}});
+  steps.push({title:"整題總結",dur:4200,
+    cap:"記住三件事：<b>總水量獨立計算</b>、<b>難溶先加油性最後</b>、<b>混桶後看溶合狀態</b>。換成 10／20／30 公升，算法完全一樣。",
+    board:'<table class="sum-table">'+d.agents.map(function(a,i){
+        return '<tr><td style="--d:'+(i*.35)+'s">'+a.label+'藥 '+a.form+'</td>'+
+          '<td class="amt" style="--d:'+(i*.35)+'s">'+a.ans+' '+a.unit+'</td></tr>';
+      }).join("")+'</table>'+ordChips(ordered,3,-1)+
+      (isJudge?'<div class="board-note">溶合判斷：<b>'+(bad?"不溶合":"溶合")+'</b></div>':""),
+    scene:{water:1,badges:allBadges,added:allBadges,verdict:bad?"bad":"ok",stamp:isJudge}});
+  return {scene:tankSceneSVG(d),applyScene:applyTankScene,steps:steps};
+}
+function calcAnimSpec(d){
+  var r=d.raw||{}, steps=[];
+  if(d.id==="c2"){
+    var total=r.waterHa*r.area;
+    steps.push({title:"先看題目數字",dur:3000,
+      cap:"每公頃用水量 <b>"+r.waterHa+" L</b>，作業面積 <b>"+r.area+" 公頃</b>。就是 1 公頃用 "+r.waterHa+" L，"+r.area+" 公頃要用多少。",
+      board:'<div class="eq">'+tok(r.waterHa+" L / 公頃")+' '+tok("×",.3)+' '+tok(r.area+" 公頃",.55)+
+        ' '+tok("＝",.8)+' '+tok('<span class="qmark">？</span>',1)+'</div>'});
+    steps.push({title:"公式代入",dur:3000,
+      cap:"用水量 ＝ 每公頃用水量 × 面積。把數字代進去："+r.waterHa+" × "+r.area+"。",
+      board:'<div class="eq">'+tok("用水量")+' '+tok("＝",.25)+' '+tok(r.waterHa,.45)+' '+
+        tok("×",.65)+' '+tok(r.area,.85)+'</div>'});
+    steps.push({title:"一公頃一公頃累加",dur:r.area*750+1900,
+      cap:"乘法就是重複相加："+Array(r.area).fill(r.waterHa).join(" ＋ ")+"，加 "+r.area+" 次。看著累計往上數。",
+      board:'<div class="ha-row">'+Array.from({length:r.area},function(_,i){
+          return '<div class="ha-block" style="--d:'+(i*.75)+'s"><div class="fill">＋'+r.waterHa+' L</div>'+
+            '<div class="lab">第 '+(i+1)+' 公頃</div></div>';
+        }).join("")+'</div>'+
+        '<div class="count-line">累計 '+cntHtml(r.area,r.area*750,{ease:"lin",mult:r.waterHa,cls:"big-cnt"})+' L</div>'+
+        '<div class="eq res-line" style="--d:'+((r.area*750+500)/1000)+'s">'+r.waterHa+' × '+r.area+
+        ' ＝ <span class="res">'+total+' L</span></div>'});
+    steps.push({title:"答案",dur:3000,
+      cap:"總共需要 <b>"+total+" L</b> 水。記得寫單位 L。",
+      board:'<div class="eq">'+tok("用水量")+' '+tok("＝",.25)+' '+
+        tok('<span class="res">'+total+" L</span>",.5)+'</div>'});
+  }else if(d.id==="c4"){
+    var perSec=r.width*r.speed, secs=r.mins*60;
+    steps.push({title:"先看題目數字",dur:3200,
+      cap:"噴幅 <b>"+r.width+" m</b>、飛行速度 <b>"+r.speed+" m/s</b>、連續作業 <b>"+r.mins+" 分鐘</b>。分三小步算，不用一次乘完。",
+      board:'<div class="eq">'+tok("噴幅 "+r.width+" m")+' '+tok("×",.3)+' '+tok("速度 "+r.speed+" m/s",.55)+
+        ' '+tok("×",.85)+' '+tok("時間 "+r.mins+" 分鐘",1.1)+'</div>'});
+    steps.push({title:"第一步：每秒噴多少面積",dur:3400,
+      cap:"噴幅 "+r.width+" m，1 秒飛 "+r.speed+" m，每秒噴過的面積就是 "+r.width+" × "+r.speed+"。",
+      board:'<div class="eq">'+tok(r.width+" m")+' '+tok("×",.25)+' '+tok(r.speed+" m",.5)+' '+
+        tok("＝",.75)+' <span class="tok" style="--d:.9s">'+cntHtml(perSec,1100,{delay:900})+' 平方公尺/秒</span></div>'});
+    steps.push({title:"第二步：分鐘換成秒",dur:3400,
+      cap:"速度是「每秒」，時間也要換成秒："+r.mins+" 分鐘 × 60 ＝ "+fmtN(secs)+" 秒。",
+      board:'<div class="eq">'+tok(r.mins+" 分鐘")+' '+tok("× 60",.25)+' '+tok("＝",.5)+' '+
+        '<span class="tok" style="--d:.65s">'+cntHtml(secs,1300,{delay:650})+' 秒</span></div>'});
+    steps.push({title:"第三步：每秒面積 × 秒數",dur:4200,
+      cap:"每秒噴 "+perSec+" 平方公尺，連續噴 "+fmtN(secs)+" 秒，總面積就是 "+perSec+" × "+fmtN(secs)+"。",
+      board:'<div class="eq">'+tok(perSec+" 平方公尺/秒")+' '+tok("×",.3)+' '+tok(fmtN(secs)+" 秒",.55)+
+        ' '+tok("＝",.85)+'</div><div class="count-line">'+
+        cntHtml(r.areaM2,1700,{delay:1000,cls:"big-cnt"})+' 平方公尺</div>'+
+        '<div class="eq res-line" style="--d:2.9s"><span class="res">'+fmtN(r.areaM2)+' 平方公尺</span></div>'});
+    steps.push({title:"答案",dur:3200,
+      cap:"作業面積 <b>"+fmtN(r.areaM2)+" 平方公尺</b>。算法順序：先算每秒面積、分鐘換秒、最後相乘。",
+      board:'<div class="eq">'+tok(r.width+" × "+r.speed+" × "+fmtN(secs))+' '+tok("＝",.4)+' '+
+        tok('<span class="res">'+fmtN(r.areaM2)+" 平方公尺</span>",.65)+'</div>'});
+  }else if(d.id==="c5"){
+    var totalL=r.buckets*r.cap, totalMed=r.buckets*r.perBucket;
+    steps.push({title:"先看題目數字",dur:3200,
+      cap:"總藥液 <b>"+totalL+" L</b>、每桶裝 <b>"+r.cap+" L</b>、總藥劑量 <b>"+fmtN(totalMed)+" mL</b>。先算幾桶，再算每桶加多少藥。",
+      board:'<div class="eq">'+tok("總藥液 "+totalL+" L")+' '+tok("÷",.35)+' '+tok("每桶 "+r.cap+" L",.6)+
+        ' '+tok("＝",.9)+' '+tok('<span class="qmark">？</span> 桶',1.1)+'</div>'});
+    steps.push({title:"第一步：算桶數",dur:divDur(r.buckets)+2400,
+      cap:"總藥液 "+totalL+" L，每 "+r.cap+" L 裝 1 桶，數一數可以裝幾桶。",
+      board:divBoard(totalL,r.cap,r.buckets,"桶")+
+        '<div class="bucket-row">'+Array.from({length:r.buckets},function(_,i){
+          return '<div class="bucket" style="--d:'+(.7+i*.45)+'s"><div class="body">'+r.cap+' L</div>'+
+            '<div class="lab">第 '+(i+1)+' 桶</div></div>';
+        }).join("")+'</div>'});
+    steps.push({title:"第二步：每桶藥量",dur:4200,
+      cap:"總藥劑量 "+fmtN(totalMed)+" mL，平均分給 "+r.buckets+" 桶："+fmtN(totalMed)+" ÷ "+r.buckets+
+        "。看每一桶同時倒入，數到多少就是每桶藥量。",
+      board:'<div class="eq">'+tok(fmtN(totalMed)+" mL")+' '+tok("÷",.3)+' '+tok(r.buckets+" 桶",.55)+
+        ' '+tok("＝",.85)+' '+tok('<span class="qmark">？</span> mL/桶',1.05)+'</div>'+
+        '<div class="bucket-row">'+Array.from({length:r.buckets},function(_,i){
+          return '<div class="bucket" style="--d:'+(i*.3)+'s"><div class="body">'+
+            cntHtml(r.perBucket,1700,{delay:900+i*300})+' mL</div>'+
+            '<div class="lab">第 '+(i+1)+' 桶</div></div>';
+        }).join("")+'</div>'+
+        '<div class="eq res-line" style="--d:3.1s">'+fmtN(totalMed)+' ÷ '+r.buckets+
+        ' ＝ <span class="res">'+r.perBucket+' mL</span></div>'});
+    steps.push({title:"答案小結",dur:3400,
+      cap:"需要 <b>"+r.buckets+" 桶</b>，每桶加 <b>"+r.perBucket+" mL</b> 藥劑。先算桶數、再平均分藥量，順序不要顛倒。",
+      board:'<div class="eq">'+tok("桶數 "+totalL+" ÷ "+r.cap+" ＝ "+r.buckets+" 桶")+'</div>'+
+        '<div class="eq">'+tok("每桶藥量 "+fmtN(totalMed)+" ÷ "+r.buckets+" ＝ ",.4)+
+        tok('<span class="res">'+r.perBucket+" mL</span>",.8)+'</div>'});
+  }else if(d.id==="c6"){
+    var totalL2=r.flow*r.mins;
+    steps.push({title:"先看題目數字",dur:3000,
+      cap:"總藥液 <b>"+totalL2+" L</b>，要在 <b>"+r.mins+" 分鐘</b>噴完。流量就是「每分鐘噴出多少」。",
+      board:'<div class="eq">'+tok("總藥液 "+totalL2+" L")+' '+tok("÷",.35)+' '+tok(r.mins+" 分鐘",.6)+
+        ' '+tok("＝",.9)+' '+tok('<span class="qmark">？</span>',1.1)+'</div>'});
+    steps.push({title:"公式代入：總藥液 ÷ 時間",dur:divDur(r.flow)+2300,
+      cap:"流量 ＝ 總藥液 ÷ 作業時間。把 "+totalL2+" L 平均分到 "+r.mins+" 分鐘，每分鐘噴多少，數一數。",
+      board:divBoard(totalL2,r.mins,r.flow,"L/min")});
+    steps.push({title:"換算成 mL/min",dur:3400,
+      cap:"1 L＝1,000 mL，流量設定常用 mL/min："+r.flow+" × 1,000 ＝ "+fmtN(r.flow*1000)+" mL/min。",
+      board:'<div class="eq">'+tok(r.flow+" L/min")+' '+tok("× 1,000",.3)+' '+tok("＝",.55)+' '+
+        '<span class="tok" style="--d:.7s">'+cntHtml(r.flow*1000,1200,{delay:700})+' mL/min</span></div>'});
+    steps.push({title:"答案",dur:3200,
+      cap:"流量應設定 <b>"+r.flow+" L/min</b>（＝ "+fmtN(r.flow*1000)+" mL/min）。",
+      board:'<div class="eq">'+tok(totalL2+" ÷ "+r.mins+" ＝ ")+
+        tok('<span class="res">'+r.flow+" L/min</span>",.45)+'</div>'});
+  }
+  return {steps:steps};
+}
+function flowAnimSpec(){
+  var steps=[{title:"先看三個階段",dur:3200,
+    cap:"安全飛行流程共 <b>11 格</b>，分成準備、作業、完成三個階段，一段一段記。",
+    board:'<div class="ord-row"><span class="ord-chip" style="--d:0s">準備階段（4 格）</span>'+
+      '<span class="ord-arrow">→</span><span class="ord-chip" style="--d:.45s">作業階段（5 格）</span>'+
+      '<span class="ord-arrow">→</span><span class="ord-chip" style="--d:.9s">完成階段（2 格）</span></div>'}];
+  var n=0;
+  FLOW_STAGES.forEach(function(s,si){
+    var upto=FLOW_STAGES.slice(0,si+1), m=0;
+    var board='<div class="flow-anim">'+upto.map(function(st,sj){
+      return '<div class="stage-label">'+st.stage+'</div><div>'+st.items.map(function(it){
+        m++;
+        var anim=sj===si;
+        return '<span class="fchip"'+(anim?' style="--d:'+((m-n-1)*.55)+'s"':' style="animation:none"')+
+          '><span class="no">'+m+'</span>'+it+'</span>';
+      }).join("")+'</div>';
+    }).join("")+'</div>';
+    steps.push({title:s.stage+"："+s.items.length+" 格",dur:s.items.length*620+2400,
+      cap:s.stage+"依序是：<b>"+s.items.join(" → ")+"</b>。跟著編號一格一格看。",
+      board:board});
+    n+=s.items.length;
+  });
+  steps.push({title:"11 格完整順序",dur:4600,
+    cap:"完整順序：<b>"+FLOW_CORRECT.join(" → ")+"</b>。先記三階段，再記每段裡面的先後。",
+    board:steps[steps.length-1].board});
+  return {steps:steps};
+}
+function uploadAnimSpec(){
+  return {steps:[
+    {title:"上傳五項，逐一出現",dur:4800,
+     cap:"施藥後要上傳／填報 <b>5 項</b>，順序不限。跟著編號一項一項記。",
+     board:'<div class="agent-rows">'+UPLOAD_ITEMS.map(function(it,i){
+       return '<div class="agent-row" style="--d:'+(i*.65)+'s"><span class="dot" style="background:var(--green)"></span>'+
+         '<span class="grow">('+(i+1)+') '+it.name+'</span></div>';
+     }).join("")+'</div>'},
+    {title:"期限與保存",dur:4000,
+     cap:"施藥後 <b>3 日內</b>至無人機農藥代噴登記管理系統填報，紀錄保存 <b>2 年</b>。數字 3 和 2 要記牢。",
+     board:'<div class="eq">'+tok("3 日內填報")+' '+tok("＋",.4)+' '+tok("保存 2 年",.7)+'</div>'+
+       '<div class="board-note">無人機農藥代噴登記管理系統</div>'}
+  ]};
+}
+function windAnimSpec(){
+  var effects=[
+    ["霧滴飄散增加","霧滴被風吹走，飄到鄰田，可能傷到敏感作物"],
+    ["沉積不均、藥效降低","藥液落點不均勻，覆蓋不足，防治效果打折"],
+    ["飛行不穩、航線偏移","無人機被風推偏，航線跑掉，漏噴或重噴"]];
+  return {steps:[
+    {title:"先記風速上限",dur:3600,
+     cap:"<b>1.5 公尺高風速超過 3 m/s，不得作業</b>。先記住這個數字：3 m/s 是上限。",
+     board:'<div class="eq">'+tok("1.5 公尺高風速")+' '+tok("＞",.35)+' '+
+       tok('<span class="res">3 m/s</span>',.6)+' '+tok("→ 停噴",.95)+'</div>'},
+    {title:"風速過高的三種影響",dur:4800,
+     cap:"簡答至少寫出兩種。把三種影響一項一項看：飄散、不均、不穩。",
+     board:'<div class="agent-rows">'+effects.map(function(e,i){
+       return '<div class="agent-row" style="--d:'+(i*.7)+'s"><span class="dot" style="background:var(--amber)"></span>'+
+         '<span class="grow"><b>'+e[0]+'</b><br><span style="font-weight:600;color:var(--muted);font-size:15px">'+e[1]+'</span></span></div>';
+     }).join("")+'</div>'},
+    {title:"總結",dur:3800,
+     cap:"風大就是<b>飄散增加、沉積不均、飛行不穩</b>；超過 3 m/s 直接停噴延期，不要硬飛。",
+     board:'<div class="ord-row"><span class="ord-chip now">飄散</span><span class="ord-arrow">＋</span>'+
+       '<span class="ord-chip now" style="--d:.4s">不均</span><span class="ord-arrow">＋</span>'+
+       '<span class="ord-chip now" style="--d:.8s">不穩</span></div>'}
+  ]};
+}
+function mcAnimSpec(q){
+  var d=q.data;
+  function optsBoard(mode){
+    return '<div class="anim-opts">'+d._order.map(function(oi,k){
+      var cls="aopt", delay=k*.4;
+      if(mode==="exclude"&&oi!==d.ans){ cls+=" dim"; delay=.3+k*.55; }
+      if(mode==="answer") cls+=oi===d.ans?" right":" dim";
+      return '<div class="'+cls+'" style="--d:'+delay+'s"><span class="k">('+"ABCD"[k]+')</span>'+
+        d.opts[oi]+(mode==="answer"&&oi===d.ans?" ✓":"")+'</div>';
+    }).join("")+'</div>';
+  }
+  var fig=q.kind==="scen"?'<div class="fig-wrap" style="max-width:560px;margin:0 auto 10px">'+
+    '<p class="fig-ask">圖示判讀：'+d.ask+'</p>'+scenFigure(d.fig)+'</div>':"";
+  return {steps:[
+    {title:"先看題目與選項",dur:4200,
+     cap:"先把題目問什麼看清楚，再逐一檢查四個選項，不要急著選。",
+     board:fig+'<div class="board-note" style="text-align:left;max-width:620px;margin:8px auto"><b>'+d.stem+'</b></div>'+optsBoard("plain")},
+    {title:"逐一排除錯誤選項",dur:4200,
+     cap:"把不合理的選項一個一個排除（變淡的），剩下來的就是正確答案。",
+     board:optsBoard("exclude")},
+    {title:"正確答案與要點",dur:5200,
+     cap:d.why,
+     board:optsBoard("answer")+'<div class="board-note" style="text-align:left;max-width:620px;margin:10px auto"><b>'+
+       (q.kind==="scen"?"判讀要點：":"常識要點：")+'</b>'+d.why+'</div>'}
+  ]};
+}
+function animSpecFor(q){
+  if(q.kind==="tankFull") return tankAnimSpec(q.data);
+  if(q.kind==="calc") return calcAnimSpec(q.data);
+  if(q.kind==="flow") return flowAnimSpec();
+  if(q.kind==="upload") return uploadAnimSpec();
+  if(q.kind==="wind") return windAnimSpec();
+  if(q.kind==="mc"||q.kind==="scen") return mcAnimSpec(q);
+  return null;
+}
+function stopAnim(){ pracAnimCtls.forEach(function(c){ c.destroy(); }); pracAnimCtls=[]; pracAnimCtl=null; }
+function playAnim(card){
+  if(!card||!card._anim||card._animPlayed) return;
+  card._animPlayed=true;
+  pracAnimCtls.forEach(function(c){ if(c!==card._anim) c.pause(); });
+  pracAnimCtl=card._anim;
+  if(ANIM_REDUCED) return;
+  var y=card._anim.box.getBoundingClientRect().top+window.pageYOffset-128;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+  card._anim.play();
+}
+function initAnim(card,q){
+  var stepsEl=card.querySelector(".steps"); if(!stepsEl) return;
+  var spec=animSpecFor(q); if(!spec||!spec.steps.length) return;
+  var box=document.createElement("div"); box.className="anim-box";
+  box.innerHTML='<div class="anim-head"><b>動畫解題：一步一步看</b><span class="anim-pos"></span></div>'+
+    '<div class="anim-stage'+(spec.scene?"":" board-only")+'">'+
+    (spec.scene?'<div class="anim-scene">'+spec.scene+'</div>':"")+
+    '<div class="anim-board"></div></div>'+
+    '<div class="anim-cap" aria-live="polite"></div>'+
+    '<div class="anim-prog"><i></i></div>'+
+    '<div class="anim-controls">'+
+    '<button type="button" class="btn ghost" data-anim-prev>← 上一步</button>'+
+    '<button type="button" class="btn anim-play" data-anim-play>▶ 播放</button>'+
+    '<button type="button" class="btn ghost" data-anim-next>下一步 →</button>'+
+    '<button type="button" class="btn ghost" data-anim-replay>↺ 重播</button></div>';
+  stepsEl.insertBefore(box,stepsEl.firstChild);
+  var board=box.querySelector(".anim-board"), capEl=box.querySelector(".anim-cap"),
+      posEl=box.querySelector(".anim-pos"), progEl=box.querySelector(".anim-prog i"),
+      playBtn=box.querySelector("[data-anim-play]"),
+      prevBtn=box.querySelector("[data-anim-prev]"),
+      nextBtn=box.querySelector("[data-anim-next]"),
+      svg=box.querySelector(".tank-svg");
+  var idx=0, playing=false, timer=null, rafs=[];
+  function clearTimers(){
+    if(timer){ clearTimeout(timer); timer=null; }
+    rafs.forEach(function(id){ cancelAnimationFrame(id); }); rafs=[];
+  }
+  function runCounters(){
+    board.querySelectorAll(".cnt").forEach(function(el){
+      var to=parseFloat(el.getAttribute("data-to")),
+          dur=parseInt(el.getAttribute("data-dur"),10)||1200,
+          mult=parseFloat(el.getAttribute("data-mult"))||1,
+          delay=parseInt(el.getAttribute("data-delay"),10)||0,
+          lin=el.getAttribute("data-ease")==="lin";
+      if(ANIM_REDUCED){ el.textContent=fmtN(to*mult); return; }
+      var start=null;
+      function frame(ts){
+        if(start===null) start=ts+delay;
+        var p=(ts-start)/dur; if(p<0)p=0; if(p>1)p=1;
+        if(lin) el.textContent=fmtN(Math.min(to,Math.floor(p*to+1e-9))*mult);
+        else el.textContent=fmtN((1-Math.pow(1-p,3))*to*mult);
+        if(p<1) rafs.push(requestAnimationFrame(frame));
+        else el.textContent=fmtN(to*mult);
+      }
+      rafs.push(requestAnimationFrame(frame));
+    });
+  }
+  function playLabel(){
+    playBtn.textContent=playing?"❚❚ 暫停":(idx>=spec.steps.length-1?"↺ 再看一次":"▶ 播放");
+  }
+  function render(i){
+    idx=Math.max(0,Math.min(spec.steps.length-1,i));
+    var s=spec.steps[idx];
+    board.innerHTML=s.board;
+    capEl.innerHTML="<b>第 "+(idx+1)+" 步｜"+s.title+"</b><br>"+s.cap;
+    posEl.textContent="第 "+(idx+1)+" / "+spec.steps.length+" 步";
+    progEl.style.width=((idx+1)/spec.steps.length*100)+"%";
+    if(svg&&spec.applyScene) spec.applyScene(svg,s.scene||{});
+    runCounters();
+    playLabel();
+    prevBtn.disabled=idx<=0;
+    nextBtn.disabled=idx>=spec.steps.length-1;
+  }
+  function schedule(){
+    if(timer) clearTimeout(timer);
+    if(!playing) return;
+    timer=setTimeout(function(){
+      if(idx<spec.steps.length-1){ render(idx+1); schedule(); }
+      else{ playing=false; playLabel(); }
+    },spec.steps[idx].dur||3000);
+  }
+  var ctl={box:box,
+    play:function(){
+      if(!playing&&idx>=spec.steps.length-1) idx=0;
+      playing=true; render(idx); schedule();
+    },
+    pause:function(){ playing=false; clearTimers(); playLabel(); },
+    destroy:function(){ playing=false; clearTimers(); }
+  };
+  playBtn.addEventListener("click",function(){ if(playing) ctl.pause(); else { pracAnimCtls.forEach(function(c){ if(c!==ctl) c.pause(); }); pracAnimCtl=ctl; ctl.play(); } });
+  prevBtn.addEventListener("click",function(){ clearTimers(); render(idx-1); schedule(); });
+  nextBtn.addEventListener("click",function(){ clearTimers(); render(idx+1); schedule(); });
+  box.querySelector("[data-anim-replay]").addEventListener("click",function(){
+    clearTimers(); playing=true; render(0); schedule();
+  });
+  render(0);
+  card._anim=ctl; pracAnimCtls.push(ctl);
+}
+var pracShowAns=false;
+function applyPracShowAns(){
+  if(!pracSets) return;
+  var q=pracList()[pracCurrentIndex()];
+  var card=document.querySelector("#pracArea .prac-card");
+  if(card&&q){
+    var steps=card.querySelector(".steps");
+    if(steps){
+      var answered=!!(q.state.checked||q.state.chosen!=null);
+      steps.classList.toggle("show",pracShowAns||answered);
+    }
+  }
+  $("#btnPracAnswers").textContent=pracShowAns?"隱藏答案":"顯示答案（對答案用）";
+}
+function randPracIndex(setKey){
+  return Math.floor(Math.random()*pracSets[setKey].length);
+}
+function pracCurrentIndex(){
+  var list=pracList(), i=pracIndex[pracSet]||0;
+  if(i<0||i>=list.length) i=0;
+  pracIndex[pracSet]=i;
+  return i;
+}
+function pracRandomOne(){
+  if(!pracSets) buildPracSets();
+  var list=pracList();
+  if(list.length>1){
+    var i=pracCurrentIndex();
+    while(i===pracIndex[pracSet]) i=Math.floor(Math.random()*list.length);
+    pracIndex[pracSet]=i;
+  }
+  pracShowAns=false;
+  renderPracQuestion(true);
+}
+function renderPracQuestion(scroll){
+  stopAnim();
+  if(!pracSets) buildPracSets();
+  document.querySelectorAll("[data-pset]").forEach(function(b){
+    b.classList.toggle("sel",b.getAttribute("data-pset")===pracSet);
+  });
+  var list=pracList(), other=pracSet==="A"?"B":"A";
+  var idx=pracCurrentIndex(), q=list[idx];
+  var counts=pracCounts(), finished=counts.tried>=list.length;
+  var head='<div class="prac-sheet-head"><h2>術科測驗 '+pracSet+' 題型</h2>'+
+    '<p class="meta-line">一次只出一題 · 沒有下一頁</p>'+
+    '<div class="rule"></div>'+
+    '<p class="small muted prac-head-note" style="margin:0">按下方「隨機產生一題」才換下一題；下載只下載目前這一題，不會印出全部題庫。</p></div>';
+  var endCard=finished
+    ? '<div class="card prac-end"><h2>'+pracSet+' 題型 '+list.length+' 題全部作答完畢</h2>'+
+      '<p class="prac-score" data-prac-score role="status" style="font-weight:900;color:var(--green-d)"></p>'+
+      '<div class="controls" style="justify-content:center;margin-top:0">'+
+      '<button type="button" class="btn" data-finish-switch>換做 '+other+' 題型</button>'+
+      '<button type="button" class="btn ghost" data-finish-retry>重新作答 '+pracSet+' 題型</button>'+
+      '<button type="button" class="btn ghost" data-finish-new>重新產生題目</button></div></div>'
+    : "";
+  var nav='<div class="controls prac-nav" role="group" aria-label="術科出題">'+
+    '<button type="button" class="btn" data-prac-random>隨機產生一題</button>'+
+    '<button type="button" class="btn ghost" data-prac-download>下載這一題 PDF</button>'+
+    '<span id="pracProgress" data-prac-progress role="status"></span></div>';
+  $("#pracArea").innerHTML=head+pracCardHTML(q,idx+1)+endCard+nav;
+  bindPracCard(q,document.querySelector("#pracArea .prac-card"));
+  $("#pracArea [data-prac-random]").addEventListener("click",pracRandomOne);
+  $("#pracArea [data-prac-download]").addEventListener("click",function(){ downloadPractical(this); });
+  var sw=$("#pracArea [data-finish-switch]");
+  if(sw) sw.addEventListener("click",function(){ setPracSet(other,true); });
+  var rt=$("#pracArea [data-finish-retry]");
+  if(rt) rt.addEventListener("click",function(){
+    list.forEach(function(x){ x.state={}; });
+    var pre=pracSet+":";
+    Object.keys(pracCorrect).forEach(function(k){ if(k.indexOf(pre)===0) delete pracCorrect[k]; });
+    Object.keys(pracTried).forEach(function(k){ if(k.indexOf(pre)===0) delete pracTried[k]; });
+    pracShowAns=false; pracIndex[pracSet]=randPracIndex(pracSet);
+    renderPracQuestion(true);
+  });
+  var nw=$("#pracArea [data-finish-new]");
+  if(nw) nw.addEventListener("click",function(){
+    pracShowAns=false; buildPracSets(); renderPracQuestion(true);
+  });
+  applyPracShowAns();
+  updatePracStatus();
+  if(scroll){
+    var el=document.querySelector("#pracArea .prac-card");
+    if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+function scrollPracTop(){
+  var y=$("#pracArea").getBoundingClientRect().top+window.pageYOffset-150;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+}
+function setPracSet(k,scroll){
+  pracSet=k; pracShowAns=false;
+  if(!pracSets) buildPracSets();
+  renderPracQuestion(scroll);
+}
+function generatePractical(){
+  pracShowAns=false;
+  buildPracSets();
+  renderPracQuestion();
+}
+document.querySelectorAll("[data-pset]").forEach(function(b){
+  b.addEventListener("click",function(){ setPracSet(b.getAttribute("data-pset")); });
+});
+$("#btnPracAnswers").addEventListener("click",function(){
+  pracShowAns=!pracShowAns; applyPracShowAns();
+});
+function pracPaperHTML(setKey){
+  if(!pracSets) buildPracSets();
+  /* 下載只印目前這一題，不印全部題庫 */
+  var list=[pracSets[setKey][pracIndex[setKey]||0]], answers=[];
+  var sub=setKey==="A" ? "A 題型（3 藥計算＋順序＋溶合判斷）" : "B 題型（不同數字劑型＋常識判斷）";
+  var h="";
+  list.forEach(function(q,i){
+    var n=1, d=q.data, inner="";
+    if(q.kind==="tankFull"){
+      var order=shuffled(d.steps);
+      inner='<p class="qformula">公式：每種藥量 ＝ 桶總水量（毫升）÷ 稀釋倍數（3 種藥劑各自獨立計算；固體公克、液體毫升）</p>'+
+         '<p class="qstem">'+tankStem(d)+'</p>'+
+         '<p class="qsub">(1) 配藥量計算：3 種藥劑各需多少？</p><div class="ans-lines">'+
+         d.agents.map(function(a){return '<p>'+a.label+'藥 '+a.form+'（稀釋 '+a.dil+' 倍）用量（'+a.unit+'）：<span class="blank-line"></span></p>';}).join("")+'</div>'+
+         '<p class="qsub">(2) 調配藥劑順序</p><div class="opts-stack">'+
+         order.map(function(v,k){return '<p>('+"ABCDE"[k]+') '+v+'</p>';}).join("")+'</div>'+
+         '<p class="order-line">作答順序：'+d.steps.map(function(_,k){return '('+(k+1)+')<span class="order-box"></span>';}).join("　")+'</p>'+
+         '<p class="qsub">(3) 溶合／不溶合：'+d.compat.stem+'</p><div class="opts-stack">'+
+         d.compat._order.map(function(oi,k){return '<p><span class="blank">（　）</span>('+"ABCD"[k]+') '+d.compat.opts[oi]+'</p>';}).join("")+'</div>';
+      answers.push(d.explain+"<br>溶合判斷：正確答案 ("+"ABCD"[d.compat._order.indexOf(d.compat.ans)]+") "+
+        d.compat.opts[d.compat.ans]+"<br>"+d.compat.why);
+    }else if(q.kind==="calc"){
+      inner='<p class="qformula">公式：'+d.formula+'</p><p class="qstem">'+d.stem+'</p><div class="ans-lines">'+
+         d.fields.map(function(f){return '<p>'+f.label+'：<span class="blank-line"></span></p>';}).join("")+'</div>';
+      answers.push(d.fields.map(function(f){return f.label+" "+f.ans;}).join("；")+"<br>"+d.steps);
+    }else if(q.kind==="mc"||q.kind==="scen"){
+      inner=(q.kind==="scen" ? '<div class="fig-wrap"><p class="fig-ask">圖示判讀：'+d.ask+'</p>'+scenFigure(d.fig)+'</div>' : '')+
+         '<p class="qstem">'+d.stem+'</p><div class="opts-stack">'+
+         d._order.map(function(oi,k){return '<p><span class="blank">（　）</span>('+"ABCD"[k]+') '+d.opts[oi]+'</p>';}).join("")+'</div>';
+      answers.push("正確答案 ("+"ABCD"[d._order.indexOf(d.ans)]+") "+d.opts[d.ans]+"<br>"+d.why);
+    }else if(q.kind==="flow"){
+      inner='<p class="qstem">將下列項目依準備、作業、完成三階段的正確順序排列，在作答格依序填代號。</p><div class="opts-stack compact">'+
+         FLOW_PRINT_ORDER.map(function(v,k){return '<p>('+"ABCDEFGHIJK"[k]+') '+v+'</p>';}).join("")+'</div>'+
+         '<p class="order-line">作答順序：'+FLOW_CORRECT.map(function(_,k){return '('+(k+1)+')<span class="order-box"></span>';}).join("　")+'</p>';
+      answers.push(FLOW_STAGES.map(function(s){return s.stage+"："+s.items.join(" → ");}).join("<br>"));
+    }else if(q.kind==="upload"){
+      inner='<p class="qstem">施藥後要上傳／填報的五項內容是什麼？順序不限，每格填一項。</p><div class="ans-lines">'+
+         UPLOAD_ITEMS.map(function(_,j){return '<p>('+(j+1)+') <span class="blank-line wide"></span></p>';}).join("")+'</div>';
+      answers.push(UPLOAD_ITEMS.map(function(it,j){return "("+(j+1)+") "+it.name;}).join("　")+
+        "<br>施藥後 3 日內填報，紀錄保存 2 年（課程資料為合併五項）。");
+    }else if(q.kind==="wind"){
+      inner='<p class="qstem">風速過高對空中施藥作業有什麼影響？至少寫出兩種。</p>';
+      answers.push("霧滴飄散增加、沉積不均而藥效降低，也影響飛行穩定與航線偏移。1.5 公尺高風速超過 3 m/s 不得作業。");
+    }
+    h+='<div class="paper a4q'+(q.kind==="tankFull"?" compact-q":"")+'">'+
+      '<div class="a4q-head"><span>農藥代噴術科測驗 '+sub+'</span><span>一次一題</span></div>'+
+      '<p class="meta-line left">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿（桶容量只有 10、20、30 公升，答案皆整數）</p>'+
+      '<div class="rule"></div>'+
+      '<h3 class="qtitle">'+q.title+'</h3>'+inner+
+      '<div class="write-lines"><span>作答／計算區</span></div>'+
+      '<div class="a4q-foot"><span>'+setKey+' 題型 · 一題一張 A4</span><span>只印這一題</span></div></div>';
+  });
+  h+='<div class="paper"><h2>術科測驗 '+setKey+' 題型 · 這一題答案解析</h2><div class="rule"></div>'+
+     answers.map(function(a,i){return '<div class="pq"><p class="qtext">'+a+'</p></div>';}).join("")+
+     '<p class="pnote">※ 桶混題每題三部分：3 種藥劑依稀釋倍數以總水量獨立計算配藥量、三種藥劑順序難溶先加、油性最後、混桶後溶合／不溶合判斷（100 mL 試驗倒置十次靜置五分鐘，均勻無沉澱分層為溶合，沉澱絮聚分層浮油起泡凝集為不溶合）。A、B 題型題目不同。</p></div>';
+  return h;
+}
+function downloadPractical(btn){
+  var setKey=pracSet;
+  var css=':root{--ink:#16241a;--muted:#5a6b5e;--green:#1d7a3a;--chip:#e3efe0;--amber:#b45309;--amber-bg:#fef3c7;--red:#b91c1c;--red-bg:#fee2e2;--sky:#0e7fa8;--surface:#ffffff;--surface2:#eaf2e6;--line:#cbd5c0}'+
+   '@page{size:A4;margin:14mm}body{margin:0;color:#111;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}'+
+   '.paper{page-break-after:always;padding:6mm 2mm}.paper:last-child{page-break-after:auto}'+
+   '.paper h2{text-align:center;font-size:20pt;margin:0 0 6px;letter-spacing:.06em}'+
+   '.meta-line{text-align:center;font-size:12pt;margin:0}.rule{border-top:2px solid #111;margin:12px 0 16px}'+
+   '.pq{margin:0 0 15px;page-break-inside:avoid}.qtext{margin:0;font-size:12pt;line-height:1.65}'+
+   '.blank{font-weight:700}.opts{display:flex;flex-wrap:wrap;gap:4px 24px;margin:5px 0 0 1.6em;font-size:11.5pt;line-height:1.6}'+
+   '.pnote{font-size:10.5pt;color:#555}'+
+   /* 一題放滿一整張 A4 */
+   '.paper.a4q{height:268mm;box-sizing:border-box;display:flex;flex-direction:column;padding:8mm 6mm;page-break-inside:avoid}'+
+   '.a4q-head{display:flex;justify-content:space-between;gap:10mm;font-size:13pt;font-weight:700;letter-spacing:.04em}'+
+   '.meta-line.left{text-align:left;margin-top:4mm;font-size:11.5pt;color:#333}'+
+   '.a4q .rule{border-top:3px double #111;margin:5mm 0 8mm}'+
+   '.qtitle{font-size:24pt;line-height:1.4;margin:0 0 7mm}'+
+   '.qstem{font-size:16.5pt;line-height:1.9;margin:0 0 8mm}'+
+   '.qformula{font-size:13.5pt;line-height:1.8;background:#eaf2e6;border-radius:3mm;padding:4mm 5mm;margin:0 0 7mm;font-weight:700}'+
+   '.qsub{font-size:14.5pt;font-weight:700;margin:0 0 4mm}'+
+   '.opts-stack p{font-size:15.5pt;line-height:1.75;margin:0 0 8mm 6mm}'+
+   '.opts-stack.compact p{margin-bottom:4.5mm}'+
+   '.ans-lines p{font-size:16.5pt;line-height:1.8;margin:0 0 12mm 6mm}'+
+   '.blank-line{display:inline-block;width:52mm;border-bottom:1.5px solid #111;height:9mm;vertical-align:bottom}'+
+   '.blank-line.wide{width:105mm}'+
+   '.order-line{font-size:15pt;line-height:2.2;margin:4mm 0 0 6mm}'+
+   '.order-box{display:inline-block;width:13mm;height:11mm;border:1.5px solid #111;border-radius:1.5mm;vertical-align:middle;margin-left:1.5mm}'+
+   '.write-lines{flex:1;min-height:30mm;margin-top:6mm;border:1.5px solid #999;border-radius:3mm;padding:3mm 5mm;'+
+   'background-image:repeating-linear-gradient(#fff 0,#fff calc(11mm - 1px),#c9d4c4 calc(11mm - 1px),#c9d4c4 11mm)}'+
+   '.write-lines span{font-size:11pt;color:#666;background:#fff;padding:0 2mm}'+
+   '.a4q-foot{display:flex;justify-content:space-between;border-top:1px solid #999;margin-top:6mm;padding-top:3mm;font-size:11pt;color:#555}'+
+   '.a4q.compact-q .qtitle{font-size:19pt;margin-bottom:4mm}'+
+   '.a4q.compact-q .qstem{font-size:13.5pt;line-height:1.7;margin-bottom:4mm}'+
+   '.a4q.compact-q .qformula{font-size:12pt;padding:3mm 4mm;margin-bottom:4mm}'+
+   '.a4q.compact-q .qsub{font-size:13pt;margin:3mm 0 2mm}'+
+   '.a4q.compact-q .opts-stack p{font-size:13pt;line-height:1.55;margin:0 0 3mm 6mm}'+
+   '.a4q.compact-q .ans-lines p{font-size:13.5pt;margin:0 0 5mm 6mm}'+
+   '.a4q.compact-q .order-line{font-size:13pt;margin-top:2mm}'+
+   '.a4q.compact-q .write-lines{min-height:16mm;margin-top:4mm}'+
+   '.a4q .fig-wrap{margin:0 0 8mm;max-width:none}'+
+   '.a4q .fig-wrap svg{max-width:165mm}'+
+   '.fig-wrap{margin:6px 0 8px 1.6em;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px 4px;max-width:150mm}'+
+   '.fig-ask{font-weight:700;margin:0 0 4px;font-size:11.5pt}'+
+   '.fig-wrap svg{display:block;width:100%;max-width:140mm;height:auto;margin:0 auto}'+
+   '.fig text{fill:var(--ink);font:700 16px "Noto Sans TC","PingFang TC",sans-serif}'+
+   '.fig .sm{font-size:13px;fill:var(--muted);font-weight:600}.fig .big{font-size:28px;fill:var(--red)}'+
+   '.fig .field{fill:var(--chip);stroke:var(--green);stroke-width:2}.fig .warn{fill:var(--amber-bg);stroke:var(--amber);stroke-width:2}'+
+   '.fig .danger{fill:var(--red-bg);stroke:var(--red);stroke-width:2}.fig .dash{fill:none;stroke:var(--green);stroke-width:2;stroke-dasharray:6 5}'+
+   '.fig .dashred{fill:var(--red-bg);fill-opacity:.35;stroke:var(--red);stroke-width:2.5;stroke-dasharray:8 6}'+
+   '.fig .wind{stroke:var(--sky);stroke-width:3;fill:none;stroke-linecap:round}.fig .windhead{fill:var(--sky)}'+
+   '.fig .tree{fill:var(--green)}.fig .trunk{fill:var(--amber)}.fig .bldg{fill:var(--muted)}.fig .spray{fill:var(--amber)}'+
+   '.fig .drone{stroke:var(--ink);fill:var(--surface);stroke-width:2.5}.fig .drone line{stroke:var(--ink)}'+
+   '.fig .slash{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}';
+  downloadPDF(pracPaperHTML(setKey),css,
+    "農藥代噴術科測驗 "+setKey+" 題型（這一題）",
+    "農藥代噴_術科測驗_"+setKey+"題型_這一題.pdf",btn);
+}
+$("#btnPracDownloadOne").addEventListener("click",function(){ downloadPractical(this); });
+$("#btnPracNew").addEventListener("click",function(){
+  generatePractical();
+  scrollPracTop();
+});
+
+renderAll();
+</script>
+</body>
+</html>
